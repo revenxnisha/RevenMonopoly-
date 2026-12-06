@@ -92,10 +92,10 @@ export async function saveGameRecordCAS(gameId, data, expectedEtag = null) {
   if (netlifyStore) {
     const opts = expectedEtag ? { onlyIfMatch: expectedEtag } : { onlyIfNew: true };
     const result = await netlifyStore.setJSON(key, data, opts);
-    if (!result || result.modified === false) {
+    if (result && result.modified === false) {  
       return { ok: false, conflict: true };
     }
-    return { ok: true, etag: result.etag };
+    return { ok: true, etag: (result && result.etag) || null };
   }
 
   return withLocalKeyLock(key, async () => {
