@@ -1,0 +1,12 @@
+{
+  "name": "reven-monopoly-online",
+  "version": "2.0.0",
+  "description": "Server-authoritative 4-player online multiplayer Monopoly for Netlify Functions & Blobs",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/multiplayer_integration.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
