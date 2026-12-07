@@ -526,30 +526,63 @@
       border: 1.5px solid #FFFFFF !important;
       box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
     }
-    .mortgaged-board-badge {
-      display: inline-block;
-      background: #990000 !important;
-      color: #FFFFFF !important;
-      border: 1px solid #FFFFFF;
-      font-size: clamp(5px, 0.95cqi, 7.5px);
+    .board-cell.mortgaged-cell .cell-inner {
+      position: relative;
+      overflow: hidden;
+    }
+    .board-cell.mortgaged-cell .cell-inner > :not(.mortgaged-watermark-m) {
+      position: relative;
+      z-index: 2;
+    }
+    .mortgaged-watermark-m {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(14px, 3.2cqi, 28px);
       font-weight: 900 !important;
-      letter-spacing: 0.03em;
-      line-height: 1.1;
-      padding: 1px 3px;
-      border-radius: 2px;
-      text-transform: uppercase;
-      white-space: nowrap;
+      line-height: 1;
+      color: #FFFFFF !important;
+      opacity: 0.28;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+    }
+    .board-cell.cell-row-h .mortgaged-watermark-m {
+      font-size: clamp(11px, 2.3cqi, 20px);
     }
     /* Solid Red Mortgaged Property Card in Properties Dashboard */
     .prop-card-mortgaged,
     html[data-theme="midnight"] .prop-card-mortgaged,
     html[data-theme="obsidian"] .prop-card-mortgaged {
+      position: relative;
+      overflow: hidden;
       background: #D00000 !important;
       background-color: #D00000 !important;
       background-image: none !important;
       opacity: 1 !important;
       color: #FFFFFF !important;
       border-left: 4px solid #7f0000 !important;
+    }
+    .prop-card-mortgaged > :not(.prop-card-watermark-m) {
+      position: relative;
+      z-index: 2;
+    }
+    .prop-card-watermark-m {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      font-weight: 900 !important;
+      line-height: 1;
+      color: #FFFFFF !important;
+      opacity: 0.22;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
     }
     .prop-card-mortgaged:hover,
     html[data-theme="midnight"] .prop-card-mortgaged:hover,
@@ -1517,8 +1550,10 @@
 
       function getAuthoritativeOnlineSeatId() {
         if (!isOnlineMode()) return null;
-        if (onlineState.room && onlineState.room.mySeatId !== null && onlineState.room.mySeatId !== undefined) {
-          return onlineState.room.mySeatId;
+        if (onlineState.room && Object.prototype.hasOwnProperty.call(onlineState.room, 'mySeatId')) {
+          return (onlineState.room.mySeatId !== null && onlineState.room.mySeatId !== undefined)
+            ? onlineState.room.mySeatId
+            : null;
         }
         return (onlineState.seatId !== null && onlineState.seatId !== undefined) ? onlineState.seatId : null;
       }
@@ -3621,8 +3656,15 @@
         if (!state || state.phase !== 'playing') return '';
         const cur = getActivePlayer();
         if (!cur) return '';
-        const isMe = isOnlineMode() ? (cur.id === onlineState.seatId) : !cur.isAI;
+        const turnInfo = getAuthoritativeTurnInfo();
+        const isMe = turnInfo.isMyTurn;
 
+        if (turnInfo.isOnline && onlineState.busy) {
+          return isMe ? 'Processing your move...' : `Syncing ${cur.name}'s move...`;
+        }
+        if (turnInfo.isOnline && !turnInfo.connectionReady) {
+          return 'Reconnecting to game server...';
+        }
         if (state.pendingTrade && state.pendingTrade.status === 'pending') {
           const toP = state.players[state.pendingTrade.toId];
           if (toP) return `Waiting for ${toP.name} to respond to the trade offer`;
@@ -3647,13 +3689,16 @@
           const debtor = state.players[state.pendingDebt.debtorId];
           if (debtor) return `${debtor.name} must settle a pending debt`;
         }
+        if (uiState.movingToken || uiState.diceAnimating) {
+          return `${cur.name} is rolling the dice...`;
+        }
         if (state.hasRolledThisTurn && state.canRollAgain) {
-          return isMe ? '🎲 DOUBLES! Roll Again' : `🎲 ${cur.name} rolled doubles — Roll Again`;
+          return isMe ? '🎲 DOUBLES! YOUR TURN — ROLL AGAIN' : `🎲 ${cur.name} rolled doubles — Roll Again`;
         }
         if (!state.hasRolledThisTurn) {
-          return isMe ? 'Your turn — roll the dice' : `Waiting for ${cur.name} to roll the dice`;
+          return isMe ? 'YOUR TURN — ROLL THE DICE' : `Waiting for ${cur.name}...`;
         }
-        return isMe ? 'Your turn — manage properties or end turn' : `Waiting for ${cur.name} to finish their turn`;
+        return isMe ? 'Your turn — finishing turn...' : `Waiting for ${cur.name}...`;
       }
 
       function renderCurrentTurnBanner() {
@@ -5860,6 +5905,29 @@
         const cur = getActivePlayer();
         if (!cur || cur.bankrupt) return;
 
+        if (isOnlineMode()) {
+          // In online multiplayer, NEVER advance turns locally!
+          // Only the authoritative active player may send 'end_turn' to the server.
+          const turnInfo = getAuthoritativeTurnInfo();
+          if (!turnInfo.isMyTurn || !turnInfo.connectionReady || onlineState.busy) return;
+          if (state.hasRolledThisTurn && !state.canRollAgain && (!state.pendingCardQueue || state.pendingCardQueue.length === 0)) {
+            const expectedTurnNum = state.turnNumber || 0;
+            const expectedVersion = onlineState.lastVersion;
+            autoTurnTimerId = setTimeout(() => {
+              if (!isOnlineMode() || !state || state.paused || state.phase !== 'playing') return;
+              if ((state.turnNumber || 0) !== expectedTurnNum) return;
+              if (onlineState.lastVersion !== expectedVersion) return;
+              const ti = getAuthoritativeTurnInfo();
+              if (!ti.isMyTurn || !ti.connectionReady || onlineState.busy) return;
+              if (state.activeModal || state.pendingDebt || uiState.diceAnimating || uiState.movingToken) return;
+              if (state.hasRolledThisTurn && !state.canRollAgain) {
+                handleEndTurn();
+              }
+            }, 1050);
+          }
+          return;
+        }
+
         // If Speed Die Mr. Monopoly second move is pending and current landing resolved, execute it before advancing!
         if (state.pendingMrMonopolyMove && state.hasRolledThisTurn) {
           executeMrMonopolySecondMove(cur.id);
@@ -5872,6 +5940,7 @@
           if (cur.isAI) return;
           const expectedSeq = state.turnSequenceId || 0;
           autoTurnTimerId = setTimeout(() => {
+            if (isOnlineMode()) return;
             if (!state || state.paused || state.phase !== 'playing') return;
             if ((state.turnSequenceId || 0) !== expectedSeq) return; // Guard against double advancement
             if (state.activeModal || state.pendingDebt || uiState.diceAnimating || uiState.movingToken) return;
@@ -5889,6 +5958,7 @@
         if (aiTimerId) { clearTimeout(aiTimerId); aiTimerId = null; }
         if (aiAuctionWatchdogId) { clearTimeout(aiAuctionWatchdogId); aiAuctionWatchdogId = null; }
         if (autoTurnTimerId) { clearTimeout(autoTurnTimerId); autoTurnTimerId = null; }
+        if (isOnlineMode()) return;
         if (!state || state.paused || state.phase !== 'playing' || uiState.diceAnimating || uiState.movingToken) return;
 
         // 1. Check if an AI player has a pending trade (e.g. after save/reload) and evaluate privately
@@ -6713,8 +6783,8 @@
           else if (sp.type === 'tax') specialIconSvg = getBoardIconSVG(sp.index === 4 ? 'income_tax' : 'luxury_tax', 20);
 
           const priceText = sp.price ? fmtMoney(sp.price) : (sp.taxAmount ? `PAY ${fmtMoney(sp.taxAmount)}` : '');
-          const mortgagedBadge = prop && prop.mortgaged
-            ? '<span class="mortgaged-board-badge" title="Mortgaged Property">MORTGAGED</span>'
+          const mortgagedWatermark = prop && prop.mortgaged
+            ? '<span class="mortgaged-watermark-m" aria-label="Mortgaged" title="Mortgaged Property">M</span>'
             : '';
 
           const barPos = side === 'bottom' ? 'top' : side === 'top' ? 'bottom' : side === 'left' ? 'right' : 'left';
@@ -6724,12 +6794,12 @@
 
           const innerHtml = `
             <div class="cell-inner">
+              ${mortgagedWatermark}
               ${formatFullSpaceNameHtml(sp.name)}
               ${specialIconSvg ? `<div class="cell-icon-box">${specialIconSvg}</div>` : ''}
               ${tokensHtml}
               <div class="cell-footer">
                 ${ownerDot}
-                ${mortgagedBadge}
                 ${priceText ? `<span class="cell-price">${escapeHtml(priceText)}</span>` : ''}
               </div>
             </div>
@@ -6863,14 +6933,26 @@
                   ` : ''}
 
                   <button data-action="roll-dice" ${!humanCanRoll ? 'disabled' : ''} ${!humanCanRoll && turnInfo.reason ? `title="${escapeHtml(turnInfo.reason)}"` : ''} class="center-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
-                    ${p.inJail ? 'Roll Doubles' : (state.canRollAgain ? 'Roll Again' : 'Roll Dice')}
+                    ${(isOnlineMode() && onlineState.busy) ? 'Syncing...' : (p.inJail ? 'Roll Doubles' : (state.canRollAgain ? 'Roll Again' : 'Roll Dice'))}
                   </button>
 
-                  ${state.hasRolledThisTurn && !state.canRollAgain && !state.activeModal && !state.pendingDebt ? `
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-bold" style="font-size:clamp(7.5px, 1.35cqi, 11px);">
-                      Next turn starting...
-                    </span>
-                  ` : ''}
+                  ${state.hasRolledThisTurn && !state.canRollAgain && !state.activeModal && !state.pendingDebt ? (
+                    isOnlineMode() ? (
+                      turnInfo.isMyTurn ? `
+                        <button data-action="end-turn" ${onlineState.busy || !turnInfo.connectionReady ? 'disabled' : ''} class="center-btn bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+                          ${onlineState.busy ? 'Syncing...' : 'End Turn'}
+                        </button>
+                      ` : `
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-bold" style="font-size:clamp(7.5px, 1.35cqi, 11px);">
+                          Waiting for ${escapeHtml(p.name)}...
+                        </span>
+                      `
+                    ) : `
+                      <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-bold" style="font-size:clamp(7.5px, 1.35cqi, 11px);">
+                        Next turn starting...
+                      </span>
+                    `
+                  ) : ''}
                 </div>
               `}
             </div>
@@ -7012,10 +7094,10 @@
                         const curRent = owner ? calculateRent(sp.index, state.lastDiceTotal) : (sp.rents ? sp.rents[0] : 0);
                         return `
                           <div class="p-3 hover:bg-slate-50 transition flex items-center justify-between gap-2 cursor-pointer ${prop.mortgaged ? 'prop-card-mortgaged' : ''}" data-inspect="${sp.index}">
+                            ${prop.mortgaged ? '<span class="prop-card-watermark-m" aria-hidden="true">M</span>' : ''}
                             <div class="min-w-0">
                               <div class="flex items-center flex-wrap gap-2">
                                 <span class="font-extrabold text-sm ${prop.mortgaged ? 'text-white' : 'text-slate-900'}">${escapeHtml(sp.name)}</span>
-                                ${prop.mortgaged ? '<span class="mortgaged-pill-red">MORTGAGED</span>' : ''}
                                 ${prop.mortgaged && owner && !owner.isAI && !owner.bankrupt && state.phase === 'playing' ? `<button type="button" data-unmortgage-space="${sp.index}" data-owner-id="${owner.id}" class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wide cursor-pointer" style="background:#FFFFFF; color:#B91C1C !important; border:1px solid #FFFFFF;">UNMORTGAGE (-${fmtMoney(sp.mortgage + Math.ceil(sp.mortgage / 10))})</button>` : ''}
                               </div>
                               <div class="text-xs ${prop.mortgaged ? 'text-white font-semibold' : 'text-slate-500'} mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
@@ -7110,7 +7192,7 @@
 
                 ${(() => {
                   if (isOnlineMode()) {
-                    const mySeat = onlineState.seatId;
+                    const mySeat = getAuthoritativeOnlineSeatId();
                     if (mySeat === pt.toId) {
                       return `
                         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -7399,7 +7481,7 @@
         if (uiState.inspectSpace !== null) return renderInspectModal(uiState.inspectSpace);
 
         // Online Multiplayer: Show actionable incoming trade pop-up ONLY to the intended recipient
-        if (isOnlineMode() && state.pendingTrade && state.pendingTrade.status === 'pending' && state.pendingTrade.toId === onlineState.seatId) {
+        if (isOnlineMode() && state.pendingTrade && state.pendingTrade.status === 'pending' && state.pendingTrade.toId === getAuthoritativeOnlineSeatId()) {
           const pt = state.pendingTrade;
           const pFrom = state.players[pt.fromId];
           const pTo = state.players[pt.toId];
@@ -7550,7 +7632,7 @@
                     <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs font-bold text-slate-600">
                       🤖 ${escapeHtml(curBidder.name)} is evaluating the auction automatically...
                     </div>
-                  ` : (isOnlineMode() && curBidderId !== onlineState.seatId) ? `
+                  ` : (isOnlineMode() && curBidderId !== getAuthoritativeOnlineSeatId()) ? `
                     <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs font-bold text-slate-600">
                       ⏳ Waiting for ${escapeHtml(curBidder.name)} to bid or pass...
                     </div>
@@ -7619,7 +7701,7 @@
                 <div class="p-6 text-center space-y-4">
                   <div class="text-sm font-semibold text-slate-700 leading-relaxed">${escapeHtml(formatDynamicCurrencyText(m.card.text))}</div>
                   <div class="text-xs text-slate-500">Drawn by <strong>${escapeHtml(p.name)}</strong></div>
-                  ${(isOnlineMode() && m.playerId !== onlineState.seatId) ? `
+                  ${(isOnlineMode() && m.playerId !== getAuthoritativeOnlineSeatId()) ? `
                     <div class="text-xs font-bold text-slate-500">⏳ Waiting for ${escapeHtml(p.name)} to apply card...</div>
                   ` : `
                     <button data-action="execute-card" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm cursor-pointer">
@@ -7636,7 +7718,7 @@
           const sp = BOARD_SPACES[m.spaceIdx];
           const p = state.players[m.newOwnerId];
           if (p && p.isAI) return "";
-          if (isOnlineMode() && m.newOwnerId !== onlineState.seatId) return "";
+          if (isOnlineMode() && m.newOwnerId !== getAuthoritativeOnlineSeatId()) return "";
           const fee10 = Math.ceil(sp.mortgage / 10);
           const unmortg = (sp.mortgage + Math.ceil(sp.mortgage / 10));
           return `
@@ -8327,19 +8409,24 @@
         let stepped = 0;
 
         function stepFrame() {
-          if (!isOnlineMode() || !state || !state.players || !state.players[movement.playerId]) {
-            commitFinal();
-            return;
-          }
-          if (stepped < totalSteps) {
-            state.players[movement.playerId].position = (state.players[movement.playerId].position + direction + 40) % 40;
-            stepped++;
-            SoundFX.step();
-            render();
-            onlineState.onlineAnimTimer = setTimeout(stepFrame, 105);
-          } else {
+          try {
+            if (!isOnlineMode() || !state || !state.players || !state.players[movement.playerId]) {
+              commitFinal();
+              return;
+            }
+            if (stepped < totalSteps) {
+              state.players[movement.playerId].position = (state.players[movement.playerId].position + direction + 40) % 40;
+              stepped++;
+              SoundFX.step();
+              render();
+              onlineState.onlineAnimTimer = setTimeout(stepFrame, 105);
+            } else {
+              onlineState.onlineAnimTimer = null;
+              SoundFX.land();
+              commitFinal();
+            }
+          } catch (e) {
             onlineState.onlineAnimTimer = null;
-            SoundFX.land();
             commitFinal();
           }
         }
@@ -8353,6 +8440,7 @@
           return;
         }
         const prevState = state;
+        const isSameVersion = (onlineState.gameId === room.gameId && onlineState.lastVersion !== null && room.version === onlineState.lastVersion);
         const wasOffline = onlineState.connectionStatus === 'reconnecting' || onlineState.connectionStatus === 'lost';
         onlineState.room = room;
         onlineState.gameId = room.gameId;
@@ -8380,6 +8468,22 @@
           if (nextState && nextState.settings && nextState.settings.currency) {
             uiState.setupCurrency = nextState.settings.currency;
           }
+          // Only skip interrupting an active token animation if this snapshot is a pure presence/same-version refresh
+          // (i.e. turnState, modal, debt, and roll flags are all unchanged).
+          const isPurePresenceUpdate = prevState && nextState && (
+            isSameVersion ||
+            (nextState.lastMovement && nextState.lastMovement.eventId === onlineState.lastAnimatedMoveId &&
+             nextState.turnNumber === prevState.turnNumber &&
+             nextState.currentPlayerIndex === prevState.currentPlayerIndex &&
+             nextState.turnState === prevState.turnState &&
+             nextState.hasRolledThisTurn === prevState.hasRolledThisTurn &&
+             nextState.canRollAgain === prevState.canRollAgain &&
+             Boolean(nextState.activeModal) === Boolean(prevState.activeModal) &&
+             Boolean(nextState.pendingDebt) === Boolean(prevState.pendingDebt))
+          );
+          if (onlineState.onlineAnimTimer && isPurePresenceUpdate) {
+            return;
+          }
           const mv = nextState && nextState.lastMovement ? nextState.lastMovement : null;
           if (mv && mv.eventId && mv.eventId !== onlineState.lastAnimatedMoveId) {
             animateOnlineMovement(prevState, nextState, mv);
@@ -8391,6 +8495,9 @@
           }
           uiState.movingToken = false;
           uiState.diceAnimating = false;
+          if (nextState && Array.isArray(nextState.lastDice)) {
+            uiState.displayDice = [nextState.lastDice[0] || 1, nextState.lastDice[1] || 1];
+          }
           state = nextState;
           notifyOnlineTurnAndTradeChanges(nextState);
         } else if (onlineState.playerToken && room.mySeatId !== null && room.mySeatId !== undefined) {
@@ -8717,10 +8824,11 @@
         }
       }
 
-      async function sendOnlineAction(action, payload = {}) {
+      async function sendOnlineAction(action, payload = {}, _retryCount = 0) {
         if (!isOnlineMode()) return { ok: false, reason: 'Not in online game.' };
-        if (onlineState.busy) return { ok: false, reason: 'Action already in flight.' };
+        if (onlineState.busy) return { ok: false, reason: 'Previous action is still syncing.' };
         onlineState.busy = true;
+        if (state) render();
         const txKey = `${action}:${JSON.stringify(payload || {})}:${onlineState.lastVersion}`;
         const txId = (onlineState.pendingActionTxId && onlineState.pendingActionTxId.key === txKey)
           ? onlineState.pendingActionTxId.txId
@@ -8744,9 +8852,21 @@
           }
           if (status === 409 && data.code === 'VERSION_CONFLICT') {
             onlineState.pendingActionTxId = null;
-            onlineState.busy = false;
-            showToast('Syncing latest turn state...', 'info');
             await pollOnlineRoom(true);
+            if (_retryCount < 1 && isOnlineMode() && state) {
+              const ti = getAuthoritativeTurnInfo();
+              const canRetry = (
+                (action === 'roll_dice' && ti.isMyTurn && ti.connectionReady && !state.paused && state.phase === 'playing' && !state.pendingDebt && !state.activeModal && (!state.hasRolledThisTurn || state.canRollAgain)) ||
+                (action === 'end_turn' && ti.isMyTurn && ti.connectionReady && !state.paused && state.phase === 'playing' && state.hasRolledThisTurn && !state.canRollAgain && !state.activeModal && !state.pendingDebt) ||
+                (['buy_property', 'decline_property', 'apply_card', 'pay_jail_fine', 'use_goojf', 'settle_debt'].includes(action) && ti.isMyTurn && ti.connectionReady && !state.paused && state.phase === 'playing')
+              );
+              if (canRetry) {
+                onlineState.busy = false;
+                return await sendOnlineAction(action, payload, _retryCount + 1);
+              }
+            }
+            onlineState.busy = false;
+            showToast('Synced latest turn state.', 'info');
             return { ok: false, reason: data.error };
           }
           onlineState.pendingActionTxId = null;
@@ -8786,6 +8906,13 @@
         onlineState.lastVersion = null;
         onlineState.connectionStatus = 'idle';
         onlineState.errorMsg = '';
+        onlineState.busy = false;
+        onlineState.pendingActionTxId = null;
+        onlineState.lastAnimatedMoveId = null;
+        onlineState.lastNotifiedTurnKey = null;
+        onlineState.lastTradeOutcomeKey = null;
+        uiState.movingToken = false;
+        uiState.diceAnimating = false;
         state = null;
         updateBrowserGameParam(null);
         render();
@@ -9024,9 +9151,10 @@
       function renderOnlineInGameBanner() {
         if (!isOnlineMode() || !onlineState.room) return '';
         const room = onlineState.room;
-        const mySeat = room.seats.find(s => s.seatId === onlineState.seatId);
+        const authSeatId = getAuthoritativeOnlineSeatId();
+        const mySeat = room.seats.find(s => s.seatId === authSeatId);
         const curPlayer = getActivePlayer();
-        const isMyTurn = curPlayer && curPlayer.id === onlineState.seatId;
+        const isMyTurn = curPlayer && authSeatId !== null && curPlayer.id === authSeatId;
         const statusDot = onlineState.connectionStatus === 'connected'
           ? (Date.now() < (onlineState.reconnectedUntil || 0)
               ? '<span class="text-emerald-700 font-black">✓ Reconnected</span>'
@@ -9953,6 +10081,7 @@
         // General data-action buttons
         const actions = {
           'roll-dice': handleRollDice,
+          'end-turn': handleEndTurn,
           'jail-pay': payJailFineNow,
           'jail-card': useGoojfCardNow,
           'buy-property': buyCurrentProperty,
