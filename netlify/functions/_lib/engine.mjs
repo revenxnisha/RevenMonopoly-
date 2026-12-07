@@ -344,33 +344,7 @@ export function heartbeatRoom(record, { playerToken }) {
   return { record, changed };
 }
 
-export function startGame(record, { playerToken }) {
-  if (!record) throw new EngineError('GAME_NOT_FOUND', 'Game not found.', 404);
-  const seat = findSeatByToken(record, playerToken);
-  if (!seat) throw new EngineError('UNAUTHORIZED', 'Invalid player token.', 403);
-  if (seat.seatId !== record.hostSeatId) {
-    throw new EngineError('NOT_HOST', 'Only the host can start the game.', 403);
-  }
-  if (record.status !== 'waiting') {
-    throw new EngineError('ALREADY_STARTED', 'Game has already started.', 409);
-  }
-
-  const joinedSeats = record.seats.filter(s => s.joined);
-  if (joinedSeats.length < 2) {
-    throw new EngineError('NOT_ENOUGH_PLAYERS', 'At least 2 players must join before starting.', 400);
-  }
-
-  // Re-index joined seats cleanly if starting with fewer than maxPlayers, or keep exact seatId mapping
-  // Keep exact seatId mapping by compacting only if needed: actually keep joined seats in seatId order
-  const activeSeats = joinedSeats.map((s, idx) => {
-    s.seatId = idx;
-    s.color = PLAYER_COLORS[idx];
-    return s;
-  });
-  record.seats = activeSeats;
-  record.hostSeatId = activeSeats.findIndex(s => s.playerToken && safeTokenEquals(s.playerToken, playerToken));
-  if (record.hostSeatId < 0) record.hostSeatId = 0;
-
+function buildInitialGameState(record, activeSeats, customDetails = null) {
   const players = activeSeats.map((s, idx) => ({
     id: idx,
     name: s.name,
@@ -454,7 +428,7 @@ export function startGame(record, { playerToken }) {
     playerId: null,
     action: 'Online Game Started',
     category: 'system',
-    details: `${players.length}-player online match "${record.gameName}" started: ${players.map(p => p.name).join(' → ')}`
+    details: customDetails || `${players.length}-player online match "${record.gameName}" started: ${players.map(p => p.name).join(' → ')}`
   });
   for (const p of players) {
     logEvent(gs, {
@@ -465,9 +439,185 @@ export function startGame(record, { playerToken }) {
       cashDelta: 1500
     });
   }
+  return gs;
+}
+
+export function startGame(record, { playerToken, withTurnSelection = false }) {
+  if (!record) throw new EngineError('GAME_NOT_FOUND', 'Game not found.', 404);
+  const seat = findSeatByToken(record, playerToken);
+  if (!seat) throw new EngineError('UNAUTHORIZED', 'Invalid player token.', 403);
+  if (seat.seatId !== record.hostSeatId) {
+    throw new EngineError('NOT_HOST', 'Only the host can start the game.', 403);
+  }
+  if (record.status !== 'waiting') {
+    throw new EngineError('ALREADY_STARTED', 'Game has already started.', 409);
+  }
+
+  const joinedSeats = record.seats.filter(s => s.joined);
+  if (joinedSeats.length < 2) {
+    throw new EngineError('NOT_ENOUGH_PLAYERS', 'At least 2 players must join before starting.', 400);
+  }
+
+  const activeSeats = joinedSeats.map((s, idx) => {
+    s.seatId = idx;
+    s.color = PLAYER_COLORS[idx];
+    return s;
+  });
+  record.seats = activeSeats;
+  record.hostSeatId = activeSeats.findIndex(s => s.playerToken && safeTokenEquals(s.playerToken, playerToken));
+  if (record.hostSeatId < 0) record.hostSeatId = 0;
+
+  if (withTurnSelection) {
+    record.status = 'turn_selection';
+    record.gameState = null;
+    record.turnSelection = {
+      entries: activeSeats.map((s, idx) => ({
+        slot: idx,
+        name: s.name,
+        isAI: false,
+        color: s.color,
+        dice: null,
+        total: null,
+        tieDice: null,
+        tieTotal: null,
+        rank: null
+      })),
+      activeQueue: activeSeats.map((_, i) => i),
+      queuePos: 0,
+      isTieBreaker: false,
+      finalOrder: null,
+      lastDice: [1, 1],
+      statusText: `${activeSeats[0].name} rolls first to determine the starting turn order!`
+    };
+    record.version += 1;
+    record.updatedAt = Date.now();
+    return { record };
+  }
 
   record.status = 'playing';
-  record.gameState = gs;
+  record.turnSelection = null;
+  record.gameState = buildInitialGameState(record, activeSeats);
+  record.version += 1;
+  record.updatedAt = Date.now();
+  return { record };
+}
+
+export function rollTurnSelection(record, { playerToken, _testDice = null }) {
+  if (!record) throw new EngineError('GAME_NOT_FOUND', 'Game not found.', 404);
+  const actorSeat = findSeatByToken(record, playerToken);
+  if (!actorSeat) throw new EngineError('UNAUTHORIZED', 'Invalid player token.', 403);
+  if (record.status !== 'turn_selection' || !record.turnSelection) {
+    throw new EngineError('INVALID_STATE', 'Room is not in pre-game turn selection.', 409);
+  }
+
+  const now = Date.now();
+  actorSeat.connected = true;
+  actorSeat.lastSeenAt = now;
+  actorSeat.disconnectedAt = null;
+
+  const ts = record.turnSelection;
+  if (ts.finalOrder) {
+    throw new EngineError('TURN_ORDER_RESOLVED', 'Turn order is already decided. Waiting for host to start.', 409);
+  }
+
+  const activeSlot = ts.activeQueue[ts.queuePos];
+  const entry = ts.entries[activeSlot];
+  if (!entry || actorSeat.seatId !== activeSlot) {
+    const activeName = entry ? entry.name : 'another player';
+    throw new EngineError('NOT_YOUR_TURN', `It is ${activeName}'s turn to roll.`, 403);
+  }
+
+  const d1 = rollDie(_testDice && _testDice[0]);
+  const d2 = rollDie(_testDice && _testDice[1]);
+  const total = d1 + d2;
+  ts.lastDice = [d1, d2];
+
+  if (ts.isTieBreaker) {
+    entry.tieDice = [d1, d2];
+    entry.tieTotal = total;
+  } else {
+    entry.dice = [d1, d2];
+    entry.total = total;
+  }
+
+  ts.queuePos += 1;
+  if (ts.queuePos < ts.activeQueue.length) {
+    const nextEntry = ts.entries[ts.activeQueue[ts.queuePos]];
+    ts.statusText = `${entry.name} rolled ${d1} + ${d2} = ${total}. Now it's ${nextEntry.name}'s turn to roll!`;
+  } else {
+    const sorted = ts.entries.slice().sort((a, b) => {
+      if (b.total !== a.total) return b.total - a.total;
+      return (b.tieTotal || 0) - (a.tieTotal || 0);
+    });
+    const tiedSlots = [];
+    for (let i = 0; i < sorted.length - 1; i++) {
+      const a = sorted[i];
+      const b = sorted[i + 1];
+      if (a.total === b.total && (a.tieTotal || 0) === (b.tieTotal || 0)) {
+        if (!tiedSlots.includes(a.slot)) tiedSlots.push(a.slot);
+        if (!tiedSlots.includes(b.slot)) tiedSlots.push(b.slot);
+      }
+    }
+    if (tiedSlots.length > 0) {
+      ts.isTieBreaker = true;
+      ts.activeQueue = tiedSlots;
+      ts.queuePos = 0;
+      tiedSlots.forEach(s => {
+        ts.entries[s].tieDice = null;
+        ts.entries[s].tieTotal = null;
+      });
+      const tiedNames = tiedSlots.map(s => ts.entries[s].name).join(' & ');
+      ts.statusText = `Tie-Breaker Required! ${tiedNames} rolled the same total. Rolling tie-breaker now!`;
+    } else {
+      ts.finalOrder = sorted.map((e, idx) => ({ ...e, rank: idx + 1 }));
+      ts.statusText = `${sorted[0].name} rolled highest (${sorted[0].total}) and will start the game!`;
+    }
+  }
+
+  record.version += 1;
+  record.updatedAt = now;
+  return { record };
+}
+
+export function confirmTurnSelection(record, { playerToken }) {
+  if (!record) throw new EngineError('GAME_NOT_FOUND', 'Game not found.', 404);
+  const actorSeat = findSeatByToken(record, playerToken);
+  if (!actorSeat) throw new EngineError('UNAUTHORIZED', 'Invalid player token.', 403);
+  if (actorSeat.seatId !== record.hostSeatId) {
+    throw new EngineError('NOT_HOST', 'Only the host can start the game.', 403);
+  }
+  if (record.status !== 'turn_selection' || !record.turnSelection) {
+    throw new EngineError('INVALID_STATE', 'Room is not in pre-game turn selection.', 409);
+  }
+  const ts = record.turnSelection;
+  if (!Array.isArray(ts.finalOrder) || ts.finalOrder.length !== record.seats.length) {
+    throw new EngineError('TURN_ORDER_PENDING', 'All players must finish rolling before starting.', 409);
+  }
+
+  const hostToken = record.seats[record.hostSeatId]?.playerToken || playerToken;
+  const reorderedSeats = ts.finalOrder.map((e, idx) => {
+    const orig = record.seats[e.slot];
+    return {
+      ...orig,
+      seatId: idx,
+      color: PLAYER_COLORS[idx]
+    };
+  });
+  record.seats = reorderedSeats;
+  const newHostIdx = reorderedSeats.findIndex(s => s.playerToken && safeTokenEquals(s.playerToken, hostToken));
+  record.hostSeatId = newHostIdx >= 0 ? newHostIdx : 0;
+
+  const orderSummary = ts.finalOrder
+    .map((e, i) => `#${i + 1} ${e.name} (${e.total}${e.tieTotal ? `, TB ${e.tieTotal}` : ''})`)
+    .join(', ');
+
+  record.gameState = buildInitialGameState(
+    record,
+    reorderedSeats,
+    `${reorderedSeats.length}-player online match "${record.gameName}" started (Dice Order: ${orderSummary})`
+  );
+  record.status = 'playing';
+  record.turnSelection = null;
   record.version += 1;
   record.updatedAt = Date.now();
   return { record };
@@ -1600,6 +1750,8 @@ export function sanitizeRecordForClient(record, playerToken = null) {
       disconnectedAt: s.disconnectedAt,
       isHost: s.seatId === record.hostSeatId
     })),
+    advancedRules: record.advancedRules || DEFAULT_ADVANCED_RULES,
+    turnSelection: record.status === 'turn_selection' ? (record.turnSelection || null) : null,
     gameState: record.gameState
   };
 }
