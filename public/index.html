@@ -1506,7 +1506,62 @@
           }
           return { ok: false, reason: `Unauthorized: human players cannot control AI player (${p.name}) during ${actionLabel}.` };
         }
+        if (isOnlineMode()) {
+          const mySeatId = getAuthoritativeOnlineSeatId();
+          if (mySeatId === null || mySeatId === undefined || mySeatId !== playerId) {
+            return { ok: false, reason: `Unauthorized: only ${p.name} can perform ${actionLabel}.` };
+          }
+        }
         return { ok: true };
+      }
+
+      function getAuthoritativeOnlineSeatId() {
+        if (!isOnlineMode()) return null;
+        if (onlineState.room && onlineState.room.mySeatId !== null && onlineState.room.mySeatId !== undefined) {
+          return onlineState.room.mySeatId;
+        }
+        return (onlineState.seatId !== null && onlineState.seatId !== undefined) ? onlineState.seatId : null;
+      }
+
+      function getAuthoritativeTurnInfo() {
+        if (!state || !Array.isArray(state.players)) {
+          return { isOnline: isOnlineMode(), mySeatId: null, activePlayerId: null, activePlayer: null, myPlayer: null, isMyTurn: false, connectionReady: false, canRoll: false, reason: 'Game is not active.' };
+        }
+        const activePlayer = state.players[state.currentPlayerIndex] || null;
+        const activePlayerId = activePlayer ? activePlayer.id : null;
+        const isOnline = isOnlineMode();
+        const mySeatId = isOnline ? getAuthoritativeOnlineSeatId() : activePlayerId;
+        const myPlayer = (mySeatId !== null && mySeatId !== undefined) ? (state.players[mySeatId] || null) : null;
+        const connectionReady = !isOnline || onlineState.connectionStatus === 'connected';
+        const isMyTurn = isOnline
+          ? Boolean(onlineState.gameId && onlineState.playerToken && mySeatId !== null && myPlayer && !myPlayer.bankrupt && activePlayer && activePlayerId === mySeatId && state.currentPlayerIndex === mySeatId)
+          : Boolean(activePlayer && !activePlayer.isAI && !activePlayer.bankrupt);
+
+        let reason = '';
+        if (state.paused) reason = 'Game is paused.';
+        else if (state.phase !== 'playing') reason = 'Game has already ended.';
+        else if (isOnline && !connectionReady) reason = 'Reconnecting to game server. Please wait a moment...';
+        else if (isOnline && (!onlineState.playerToken || mySeatId === null || !myPlayer)) reason = 'Player session is still syncing.';
+        else if (myPlayer && myPlayer.bankrupt) reason = 'Eliminated players cannot act.';
+        else if (!isMyTurn) reason = activePlayer ? `Waiting for ${activePlayer.name}'s turn.` : 'Not your turn.';
+        else if (state.pendingDebt) reason = 'Resolve pending debt before rolling.';
+        else if (state.activeModal) reason = 'Resolve the active prompt before rolling.';
+        else if (uiState.diceAnimating || uiState.movingToken) reason = 'Turn animation is in progress.';
+        else if (onlineState.busy) reason = 'Previous action is still syncing.';
+        else if (state.hasRolledThisTurn && !state.canRollAgain) reason = 'You have already rolled this turn.';
+
+        const canRoll = !reason;
+        return {
+          isOnline,
+          mySeatId,
+          activePlayerId,
+          activePlayer,
+          myPlayer,
+          isMyTurn,
+          connectionReady,
+          canRoll,
+          reason
+        };
       }
       const UI_PREFS_STORAGE_KEY = 'monopoly_ui_prefs_v1';
 
@@ -2260,6 +2315,7 @@
 
 
       let aiTimerId = null;
+      let aiAuctionWatchdogId = null;
       let autoTurnTimerId = null;
       let diceAnimTimerId = null;
       let turnSelTimerId = null;
@@ -2273,6 +2329,7 @@
         savedGamesFilter: 'all', // 'all' | 'offline' | 'online'
         viewingSavedGame: null,
         confirmDeleteSave: null,
+        deletingSave: false,
         saveStatus: 'idle', // 'idle' | 'saving' | 'saved' | 'failed'
         lastSavedAt: null,
         onlineRoomsCache: {},
@@ -2972,7 +3029,7 @@
       function deleteOfflineSavedGame(saveId) {
         const deviceId = getOrCreateDeviceId();
         const current = readOfflineSavedGames();
-        const exists = current.some(item => item.saveId === saveId && item.deviceId === deviceId);
+        const exists = current.some(item => item.saveId === saveId && (!item.deviceId || item.deviceId === deviceId));
         if (!exists) return false;
         const list = current.filter(item => item.saveId !== saveId);
         writeOfflineSavedGames(list);
@@ -2987,41 +3044,63 @@
         return true;
       }
 
-      async function deleteSavedGameRecord(entry) {
-        if (!entry) return false;
-        if (entry.mode === 'offline') {
-          deleteOfflineSavedGame(entry.saveId);
-          showToast(`Deleted saved game "${entry.gameName}".`, 'info');
-          return true;
-        }
-        if (entry.mode === 'online') {
-          if (entry.isHost && entry.playerToken) {
-            try {
-              const { status, data } = await onlineApiFetch('POST', {
-                op: 'delete',
-                gameId: entry.gameId,
-                playerToken: entry.playerToken
-              });
-              if (status === 200 && data && data.ok) {
-                removeLocalOnlineSession(entry.gameId);
-                delete uiState.onlineRoomsCache[entry.gameId];
-                showToast(`Deleted online game "${entry.gameName}".`, 'info');
-                return true;
-              }
-              showToast((data && data.error) || 'Only the host can delete this online game on the server.', 'error');
-              return false;
-            } catch (e) {
-              showToast('Could not reach server to delete online game.', 'error');
-              return false;
+      async function deleteSavedGameRecord(entry, opts = {}) {
+        if (!entry || uiState.deletingSave) return { ok: false, reason: 'Delete already in progress.' };
+        uiState.deletingSave = true;
+        try {
+          if (entry.mode === 'offline') {
+            const removed = deleteOfflineSavedGame(entry.saveId);
+            if (!removed) {
+              showToast('Saved game could not be found on this device.', 'error');
+              return { ok: false, reason: 'Saved game not found.' };
             }
-          } else {
-            removeLocalOnlineSession(entry.gameId);
-            delete uiState.onlineRoomsCache[entry.gameId];
-            showToast('Removed from your list (shared online game remains active on server).', 'info');
-            return true;
+            showToast(`Deleted saved game "${entry.gameName}".`, 'info');
+            return { ok: true };
           }
+          if (entry.mode === 'online') {
+            const removeListOnly = Boolean(opts && opts.removeListOnly);
+            if (!removeListOnly && entry.isHost && entry.playerToken) {
+              try {
+                const { status, data } = await onlineApiFetch('POST', {
+                  op: 'delete',
+                  gameId: entry.gameId,
+                  playerToken: entry.playerToken
+                });
+                if ((status === 200 && data && data.ok) || status === 404) {
+                  removeLocalOnlineSession(entry.gameId);
+                  delete uiState.onlineRoomsCache[entry.gameId];
+                  showToast(status === 404 ? `Removed expired game "${entry.gameName}".` : `Deleted online game "${entry.gameName}".`, 'info');
+                  return { ok: true };
+                }
+                const reason = (data && data.error) || 'Could not delete online game on server.';
+                showToast(reason, 'error');
+                return { ok: false, reason };
+              } catch (e) {
+                const reason = 'Could not reach server to delete online game.';
+                showToast(reason, 'error');
+                return { ok: false, reason };
+              }
+            } else {
+              // Non-host or host choosing "Remove from My List": preserve shared room for other players
+              if (entry.playerToken) {
+                try {
+                  await onlineApiFetch('POST', {
+                    op: 'remove_saved_entry',
+                    gameId: entry.gameId,
+                    playerToken: entry.playerToken
+                  });
+                } catch (e) {}
+              }
+              removeLocalOnlineSession(entry.gameId);
+              delete uiState.onlineRoomsCache[entry.gameId];
+              showToast(`Removed "${entry.gameName}" from your saved list.`, 'info');
+              return { ok: true };
+            }
+          }
+          return { ok: false, reason: 'Unknown saved game mode.' };
+        } finally {
+          uiState.deletingSave = false;
         }
-        return false;
       }
 
       function resumeSavedGameRecord(entry) {
@@ -4240,7 +4319,16 @@
       }
 
       function handleRollDice(opts = {}) {
-        if (isOnlineMode()) { sendOnlineAction("roll_dice"); return { ok: true }; }
+        if (isOnlineMode()) {
+          const turnInfo = getAuthoritativeTurnInfo();
+          if (!turnInfo.canRoll) {
+            if (turnInfo.connectionReady) SoundFX.error();
+            showToast(turnInfo.reason, turnInfo.connectionReady ? 'warning' : 'info');
+            return { ok: false, reason: turnInfo.reason };
+          }
+          sendOnlineAction("roll_dice");
+          return { ok: true };
+        }
         if (state) {
           const auth = authorizePlayerControl(state.currentPlayerIndex, opts, "rolling dice");
           if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
@@ -4673,7 +4761,17 @@
       /* --- Property Purchase & Interactive Auction System --- */
 
       function buyCurrentProperty(opts = {}) {
-        if (isOnlineMode()) { sendOnlineAction("buy_property"); return { ok: true }; }
+        if (isOnlineMode()) {
+          const modal = state && state.activeModal;
+          const mySeatId = getAuthoritativeOnlineSeatId();
+          if (!modal || modal.type !== 'buy' || modal.playerId !== mySeatId || state.currentPlayerIndex !== mySeatId) {
+            SoundFX.error();
+            showToast('Only the active player can buy this property.', 'error');
+            return { ok: false, reason: 'Unauthorized property purchase.' };
+          }
+          sendOnlineAction("buy_property", { gameId: onlineState.gameId, spaceIndex: modal.spaceIdx });
+          return { ok: true };
+        }
         const modal = state.activeModal;
         if (!modal || modal.type !== 'buy') return { ok: false, reason: "No active buy offer." };
         const auth = authorizePlayerControl(modal.playerId, opts, "property purchase");
@@ -4716,7 +4814,17 @@
       }
 
       function declineCurrentProperty(opts = {}) {
-        if (isOnlineMode()) { sendOnlineAction("decline_property"); return { ok: true }; }
+        if (isOnlineMode()) {
+          const modal = state && state.activeModal;
+          const mySeatId = getAuthoritativeOnlineSeatId();
+          if (!modal || modal.type !== 'buy' || modal.playerId !== mySeatId || state.currentPlayerIndex !== mySeatId) {
+            SoundFX.error();
+            showToast('Only the active player can decline this property.', 'error');
+            return { ok: false, reason: 'Unauthorized property decline.' };
+          }
+          sendOnlineAction("decline_property", { gameId: onlineState.gameId, spaceIndex: modal.spaceIdx });
+          return { ok: true };
+        }
         const modal = state.activeModal;
         if (!modal || modal.type !== 'buy') return { ok: false, reason: "No active buy offer." };
         const auth = authorizePlayerControl(modal.playerId, opts, "property decline");
@@ -4752,8 +4860,14 @@
       function startAuction(spaceIdx) {
         const sp = BOARD_SPACES[spaceIdx];
         const activeBidders = state.players.filter(p => !p.bankrupt).map(p => p.id);
+        if (activeBidders.length === 0) {
+          state.activeModal = null;
+          return;
+        }
         state.activeModal = {
           type: 'auction',
+          auctionId: `auc_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          decisionSeq: 1,
           spaceIdx,
           highestBid: 0,
           highestBidderId: null,
@@ -4799,6 +4913,7 @@
         m.highestBid = amount;
         m.highestBidderId = bidderId;
         m.bidInput = amount + 1;
+        m.decisionSeq = (m.decisionSeq || 0) + 1;
 
         logEvent({
           playerId: bidderId,
@@ -4814,12 +4929,13 @@
         // If only 1 bidder remains active, they immediately win!
         if (m.activeBidders.length === 1) {
           finalizeAuction();
-          return;
+          return { ok: true, finalized: true, bidderId };
         }
 
         m.turnBidderIdx = (m.turnBidderIdx + 1) % m.activeBidders.length;
         saveGameToStorage(true);
         render();
+        return { ok: true, highestBid: amount, bidderId };
       }
 
       function passAuctionTurn(opts = {}) {
@@ -4833,7 +4949,8 @@
         const sp = BOARD_SPACES[m.spaceIdx];
 
         m.activeBidders.splice(m.turnBidderIdx, 1);
-        m.passedBidders.push(bidderId);
+        if (!m.passedBidders.includes(bidderId)) m.passedBidders.push(bidderId);
+        m.decisionSeq = (m.decisionSeq || 0) + 1;
 
         logEvent({
           playerId: bidderId,
@@ -4856,6 +4973,7 @@
         m.turnBidderIdx = m.turnBidderIdx % m.activeBidders.length;
         saveGameToStorage(true);
         render();
+        return { ok: true, passed: bidderId };
       }
 
       function finalizeAuction() {
@@ -4864,8 +4982,23 @@
         const sp = BOARD_SPACES[m.spaceIdx];
         state.activeModal = null;
 
+        if (aiAuctionWatchdogId) { clearTimeout(aiAuctionWatchdogId); aiAuctionWatchdogId = null; }
         if (m.highestBidderId !== null && m.highestBid > 0) {
           const winner = state.players[m.highestBidderId];
+          if (!winner || winner.bankrupt || winner.cash < m.highestBid) {
+            state.statusMessage = `Auction for ${sp.name} voided — highest bidder could not cover ${fmtMoney(m.highestBid)}.`;
+            logEvent({
+              playerId: m.highestBidderId,
+              action: 'Auction Unsold',
+              category: 'auction',
+              subject: sp.name,
+              details: state.statusMessage
+            });
+            saveGameToStorage(true);
+            render();
+            scheduleAutoTurnAdvance();
+            return;
+          }
           const prev = winner.cash;
           winner.cash -= m.highestBid;
           winner.stats.auctionsWon++;
@@ -5739,6 +5872,7 @@
 
       function scheduleAIStep() {
         if (aiTimerId) { clearTimeout(aiTimerId); aiTimerId = null; }
+        if (aiAuctionWatchdogId) { clearTimeout(aiAuctionWatchdogId); aiAuctionWatchdogId = null; }
         if (autoTurnTimerId) { clearTimeout(autoTurnTimerId); autoTurnTimerId = null; }
         if (!state || state.paused || state.phase !== 'playing' || uiState.diceAnimating || uiState.movingToken) return;
 
@@ -5760,8 +5894,25 @@
           }
           if (m.type === 'auction') {
             const bidderId = m.activeBidders[m.turnBidderIdx];
-            if (bidderId !== undefined && state.players[bidderId].isAI) {
-              aiTimerId = setTimeout(() => aiDecideAuctionBid(bidderId, m), 700);
+            const bidder = bidderId !== undefined ? state.players[bidderId] : null;
+            if (bidder && bidder.isAI) {
+              const expectedAuctionId = m.auctionId || null;
+              const expectedSeq = m.decisionSeq || 0;
+              const minBid = (m.highestBid || 0) + 1;
+              const immediatePass = bidder.bankrupt || bidder.cash < minBid || m.highestBidderId === bidderId;
+              const delayMs = immediatePass ? 220 : 650;
+              aiTimerId = setTimeout(() => {
+                aiDecideAuctionBid(bidderId, m, { auctionId: expectedAuctionId, decisionSeq: expectedSeq });
+              }, delayMs);
+              // Strict bounded watchdog fallback (1.8s) so no AI can ever freeze the auction
+              aiAuctionWatchdogId = setTimeout(() => {
+                const curM = state && state.activeModal;
+                if (!curM || curM.type !== 'auction') return;
+                if (expectedAuctionId && curM.auctionId !== expectedAuctionId) return;
+                if ((curM.decisionSeq || 0) !== expectedSeq) return;
+                if (curM.activeBidders[curM.turnBidderIdx] !== bidderId) return;
+                passAuctionTurn({ authToken: AI_TRADE_AUTH_TOKEN });
+              }, 1800);
               return;
             }
           }
@@ -5944,24 +6095,73 @@
         }
       }
 
-      function aiDecideAuctionBid(playerId, m) {
-        const p = state.players[playerId];
-        const sp = BOARD_SPACES[m.spaceIdx];
-        const cfg = getAIConfig();
-        const minBid = m.highestBid + 1;
+      function aiDecideAuctionBid(playerId, m, guard = {}) {
+        if (aiAuctionWatchdogId) { clearTimeout(aiAuctionWatchdogId); aiAuctionWatchdogId = null; }
+        const curM = state && state.activeModal;
+        if (!curM || curM.type !== 'auction') return { ok: false, reason: 'No active auction.' };
+        if (guard.auctionId && curM.auctionId !== guard.auctionId) return { ok: false, reason: 'Stale auction.' };
+        if (guard.decisionSeq !== undefined && (curM.decisionSeq || 0) !== guard.decisionSeq) return { ok: false, reason: 'Stale decision.' };
+        if (curM.activeBidders[curM.turnBidderIdx] !== playerId) return { ok: false, reason: 'Not this AI bidder turn.' };
 
-        const completesMonopoly = sp.group && sp.group !== 'railroad' && sp.group !== 'utility' &&
-          getGroupSpaces(sp.group).filter(s => s.index !== m.spaceIdx).every(s => state.properties[s.index].ownerId === playerId);
+        try {
+          const p = state.players[playerId];
+          const sp = BOARD_SPACES[curM.spaceIdx];
+          const cfg = getAIConfig();
+          const minBid = (curM.highestBid || 0) + 1;
 
-        let maxVal = Math.round(sp.price * (completesMonopoly ? cfg.monopolyMult : cfg.auctionMult));
-        const maxSafeCash = Math.max(0, p.cash - (completesMonopoly ? 50 : Math.floor(cfg.reserve * 0.5)));
-        const ceiling = Math.min(maxVal, maxSafeCash, p.cash);
+          // Immediate pass if bankrupt, already highest bidder, or cannot afford minimum legal bid
+          if (!p || p.bankrupt || !sp || curM.highestBidderId === playerId || p.cash < minBid) {
+            return passAuctionTurn({ authToken: AI_TRADE_AUTH_TOKEN });
+          }
 
-        if (minBid <= ceiling) {
-          const step = minBid + Math.min(15, Math.max(0, Math.floor((ceiling - minBid) * 0.35)));
-          placeAuctionBid(Math.min(ceiling, Math.max(minBid, step)));
-        } else {
-          passAuctionTurn({ authToken: AI_TRADE_AUTH_TOKEN });
+          // Strategic valuation considering monopoly completion, blocking opponents, railroads/utilities & cash reserve
+          let mult = cfg.auctionMult || 1.05;
+          let completesMonopoly = false;
+          let blocksOpponentMonopoly = false;
+
+          if (sp.group === 'railroad') {
+            const ownedRRs = BOARD_SPACES.filter(s => s.group === 'railroad' && state.properties[s.index].ownerId === playerId).length;
+            mult = Math.max(mult, 0.95 + ownedRRs * 0.25);
+          } else if (sp.group === 'utility') {
+            const ownedUtils = BOARD_SPACES.filter(s => s.group === 'utility' && state.properties[s.index].ownerId === playerId).length;
+            mult = Math.max(mult, ownedUtils === 1 ? 1.25 : 0.85);
+          } else if (sp.group) {
+            const groupSpaces = getGroupSpaces(sp.group);
+            const otherSpaces = groupSpaces.filter(s => s.index !== curM.spaceIdx);
+            const myOwnedInGroup = otherSpaces.filter(s => state.properties[s.index].ownerId === playerId).length;
+            completesMonopoly = otherSpaces.length > 0 && myOwnedInGroup === otherSpaces.length;
+
+            // Check if another active player owns all other properties in this color group
+            const otherOwners = new Set(otherSpaces.map(s => state.properties[s.index].ownerId).filter(id => id !== null && id !== playerId));
+            if (!completesMonopoly && otherOwners.size === 1 && otherSpaces.every(s => state.properties[s.index].ownerId !== null)) {
+              blocksOpponentMonopoly = true;
+            }
+
+            if (completesMonopoly) mult = Math.max(mult, cfg.monopolyMult || 1.55);
+            else if (blocksOpponentMonopoly) mult = Math.max(mult, 1.25);
+            else if (myOwnedInGroup > 0) mult = Math.max(mult, 1.15);
+          }
+
+          const baseRent = Array.isArray(sp.rent) ? sp.rent[0] : (sp.rent || 0);
+          const rentBonus = baseRent >= 24 ? 15 : 0;
+          const maxVal = Math.round(sp.price * mult) + rentBonus;
+          const pendingLiability = (state.pendingDebt && state.pendingDebt.debtorId === playerId) ? (state.pendingDebt.amount || 0) : 0;
+          const safetyReserve = completesMonopoly ? 40 : Math.floor((cfg.reserve || 150) * 0.5);
+          const maxSafeCash = Math.max(0, p.cash - pendingLiability - safetyReserve);
+          const ceiling = Math.min(maxVal, maxSafeCash, p.cash);
+
+          if (minBid <= ceiling) {
+            const step = minBid + Math.min(15, Math.max(0, Math.floor((ceiling - minBid) * 0.35)));
+            const bidAmt = Math.min(ceiling, Math.max(minBid, step));
+            const res = placeAuctionBid(bidAmt, { authToken: AI_TRADE_AUTH_TOKEN });
+            if (!res || res.ok === false) {
+              return passAuctionTurn({ authToken: AI_TRADE_AUTH_TOKEN });
+            }
+            return res;
+          }
+          return passAuctionTurn({ authToken: AI_TRADE_AUTH_TOKEN });
+        } catch (err) {
+          return passAuctionTurn({ authToken: AI_TRADE_AUTH_TOKEN });
         }
       }
 
@@ -6536,7 +6736,9 @@
         const canRoll = !state.paused && state.phase === 'playing' && !state.pendingDebt && !state.activeModal && (!state.hasRolledThisTurn || state.canRollAgain);
 
         const shownDice = uiState.diceAnimating ? uiState.displayDice : state.lastDice;
-        const humanCanRoll = canRoll && !p.isAI;
+        const turnInfo = getAuthoritativeTurnInfo();
+        const humanCanRoll = isOnlineMode() ? turnInfo.canRoll : (canRoll && !p.isAI);
+        const humanCanUseJailAction = isOnlineMode() ? (turnInfo.isMyTurn && turnInfo.connectionReady && !state.paused && !state.hasRolledThisTurn && !onlineState.busy) : (!state.paused && !p.isAI);
 
         const centerHtml = `
           <div class="board-center">
@@ -6635,11 +6837,11 @@
               ` : `
                 <div class="center-btn-row">
                   ${p.inJail && !state.hasRolledThisTurn ? `
-                    <button data-action="jail-pay" ${p.cash < 50 || state.paused ? 'disabled' : ''} class="center-btn bg-amber-500 hover:bg-amber-600 text-white">
+                    <button data-action="jail-pay" ${p.cash < 50 || !humanCanUseJailAction ? 'disabled' : ''} class="center-btn bg-amber-500 hover:bg-amber-600 text-white">
                       Pay ${fmtMoney(50)}
                     </button>
                     ${p.goojfCards.length > 0 ? `
-                      <button data-action="jail-card" ${state.paused ? 'disabled' : ''} class="center-btn bg-indigo-600 hover:bg-indigo-700 text-white">
+                      <button data-action="jail-card" ${!humanCanUseJailAction ? 'disabled' : ''} class="center-btn bg-indigo-600 hover:bg-indigo-700 text-white">
                         Use Card
                       </button>
                     ` : ''}
@@ -7234,8 +7436,11 @@
             return '';
           }
           // Online Multiplayer: Only the active player who landed on the property sees Buy/Decline controls
-          if (isOnlineMode() && m.playerId !== onlineState.seatId) {
-            return '';
+          if (isOnlineMode()) {
+            const mySeatId = getAuthoritativeOnlineSeatId();
+            if (mySeatId === null || m.playerId !== mySeatId || state.currentPlayerIndex !== mySeatId) {
+              return '';
+            }
           }
           const group = COLOR_GROUPS[sp.group];
           const canAfford = p.cash >= sp.price;
@@ -7317,9 +7522,10 @@
                       const isPassed = m.passedBidders.includes(p.id);
                       const isTurn = p.id === curBidderId;
                       return `
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${isPassed ? 'bg-slate-100 text-slate-400 line-through border-slate-200' : (isTurn ? 'bg-amber-50 text-amber-900 border-amber-400 ring-2 ring-amber-200' : 'bg-white text-slate-700 border-slate-200')}">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${isPassed ? 'bg-slate-100 text-slate-400 border-slate-200' : (isTurn ? 'bg-amber-50 text-amber-900 border-amber-400 ring-2 ring-amber-200' : 'bg-white text-slate-700 border-slate-200')}">
                           ${renderTokenSVG(p.color.hex, 14)}
-                          ${escapeHtml(p.name)} (${fmtMoney(p.cash)})
+                          <span class="${isPassed ? 'line-through' : ''}">${escapeHtml(p.name)} (${fmtMoney(p.cash)})</span>
+                          ${isPassed ? '<span class="px-1 py-0.2 rounded bg-slate-200 text-slate-600 text-[9px] font-black uppercase no-underline">Passed</span>' : ''}
                         </span>
                       `;
                     }).join('')}
@@ -7339,7 +7545,7 @@
                       <div class="flex items-center gap-2 font-extrabold text-sm" style="color:${curBidder.color.text};">
                         ${renderTokenSVG(curBidder.color.hex, 22)} ${escapeHtml(curBidder.name)}'s Bid
                       </div>
-                      <span class="text-xs font-bold text-slate-600">Available: ${fmtMoney(curBidder.cash)}</span>
+                      <span class="text-xs font-bold text-slate-600">Min Next Bid: <strong>${fmtMoney(minBid)}</strong> • Available: ${fmtMoney(curBidder.cash)}</span>
                     </div>
 
                     <div class="flex items-center gap-2">
@@ -8014,7 +8220,8 @@
               highestBidderId: d.highestBidderId,
               activeBidders: d.activeBidderIds || [],
               turnBidderIdx: d.currentBidderIdx || 0,
-              passedIds: d.passedIds || []
+              passedBidders: d.passedIds || d.passedBidders || [],
+              bidInput: (d.highestBid || 0) + 1
             };
           } else if (copy.activeModal.type === 'card') {
             copy.activeModal = { type: 'card', deckType: d.deck, card: d.card, playerId: d.playerId };
@@ -8137,6 +8344,10 @@
         onlineState.lastVersion = room.version;
         if (room.mySeatId !== null && room.mySeatId !== undefined) {
           onlineState.seatId = room.mySeatId;
+          if (onlineState.playerToken) {
+            const mySeatObj = Array.isArray(room.seats) ? room.seats.find(s => s.seatId === room.mySeatId) : null;
+            saveOnlineSession(room.gameId, room.mySeatId, onlineState.playerToken, mySeatObj ? mySeatObj.name : undefined);
+          }
         }
         onlineState.reconnectAttempts = 0;
         if (onlineState.reconnectTimer) { clearTimeout(onlineState.reconnectTimer); onlineState.reconnectTimer = null; }
@@ -9037,17 +9248,22 @@
             ${delConfirm ? `
               <div class="modal-backdrop">
                 <div class="modal-card max-w-sm p-5 space-y-4">
-                  <h3 class="text-base font-black text-slate-900">Delete Saved Game?</h3>
+                  <h3 class="text-base font-black text-slate-900">Are you sure you want to delete this saved game?</h3>
                   <p class="text-xs text-slate-600">
                     ${delConfirm.mode === 'online'
                       ? (delConfirm.isHost
-                          ? `As host, deleting "${escapeHtml(delConfirm.gameName)}" will permanently delete this online game from the server.`
+                          ? `As host of "${escapeHtml(delConfirm.gameName)}", you can permanently delete this shared room for everyone or only remove it from your list.`
                           : `This will remove "${escapeHtml(delConfirm.gameName)}" from your saved list. The shared game will stay active for other players.`)
                       : `Permanently delete local saved game "${escapeHtml(delConfirm.gameName)}"? Other saved games will not be affected.`}
                   </p>
-                  <div class="flex items-center justify-end gap-2">
-                    <button id="btn-cancel-delete-save" class="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Cancel</button>
-                    <button id="btn-confirm-delete-save" class="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-black cursor-pointer">Confirm Delete</button>
+                  <div class="flex flex-wrap items-center justify-end gap-2">
+                    <button id="btn-cancel-delete-save" ${uiState.deletingSave ? 'disabled' : ''} class="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer disabled:opacity-50">Cancel</button>
+                    ${delConfirm.mode === 'online' && delConfirm.isHost ? `
+                      <button id="btn-remove-list-save" ${uiState.deletingSave ? 'disabled' : ''} class="px-3.5 py-2 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer disabled:opacity-50">Remove from My List</button>
+                    ` : ''}
+                    <button id="btn-confirm-delete-save" ${uiState.deletingSave ? 'disabled' : ''} class="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-black cursor-pointer disabled:opacity-50">
+                      ${uiState.deletingSave ? 'Deleting...' : 'Delete Game'}
+                    </button>
                   </div>
                 </div>
               </div>
@@ -9095,8 +9311,18 @@
         const cancelDel = document.getElementById('btn-cancel-delete-save');
         if (cancelDel) cancelDel.onclick = () => { uiState.confirmDeleteSave = null; render(); };
 
+        const removeListDel = document.getElementById('btn-remove-list-save');
+        if (removeListDel) removeListDel.onclick = async () => {
+          if (uiState.deletingSave) return;
+          const target = uiState.confirmDeleteSave;
+          uiState.confirmDeleteSave = null;
+          await deleteSavedGameRecord(target, { removeListOnly: true });
+          render();
+        };
+
         const confirmDel = document.getElementById('btn-confirm-delete-save');
         if (confirmDel) confirmDel.onclick = async () => {
+          if (uiState.deletingSave) return;
           const target = uiState.confirmDeleteSave;
           uiState.confirmDeleteSave = null;
           await deleteSavedGameRecord(target);
@@ -10000,7 +10226,7 @@
         THEME_MODES, LANGUAGE_MODES, cycleTheme, setTheme, cycleCurrency, cycleLanguage, setLanguage, t, translateText, localizeDOM, FULL_PHRASE_MAP, toggleConfetti, toggleTutorialMode, launchConfetti, getCurrentTutorialTip, togglePauseGame, respondToAITradeOffer, onlineState, isOnlineMode, createOnlineGame, lookupOnlineRoomForJoin, joinOnlineGameNow, startOnlineGameNow, sendOnlineAction, leaveOnlineRoom, readOfflineSavedGames, getAllUnifiedSavedGames, deleteOfflineSavedGame, resumeSavedGameRecord, exitActiveGameToHome, authorizePlayerControl, renderActiveModal, renderSetupScreen, renderSavedGamesScreen,
         getOrCreateDeviceId, getDeviceSavesStorageKey, deleteSavedGameRecord,
         pushActivityMessage, renderActivityPanel, showToast, normalizeThemeId,
-        calculatePlayerRankings, getCurrentLeader, renderLiveLeaderBanner, renderLiveRankingBar, renderCurrentTurnBanner, getContextualTurnStatus, renderMedalSVG, getNotificationQueueState, SoundFX, applyServerRoomSnapshot, animateOnlineMovement, attemptOnlineReconnect, scheduleAutoReconnect, renderTradeView, AdSenseManager
+        calculatePlayerRankings, getCurrentLeader, renderLiveLeaderBanner, renderLiveRankingBar, renderCurrentTurnBanner, getContextualTurnStatus, renderMedalSVG, getNotificationQueueState, SoundFX, applyServerRoomSnapshot, animateOnlineMovement, attemptOnlineReconnect, scheduleAutoReconnect, renderTradeView, AdSenseManager, getAuthoritativeTurnInfo, getAuthoritativeOnlineSeatId, scheduleAIStep, render
       };
 
       // Initialize persistent device ID & hydrate IndexedDB offline saves
