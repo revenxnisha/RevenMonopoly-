@@ -1,4 +1,4 @@
-import { loadGameRecord, saveGameRecordCAS } from './_lib/store.mjs';
+import { loadGameRecord, saveGameRecordCAS, deleteGameRecord } from './_lib/store.mjs';
 import {
   EngineError,
   createRoom,
@@ -9,6 +9,7 @@ import {
   startGame,
   applyAction,
   refreshPresence,
+  findSeatByToken,
   sanitizeRecordForClient
 } from './_lib/engine.mjs';
 
@@ -208,6 +209,40 @@ export async function handleGameApi(method, urlObj, body = {}) {
             ok: true,
             room: sanitizeRecordForClient(res.record, body.playerToken)
           }
+        };
+      }
+
+      if (op === 'delete') {
+        const loaded = await loadGameRecord(gameId);
+        if (!loaded) {
+          throw new EngineError('GAME_NOT_FOUND', 'Game not found.', 404);
+        }
+        const seat = findSeatByToken(loaded.data, body.playerToken);
+        if (!seat) {
+          throw new EngineError('UNAUTHORIZED', 'Invalid player token.', 403);
+        }
+        if (seat.seatId !== loaded.data.hostSeatId) {
+          throw new EngineError('NOT_HOST', 'Only the host can permanently delete this online game room.', 403);
+        }
+        await deleteGameRecord(gameId);
+        return {
+          status: 200,
+          body: { ok: true, deleted: true, gameId }
+        };
+      }
+
+      if (op === 'remove_saved_entry') {
+        const loaded = await loadGameRecord(gameId);
+        if (!loaded) {
+          return { status: 200, body: { ok: true, removed: true, gameId } };
+        }
+        const seat = findSeatByToken(loaded.data, body.playerToken);
+        if (!seat) {
+          throw new EngineError('UNAUTHORIZED', 'Invalid player token.', 403);
+        }
+        return {
+          status: 200,
+          body: { ok: true, removed: true, gameId }
         };
       }
 
