@@ -92,7 +92,7 @@ export async function saveGameRecordCAS(gameId, data, expectedEtag = null) {
   if (netlifyStore) {
     const opts = expectedEtag ? { onlyIfMatch: expectedEtag } : { onlyIfNew: true };
     const result = await netlifyStore.setJSON(key, data, opts);
-    if (result && result.modified === false) {  
+    if (result && result.modified === false) {
       return { ok: false, conflict: true };
     }
     return { ok: true, etag: (result && result.etag) || null };
@@ -121,5 +121,29 @@ export async function saveGameRecordCAS(gameId, data, expectedEtag = null) {
     await fs.writeFile(tmpFile, nextRaw, 'utf8');
     await fs.rename(tmpFile, target);
     return { ok: true, etag: computeEtag(nextRaw) };
+  });
+}
+
+
+/**
+ * Deletes a game record from Netlify Blobs or local store.
+ */
+export async function deleteGameRecord(gameId) {
+  const key = sanitizeKey(gameId);
+  if (!key) throw new Error('Invalid gameId');
+
+  const netlifyStore = await getNetlifyStore();
+  if (netlifyStore) {
+    await netlifyStore.delete(key);
+    return { ok: true };
+  }
+
+  return withLocalKeyLock(key, async () => {
+    try {
+      await fs.rm(localFilePath(key), { force: true });
+    } catch (err) {
+      if (!err || err.code !== 'ENOENT') throw err;
+    }
+    return { ok: true };
   });
 }
