@@ -4,182 +4,407 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MONOPOLY – Classic Edition (2–4 Players)</title>
+  <!-- =========================================================================
+       GOOGLE ADSENSE CONFIGURATION (PLACEHOLDERS — REPLACE WITH YOUR REAL IDS)
+       1. Replace publisherId with your real Google AdSense Publisher ID
+          (starts with "ca-pub-" followed by your publisher digits).
+       2. Replace each slot ID below with your approved AdSense Display Ad Unit
+          slot ID (digits only).
+       3. Leave any slot as a placeholder or empty string to keep it hidden.
+       4. While placeholders are present, NO AdSense script is loaded and NO
+          blank ad boxes are displayed.
+  ========================================================================= -->
+  <script>
+    window.MONOPOLY_ADSENSE_CONFIG = {
+      enabled: true,
+      publisherId: 'YOUR_ADSENSE_PUBLISHER_ID',
+      slots: {
+        home: 'YOUR_HOME_AD_UNIT_SLOT_ID',
+        lobby: 'YOUR_LOBBY_AD_UNIT_SLOT_ID',
+        onlineMenu: 'YOUR_ONLINE_MENU_AD_UNIT_SLOT_ID',
+        savedGames: 'YOUR_SAVED_GAMES_AD_UNIT_SLOT_ID'
+      }
+    };
+  </script>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('monopoly_ui_prefs_v1');
+        var prefs = raw ? JSON.parse(raw) : null;
+        var saved = prefs && prefs.theme;
+        var theme = (saved === 'dark' || saved === 'midnight' || saved === 'obsidian') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg-cream: #faf7f0;
+    :root,
+    html[data-theme="light"] {
+      --bg-cream: #ffffff;
       --bg-card: #ffffff;
-      --board-mint: #e5f3e4;
-      --board-mint-deep: #d4e9d3;
+      --bg-subtle: #f8fafc;
+      --board-mint: #f8fafc;
+      --board-mint-deep: #f1f5f9;
       --board-cell: #ffffff;
       --board-border: #1e293b;
-      --text-navy: #0f172a;
-      --text-muted: #475569;
+      --border-ui: #cbd5e1;
+      --text-navy: #111827;
+      --text-muted: #374151;
+      --setup-grad-start: #ffffff;
+      --setup-grad-end: #ffffff;
     }
 
-    /* Multi-Theme Palette Overrides */
-    :root {
-      --setup-grad-start: #faf7f0;
-      --setup-grad-end: #eaf4e6;
+    html[data-theme="dark"] {
+      --bg-cream: #000000;
+      --bg-card: #000000;
+      --bg-subtle: #0d0d0d;
+      --board-mint: #000000;
+      --board-mint-deep: #0a0a0a;
+      --board-cell: #0a0a0a;
+      --board-border: #3f3f46;
+      --border-ui: #3f3f46;
+      --text-navy: #ffffff;
+      --text-muted: #d4d4d8;
+      --setup-grad-start: #000000;
+      --setup-grad-end: #000000;
     }
-    html[data-theme="ocean"] {
-      --bg-cream: #eef6ff;
-      --bg-card: #ffffff;
-      --board-mint: #d9effc;
-      --board-mint-deep: #c0e3f8;
-      --board-cell: #ffffff;
-      --board-border: #1e3a5f;
-      --text-navy: #0f172a;
-      --text-muted: #475569;
-      --setup-grad-start: #eef6ff;
-      --setup-grad-end: #d8ecfb;
+
+    html[data-theme="light"],
+    html[data-theme="light"] body {
+      background-color: #ffffff !important;
+      color: #111827 !important;
     }
-    html[data-theme="rose"] {
-      --bg-cream: #fdf2f6;
-      --bg-card: #ffffff;
-      --board-mint: #f7e3ed;
-      --board-mint-deep: #edd0e0;
-      --board-cell: #ffffff;
-      --board-border: #4a1d34;
-      --text-navy: #1f1221;
-      --text-muted: #6b4c5e;
-      --setup-grad-start: #fdf2f6;
-      --setup-grad-end: #f6e1ec;
+
+    html[data-theme="dark"],
+    html[data-theme="dark"] body {
+      background-color: #000000 !important;
+      color: #ffffff !important;
     }
-    html[data-theme="royal"] {
-      --bg-cream: #fbf7ec;
-      --bg-card: #ffffff;
-      --board-mint: #f3e8cc;
-      --board-mint-deep: #e8d8b0;
-      --board-cell: #fffdf8;
-      --board-border: #3b2f1e;
-      --text-navy: #1c1917;
-      --text-muted: #57534e;
-      --setup-grad-start: #fbf7ec;
-      --setup-grad-end: #f0e3c4;
+
+    html[data-theme="dark"] .setup-screen-bg {
+      background: #000000 !important;
     }
-    html[data-theme="lavender"] {
-      --bg-cream: #f5f0ff;
-      --bg-card: #ffffff;
-      --board-mint: #ebe0ff;
-      --board-mint-deep: #dcc8ff;
-      --board-cell: #ffffff;
-      --board-border: #3b1f66;
-      --text-navy: #1e1333;
-      --text-muted: #5b4b75;
-      --setup-grad-start: #f5f0ff;
-      --setup-grad-end: #e9dcff;
+    html[data-theme="light"] .setup-screen-bg {
+      background: #ffffff !important;
     }
-    html[data-theme="emerald"] {
-      --bg-cream: #ecfdf5;
-      --bg-card: #ffffff;
-      --board-mint: #d1fae5;
-      --board-mint-deep: #a7f3d0;
-      --board-cell: #ffffff;
-      --board-border: #064e3b;
-      --text-navy: #052e16;
-      --text-muted: #3f6254;
-      --setup-grad-start: #ecfdf5;
-      --setup-grad-end: #ccf7e1;
+
+    /* Comprehensive Dark Mode Overrides (Pure #000000 base, #FFFFFF text; preserves property & mortgage colors) */
+    html[data-theme="dark"] .bg-white { background-color: #000000 !important; color: #ffffff; }
+    html[data-theme="dark"] .bg-slate-50 { background-color: #0a0a0a !important; color: #ffffff; }
+    html[data-theme="dark"] .bg-slate-100 { background-color: #121212 !important; color: #ffffff; }
+    html[data-theme="dark"] .bg-slate-200 { background-color: #1f1f1f !important; color: #ffffff; }
+    html[data-theme="dark"] .bg-emerald-50 { background-color: #052e16 !important; color: #dcfce7 !important; }
+    html[data-theme="dark"] .bg-amber-50 { background-color: #271504 !important; color: #fef3c7 !important; }
+    html[data-theme="dark"] .bg-indigo-50 { background-color: #17153b !important; color: #e0e7ff !important; }
+    html[data-theme="dark"] .bg-sky-50 { background-color: #082f49 !important; color: #e0f2fe !important; }
+    html[data-theme="dark"] .bg-red-50 { background-color: #2d0a0a !important; color: #fee2e2 !important; }
+    html[data-theme="dark"] .text-slate-900,
+    html[data-theme="dark"] .text-slate-800 { color: #ffffff !important; }
+    html[data-theme="dark"] .text-slate-700 { color: #f4f4f5 !important; }
+    html[data-theme="dark"] .text-slate-600,
+    html[data-theme="dark"] .text-slate-500,
+    html[data-theme="dark"] .text-slate-400 { color: #d4d4d8 !important; }
+    html[data-theme="dark"] .border-slate-100,
+    html[data-theme="dark"] .border-slate-200,
+    html[data-theme="dark"] .border-slate-300 { border-color: #3f3f46 !important; }
+    html[data-theme="dark"] header { background-color: #000000 !important; border-color: #3f3f46 !important; }
+    html[data-theme="dark"] .monopoly-board { background-color: #000000 !important; border-color: #52525b !important; }
+    html[data-theme="dark"] .board-cell:not(.is-mortgaged) { background-color: #0a0a0a !important; color: #ffffff !important; border-color: #3f3f46 !important; }
+    html[data-theme="dark"] .cell-name,
+    html[data-theme="dark"] .cell-price { color: #ffffff !important; }
+    html[data-theme="dark"] .modal-box { background-color: #000000 !important; color: #ffffff !important; border: 1px solid #52525b !important; }
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] textarea { background-color: #0a0a0a !important; color: #ffffff !important; border-color: #52525b !important; }
+    html[data-theme="dark"] .toast-item { background-color: #0a0a0a !important; color: #ffffff !important; border: 1px solid #3f3f46; }
+    html[data-theme="dark"] button.bg-slate-900 { background-color: #ffffff !important; color: #000000 !important; border-color: #ffffff !important; }
+    html[data-theme="dark"] button.bg-slate-900:hover { background-color: #e4e4e7 !important; }
+
+    /* Segmented Light | Dark Theme Toggle */
+    .theme-segmented-toggle {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 10px;
+      padding: 2px;
+      border: 1px solid var(--border-ui);
+      background: var(--bg-subtle);
+      gap: 2px;
     }
-    html[data-theme="sunset"] {
-      --bg-cream: #fff5eb;
-      --bg-card: #ffffff;
-      --board-mint: #ffe4cc;
-      --board-mint-deep: #ffd0a8;
-      --board-cell: #fffdfa;
-      --board-border: #6b2b0e;
-      --text-navy: #2d1407;
-      --text-muted: #7c4d35;
-      --setup-grad-start: #fff5eb;
-      --setup-grad-end: #ffe1c7;
+    .theme-seg-btn {
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      line-height: 1.2;
+      white-space: nowrap;
     }
-    html[data-theme="teal"] {
-      --bg-cream: #edfcfb;
-      --bg-card: #ffffff;
-      --board-mint: #ccfbf1;
-      --board-mint-deep: #99f6e4;
-      --board-cell: #ffffff;
-      --board-border: #115e59;
-      --text-navy: #042f2e;
-      --text-muted: #3b6b68;
-      --setup-grad-start: #edfcfb;
-      --setup-grad-end: #cdfaf0;
+    .theme-seg-btn.active-light {
+      background: #111827;
+      color: #ffffff;
     }
-    html[data-theme="amber"] {
-      --bg-cream: #fefce8;
-      --bg-card: #ffffff;
-      --board-mint: #fef08a;
-      --board-mint-deep: #fde047;
-      --board-cell: #fffef7;
-      --board-border: #713f12;
-      --text-navy: #291804;
-      --text-muted: #71552a;
-      --setup-grad-start: #fefce8;
-      --setup-grad-end: #fef3b8;
+    .theme-seg-btn.active-dark {
+      background: #ffffff;
+      color: #000000;
     }
-    html[data-theme="crimson"] {
-      --bg-cream: #fff1f2;
-      --bg-card: #ffffff;
-      --board-mint: #ffe4e6;
-      --board-mint-deep: #fecdd3;
-      --board-cell: #ffffff;
-      --board-border: #881337;
-      --text-navy: #2b0a14;
-      --text-muted: #7a4253;
-      --setup-grad-start: #fff1f2;
-      --setup-grad-end: #ffdce0;
+    .theme-seg-btn.inactive {
+      background: transparent;
+      color: var(--text-muted);
     }
-    html[data-theme="midnight"] {
-      --bg-cream: #0f172a;
-      --bg-card: #1e293b;
-      --board-mint: #162638;
-      --board-mint-deep: #0f1c2b;
-      --board-cell: #1e293b;
-      --board-border: #475569;
-      --text-navy: #f1f5f9;
-      --text-muted: #94a3b8;
-      --setup-grad-start: #0f172a;
-      --setup-grad-end: #1e293b;
+
+    /* Home Screen Side-by-Side Primary Action Row (Zero Text Clipping) */
+    .home-primary-actions-row {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 10px;
+      width: 100%;
     }
-    html[data-theme="obsidian"] {
-      --bg-cream: #130b24;
-      --bg-card: #21153b;
-      --board-mint: #2b1a4d;
-      --board-mint-deep: #1d1136;
-      --board-cell: #21153b;
-      --board-border: #6d4ca8;
-      --text-navy: #f5f3ff;
-      --text-muted: #c4b5fd;
-      --setup-grad-start: #130b24;
-      --setup-grad-end: #28164a;
+    .home-primary-actions-row > button {
+      flex: 1 1 160px;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 1.25;
+      text-align: center;
+      white-space: normal;
+      overflow: visible;
     }
-    html[data-theme="midnight"] .bg-white, html[data-theme="obsidian"] .bg-white { background-color: var(--bg-card) !important; color: var(--text-navy); }
-    html[data-theme="midnight"] .bg-slate-50, html[data-theme="obsidian"] .bg-slate-50 { background-color: var(--board-mint-deep) !important; color: #e2e8f0; }
-    html[data-theme="midnight"] .bg-slate-100, html[data-theme="obsidian"] .bg-slate-100 { background-color: var(--bg-cream) !important; color: #e2e8f0; }
-    html[data-theme="midnight"] .bg-emerald-50, html[data-theme="obsidian"] .bg-emerald-50 { background-color: #064e3b !important; color: #d1fae5 !important; }
-    html[data-theme="midnight"] .bg-amber-50, html[data-theme="obsidian"] .bg-amber-50 { background-color: #451a03 !important; color: #fef3c7 !important; }
-    html[data-theme="midnight"] .text-slate-900, html[data-theme="obsidian"] .text-slate-900 { color: #f8fafc !important; }
-    html[data-theme="midnight"] .text-slate-800, html[data-theme="obsidian"] .text-slate-800 { color: #e2e8f0 !important; }
-    html[data-theme="midnight"] .text-slate-700, html[data-theme="obsidian"] .text-slate-700 { color: #cbd5e1 !important; }
-    html[data-theme="midnight"] .text-slate-600, html[data-theme="obsidian"] .text-slate-600 { color: #94a3b8 !important; }
-    html[data-theme="midnight"] .text-slate-500, html[data-theme="obsidian"] .text-slate-500 { color: #94a3b8 !important; }
-    html[data-theme="midnight"] .border-slate-200, html[data-theme="obsidian"] .border-slate-200,
-    html[data-theme="midnight"] .border-slate-300, html[data-theme="obsidian"] .border-slate-300 { border-color: var(--board-border) !important; }
-    html[data-theme="midnight"] .board-cell, html[data-theme="obsidian"] .board-cell { background-color: var(--board-cell); color: var(--text-navy); }
-    html[data-theme="midnight"] .cell-name, html[data-theme="obsidian"] .cell-name,
-    html[data-theme="midnight"] .cell-price, html[data-theme="obsidian"] .cell-price { color: #f8fafc !important; }
-    html[data-theme="midnight"] input, html[data-theme="obsidian"] input,
-    html[data-theme="midnight"] select, html[data-theme="obsidian"] select { background-color: var(--bg-cream) !important; color: #f8fafc !important; border-color: var(--board-border) !important; }
-    .setup-screen-bg {
-      background: linear-gradient(135deg, var(--setup-grad-start) 0%, var(--setup-grad-end) 100%);
+    @media (max-width: 440px) {
+      .home-primary-actions-row { gap: 8px; }
+      .home-primary-actions-row > button {
+        flex: 1 1 145px;
+        padding: 10px 10px;
+        font-size: 12.5px;
+      }
     }
-    html, body, .monopoly-board {
-      transition: background-color 0.22s ease, color 0.18s ease;
+
+    /* Real-Time Current Turn & Contextual Waiting Bar */
+    .current-turn-bar {
+      width: 100%;
+      max-width: 760px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-ui);
+      border-radius: 10px;
+      padding: 6px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
     }
+    .current-turn-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .current-turn-label {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .current-turn-player {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text-navy);
+      line-height: 1.2;
+    }
+    .current-turn-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    /* Single Compact Live Leader Banner (1st Place Only, Thin Horizontal Bar) */
+    .live-leader-banner {
+      width: 100%;
+      max-width: 760px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-ui);
+      border-radius: 10px;
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 34px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+    }
+    .live-leader-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .live-leader-medal {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .live-leader-color {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(0, 0, 0, 0.22);
+    }
+    html[data-theme="dark"] .live-leader-color {
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+    .live-leader-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-navy);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .live-leader-badge {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    html[data-theme="dark"] .live-leader-badge {
+      background: #271504;
+      color: #fde68a;
+      border-color: #d97706;
+    }
+    @media (max-width: 480px) {
+      .live-leader-banner { padding: 4px 9px; gap: 6px; min-height: 32px; }
+      .live-leader-name { font-size: 12px; }
+      .live-leader-badge { font-size: 9px; padding: 2px 6px; }
+    }
+
+    /* Unified Synchronized Theme Transition (Zero Flicker, Zero Layout Animation) */
+    html.theme-transitioning,
+    html.theme-transitioning body,
+    html.theme-transitioning header,
+    html.theme-transitioning main,
+    html.theme-transitioning section,
+    html.theme-transitioning nav,
+    html.theme-transitioning div,
+    html.theme-transitioning button,
+    html.theme-transitioning input,
+    html.theme-transitioning select,
+    html.theme-transitioning textarea,
+    html.theme-transitioning .monopoly-board,
+    html.theme-transitioning .board-cell,
+    html.theme-transitioning .modal-box,
+    html.theme-transitioning .toast-item,
+    html.theme-transitioning .live-leader-banner {
+      transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                  color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    /* Feature 1: Dedicated Compact Bottom AI Activity / Game Notifications Panel */
+    .activity-panel-shell {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 12px 12px 12px;
+    }
+    @media (min-width: 640px) {
+      .activity-panel-shell { padding: 0 20px 14px 20px; }
+    }
+    .activity-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-ui);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .activity-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-ui);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-navy);
+    }
+    .activity-panel-list {
+      max-height: 112px;
+      overflow-y: auto;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      scroll-behavior: smooth;
+    }
+    .activity-panel-list.is-expanded {
+      max-height: 220px;
+    }
+    @media (max-width: 640px) {
+      .activity-panel-list { max-height: 92px; padding: 5px 8px; }
+      .activity-panel-list.is-expanded { max-height: 185px; }
+    }
+    .activity-msg {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border-left: 3px solid #0f766e;
+      background: var(--bg-subtle);
+      color: var(--text-navy);
+      font-size: 12px;
+      line-height: 1.35;
+      animation: activityFadeIn 0.16s ease-out;
+    }
+    .activity-msg-time {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .activity-msg-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      word-break: break-word;
+    }
+    @keyframes activityFadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Theme transitions are synchronized via html.theme-transitioning */
     #confetti-canvas {
       position: fixed;
       inset: 0;
@@ -861,40 +1086,144 @@
       width: 100%;
     }
 
-    /* Toast Notification */
+    /* Controlled Floating AI & Game Notification Pop-ups */
     .toast-container {
       position: fixed;
-      bottom: 16px;
-      right: 16px;
+      top: 66px;
+      right: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      z-index: 80;
-      max-width: min(340px, calc(100vw - 32px));
+      align-items: flex-end;
+      gap: 6px;
+      z-index: 75;
+      max-width: min(310px, calc(100vw - 24px));
       pointer-events: none;
+    }
+    @media (max-width: 640px) {
+      .toast-container {
+        top: 58px;
+        right: 8px;
+        max-width: min(270px, calc(100vw - 16px));
+        gap: 5px;
+      }
     }
 
     .toast-item {
-      background: #ffffff;
+      background: var(--bg-card);
+      border: 1px solid var(--border-ui);
       border-left: 4px solid #0f766e;
       border-radius: 10px;
-      padding: 10px 14px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
-      font-size: 13px;
-      color: #0f172a;
-      pointer-events: auto;
-      animation: slideInToast 0.22s ease-out;
+      padding: 7px 11px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text-navy);
+      pointer-events: none;
+      width: 100%;
+      word-break: break-word;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    @keyframes slideInToast {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    .toast-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .toast-item.is-leaving {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 200ms ease-in, transform 200ms ease-in;
     }
 
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* =========================================================================
+       RESPONSIVE NON-GAMEPLAY ADSENSE CONTAINERS (ZERO BLANK SPACE WHEN UNFILLED)
+    ========================================================================= */
+    .ad-slot-anchor {
+      width: 100%;
+      display: block;
+      margin: 0;
+      padding: 0;
+    }
+    .ad-slot-card {
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+      overflow: hidden;
+    }
+    .ad-slot-card[data-ad-state="idle"],
+    .ad-slot-card[data-ad-state="collapsed"] {
+      display: none !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      overflow: hidden !important;
+    }
+    .ad-slot-card[data-ad-state="loading"] {
+      display: block;
+      max-height: 0;
+      min-height: 0;
+      opacity: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .ad-slot-card[data-ad-state="filled"] {
+      display: block;
+      margin-top: 18px;
+      padding: 10px 12px 12px;
+      border-radius: 16px;
+      border: 1px solid var(--border-ui, #e2e8f0);
+      background: var(--bg-card, #ffffff);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      opacity: 1;
+      transition: opacity 220ms ease;
+    }
+    html[data-theme="dark"] .ad-slot-card[data-ad-state="filled"] {
+      background: #0a0a0a;
+      border-color: #262626;
+      box-shadow: none;
+    }
+    .ad-slot-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted, #64748b);
+      margin-bottom: 6px;
+      line-height: 1.2;
+      user-select: none;
+    }
+    .ad-slot-unit {
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .ad-slot-unit ins.adsbygoogle {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+    }
+    @media (max-width: 640px) {
+      .ad-slot-card[data-ad-state="filled"] {
+        margin-top: 14px;
+        padding: 8px 8px 10px;
+        border-radius: 12px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1016,36 +1345,78 @@
 
       const SoundFX = (() => {
         let ctx = null;
+        let lastStepAt = 0;
+        let lastDiceAt = 0;
+        let lastTurnAt = 0;
+
         function ensureCtx() {
-          if (!ctx) {
+          if (!ctx && typeof window !== 'undefined') {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) ctx = new AudioCtx();
+            if (AudioCtx) {
+              try { ctx = new AudioCtx(); } catch (e) {}
+            }
           }
           if (ctx && ctx.state === 'suspended') {
             ctx.resume().catch(() => {});
           }
           return ctx;
         }
-        function tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
-          if (!state || !state.settings.sound) return;
+
+        // Unlock Web Audio on first user interaction (mobile Safari/Chrome policy)
+        if (typeof document !== 'undefined' && document.addEventListener) {
+          const unlock = () => { ensureCtx(); };
+          ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
+            document.addEventListener(ev, unlock, { once: true, passive: true });
+          });
+        }
+
+        function tone(freq, dur, type = 'sine', vol = 0.08, delay = 0, endFreq = null) {
+          if (!state || !state.settings || !state.settings.sound) return;
           const c = ensureCtx();
           if (!c) return;
           try {
             const osc = c.createOscillator();
             const gain = c.createGain();
+            const t0 = c.currentTime + delay;
             osc.type = type;
-            osc.frequency.setValueAtTime(freq, c.currentTime + delay);
-            gain.gain.setValueAtTime(vol, c.currentTime + delay);
-            gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + dur);
+            osc.frequency.setValueAtTime(freq, t0);
+            if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + dur);
+            gain.gain.setValueAtTime(vol, t0);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
             osc.connect(gain);
             gain.connect(c.destination);
-            osc.start(c.currentTime + delay);
-            osc.stop(c.currentTime + delay + dur + 0.02);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.02);
           } catch (e) {}
         }
+
         return {
-          dice()     { tone(320, 0.05, 'triangle', 0.07, 0); tone(460, 0.05, 'triangle', 0.07, 0.06); tone(380, 0.06, 'triangle', 0.07, 0.12); },
-          step()     { tone(520, 0.03, 'sine', 0.04, 0); },
+          dice() {
+            const now = Date.now();
+            if (now - lastDiceAt < 180) return;
+            lastDiceAt = now;
+            tone(320, 0.05, 'triangle', 0.07, 0, 240);
+            tone(460, 0.05, 'triangle', 0.07, 0.06, 360);
+            tone(380, 0.06, 'triangle', 0.07, 0.12, 280);
+          },
+          step() {
+            const now = Date.now();
+            if (now - lastStepAt < 65) return; // Prevent overlapping "tuk-tuk-tuk" sounds
+            lastStepAt = now;
+            // Short wooden board-game "tuk" tap
+            tone(380, 0.038, 'triangle', 0.065, 0, 175);
+          },
+          land() {
+            // Subtle tactile landing thud
+            tone(235, 0.075, 'sine', 0.075, 0, 115);
+          },
+          turn() {
+            const now = Date.now();
+            if (now - lastTurnAt < 250) return;
+            lastTurnAt = now;
+            tone(587, 0.07, 'sine', 0.055, 0);
+            tone(784, 0.11, 'sine', 0.055, 0.07);
+          },
           coin()     { tone(880, 0.08, 'sine', 0.08, 0); tone(1318, 0.16, 'sine', 0.08, 0.08); },
           buy()      { tone(523, 0.08, 'triangle', 0.08, 0); tone(659, 0.08, 'triangle', 0.08, 0.07); tone(784, 0.14, 'triangle', 0.09, 0.14); },
           pay()      { tone(330, 0.09, 'sawtooth', 0.05, 0); tone(262, 0.14, 'sawtooth', 0.05, 0.08); },
@@ -1124,6 +1495,19 @@
       }
       let state = null;
       const AI_TRADE_AUTH_TOKEN = Symbol('AI_TRADE_AUTH_TOKEN');
+
+      function authorizePlayerControl(playerId, opts = {}, actionLabel = 'action') {
+        if (!state || !Array.isArray(state.players)) return { ok: false, reason: 'Game is not active.' };
+        const p = state.players[playerId];
+        if (!p) return { ok: false, reason: 'Invalid player.' };
+        if (p.isAI) {
+          if (opts && opts.authToken === AI_TRADE_AUTH_TOKEN) {
+            return { ok: true };
+          }
+          return { ok: false, reason: `Unauthorized: human players cannot control AI player (${p.name}) during ${actionLabel}.` };
+        }
+        return { ok: true };
+      }
       const UI_PREFS_STORAGE_KEY = 'monopoly_ui_prefs_v1';
 
       const CURRENCY_MODES = {
@@ -1136,18 +1520,8 @@
       };
 
       const THEME_MODES = [
-        { id: 'classic',  label: 'Classic Cream',   shortLabel: 'Cream',    swatch: '#e5f3e4' },
-        { id: 'ocean',    label: 'Ocean Breeze',    shortLabel: 'Ocean',    swatch: '#c0e3f8' },
-        { id: 'rose',     label: 'Pastel Rose',     shortLabel: 'Rose',     swatch: '#f7e3ed' },
-        { id: 'royal',    label: 'Royal Ivory',     shortLabel: 'Royal',    swatch: '#f3e8cc' },
-        { id: 'lavender', label: 'Lavender Mist',   shortLabel: 'Lavender', swatch: '#dcc8ff' },
-        { id: 'emerald',  label: 'Emerald Garden',  shortLabel: 'Emerald',  swatch: '#a7f3d0' },
-        { id: 'sunset',   label: 'Sunset Peach',    shortLabel: 'Sunset',   swatch: '#ffd0a8' },
-        { id: 'teal',     label: 'Arctic Teal',     shortLabel: 'Teal',     swatch: '#99f6e4' },
-        { id: 'amber',    label: 'Golden Honey',    shortLabel: 'Amber',    swatch: '#fde047' },
-        { id: 'crimson',  label: 'Ruby Velvet',     shortLabel: 'Crimson',  swatch: '#fecdd3' },
-        { id: 'midnight', label: 'Midnight Slate',  shortLabel: 'Midnight', swatch: '#1e293b' },
-        { id: 'obsidian', label: 'Obsidian Violet', shortLabel: 'Obsidian', swatch: '#4c1d95' }
+        { id: 'light', label: 'Light Mode', shortLabel: 'Light', swatch: '#ffffff' },
+        { id: 'dark',  label: 'Dark Mode',  shortLabel: 'Dark',  swatch: '#000000' }
       ];
 
       const LANGUAGE_MODES = [
@@ -1251,8 +1625,12 @@
         const dict = I18N_STRINGS[lang] || I18N_STRINGS.en;
         return dict[key] || I18N_STRINGS.en[key] || key;
       }
+      function normalizeThemeId(themeId) {
+        if (themeId === 'dark' || themeId === 'midnight' || themeId === 'obsidian') return 'dark';
+        return 'light';
+      }
       function applyThemeToDOM(themeId) {
-        const valid = THEME_MODES.some(m => m.id === themeId) ? themeId : 'classic';
+        const valid = normalizeThemeId(themeId);
         if (document && document.documentElement) {
           document.documentElement.setAttribute('data-theme', valid);
         }
@@ -1265,15 +1643,37 @@
         }
         return valid;
       }
+      let _themeTransitionTimer = null;
+      function syncThemeToggleButtonsInPlace(activeTheme) {
+        if (typeof document === 'undefined' || !document.querySelectorAll) return;
+        document.querySelectorAll('[data-set-theme]').forEach((btn) => {
+          const target = btn.getAttribute('data-set-theme');
+          const isSelected = target === activeTheme;
+          btn.setAttribute('aria-pressed', String(isSelected));
+          btn.className = 'theme-seg-btn ' + (isSelected ? (target === 'dark' ? 'active-dark' : 'active-light') : 'inactive');
+        });
+      }
       function setTheme(themeId, silent = false) {
-        const valid = applyThemeToDOM(themeId);
+        const valid = normalizeThemeId(themeId);
+        const changed = uiState.theme !== valid || (document && document.documentElement && document.documentElement.getAttribute('data-theme') !== valid);
+        if (changed && document && document.documentElement && document.documentElement.classList) {
+          document.documentElement.classList.add('theme-transitioning');
+          if (_themeTransitionTimer) clearTimeout(_themeTransitionTimer);
+          _themeTransitionTimer = setTimeout(() => {
+            if (document && document.documentElement && document.documentElement.classList) {
+              document.documentElement.classList.remove('theme-transitioning');
+            }
+            _themeTransitionTimer = null;
+          }, 220);
+        }
+        applyThemeToDOM(valid);
         uiState.theme = valid;
         saveUIPrefs();
+        syncThemeToggleButtonsInPlace(valid);
         const meta = THEME_MODES.find(m => m.id === valid);
-        if (!silent && typeof showToast === 'function') {
+        if (!silent && changed && typeof showToast === 'function') {
           showToast(`${t('themeSwitched')} ${meta ? meta.label : valid}`, 'info');
         }
-        if (typeof render === 'function') render();
       }
       function cycleTheme() {
         const idx = THEME_MODES.findIndex(m => m.id === uiState.theme);
@@ -1513,15 +1913,15 @@
       }
 
       function renderQuickToggleButtons() {
-        const themeObj = THEME_MODES.find(m => m.id === uiState.theme) || THEME_MODES[0];
+        const activeTheme = normalizeThemeId(uiState.theme);
         const currCode = getActiveCurrencyCode();
         const currObj = CURRENCY_MODES[currCode] || CURRENCY_MODES['M$'];
         const langObj = LANGUAGE_MODES.find(m => m.code === uiState.language) || LANGUAGE_MODES[0];
         return `
-          <button type="button" data-action="cycle-theme" title="${t('theme')}: ${themeObj.label}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer inline-flex items-center gap-1.5 transition">
-            <span class="w-2.5 h-2.5 rounded-full border border-slate-400 inline-block" style="background:${themeObj.swatch};"></span>
-            <span>🎨 ${translateText(themeObj.shortLabel)}</span>
-          </button>
+          <div class="theme-segmented-toggle" role="group" aria-label="Theme Mode">
+            <button type="button" data-set-theme="light" aria-pressed="${activeTheme === 'light'}" class="theme-seg-btn ${activeTheme === 'light' ? 'active-light' : 'inactive'}">☀️ LIGHT</button>
+            <button type="button" data-set-theme="dark" aria-pressed="${activeTheme === 'dark'}" class="theme-seg-btn ${activeTheme === 'dark' ? 'active-dark' : 'inactive'}">🌙 DARK</button>
+          </div>
           <button type="button" data-action="cycle-currency" title="${t('currency')}: ${currObj.label}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer inline-flex items-center gap-1 transition">
             <span>💱 ${currObj.shortSym}</span>
           </button>
@@ -1869,6 +2269,13 @@
         inspectSpace: null,
         showSettings: false,
         showRules: false,
+        showSavedGames: false,
+        savedGamesFilter: 'all', // 'all' | 'offline' | 'online'
+        viewingSavedGame: null,
+        confirmDeleteSave: null,
+        saveStatus: 'idle', // 'idle' | 'saving' | 'saved' | 'failed'
+        lastSavedAt: null,
+        onlineRoomsCache: {},
         historyFilter: 'all',
         historyPlayerFilter: 'all',
         historySearch: '',
@@ -1882,7 +2289,9 @@
         setupDifficulty: 'medium', // 'easy' | 'medium' | 'hard'
         setupAdvancedRules: { ...DEFAULT_ADVANCED_RULES },
         displaySpeedDie: '1',
-        theme: (loadUIPrefs().theme || 'classic'),
+        theme: normalizeThemeId(loadUIPrefs().theme || 'light'),
+        activityFeed: [],
+        activityExpanded: false,
         language: (loadUIPrefs().language || 'en'),
         confettiEnabled: (typeof loadUIPrefs().confettiEnabled === 'boolean' ? loadUIPrefs().confettiEnabled : true),
         tutorialMode: Boolean(loadUIPrefs().tutorialMode),
@@ -1930,69 +2339,748 @@
         return copy;
       }
 
-      function showToast(message, type = 'info') {
-        message = translateText(String(message || ''));
+      const ACTIVITY_COLORS = {
+        info: '#0f766e',
+        success: '#16a34a',
+        warning: '#d97706',
+        error: '#dc2626',
+        monopoly: '#7c3aed'
+      };
+
+      function formatActivityTime(ts) {
+        try {
+          const d = new Date(ts || Date.now());
+          return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function pushActivityMessage(message, type = 'info', meta = {}) {
+        const cleanMsg = translateText(String(message || '').trim());
+        if (!cleanMsg) return null;
+        if (!Array.isArray(uiState.activityFeed)) uiState.activityFeed = [];
+        const curP = (state && state.players && state.players[state.currentPlayerIndex]) || null;
+        const isAI = typeof meta.isAI === 'boolean'
+          ? meta.isAI
+          : Boolean((curP && curP.isAI) || /AI/i.test(cleanMsg));
+        const entry = {
+          id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          text: cleanMsg,
+          type: type || 'info',
+          isAI,
+          time: formatActivityTime(Date.now())
+        };
+        uiState.activityFeed.push(entry);
+        if (uiState.activityFeed.length > 150) {
+          uiState.activityFeed = uiState.activityFeed.slice(-150);
+        }
+
+        // Update bottom activity panel DOM directly if mounted (avoids re-render flicker)
+        const listEl = document.getElementById('activity-feed-list');
+        if (listEl) {
+          const emptyEl = listEl.querySelector('[data-activity-empty="1"]');
+          if (emptyEl) emptyEl.remove();
+          const row = document.createElement('div');
+          row.className = 'activity-msg';
+          row.style.borderLeftColor = ACTIVITY_COLORS[entry.type] || ACTIVITY_COLORS.info;
+          row.innerHTML = `<span class="activity-msg-time">${escapeHtml(entry.time)}</span><span class="activity-msg-text">${entry.isAI ? '🤖 ' : ''}${escapeHtml(entry.text)}</span>`;
+          listEl.appendChild(row);
+          while (listEl.children.length > 150) {
+            listEl.removeChild(listEl.firstChild);
+          }
+          listEl.scrollTop = listEl.scrollHeight;
+        }
+        const countEl = document.getElementById('activity-feed-count');
+        if (countEl) countEl.textContent = String(uiState.activityFeed.length);
+        return entry;
+      }
+
+      function renderActivityPanel() {
+        const items = Array.isArray(uiState.activityFeed) ? uiState.activityFeed : [];
+        return `
+          <section id="ai-activity-panel" class="activity-panel-shell" aria-label="AI Activity and Game Notifications">
+            <div class="activity-panel">
+              <div class="activity-panel-header">
+                <div class="flex items-center gap-2">
+                  <span>📣 AI Activity &amp; Game Notifications</span>
+                  <span id="activity-feed-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-black border border-slate-300">${items.length}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-action="toggle-activity-expand" class="px-2 py-0.5 rounded border border-slate-300 text-[10px] font-bold cursor-pointer">
+                    ${uiState.activityExpanded ? '▼ Compact' : '▲ Expand'}
+                  </button>
+                  <button type="button" data-action="clear-activity-feed" class="px-2 py-0.5 rounded border border-slate-300 text-[10px] font-bold cursor-pointer">Clear</button>
+                </div>
+              </div>
+              <div id="activity-feed-list" class="activity-panel-list ${uiState.activityExpanded ? 'is-expanded' : ''}">
+                ${items.length === 0 ? `
+                  <div data-activity-empty="1" class="text-xs text-slate-500 py-1 px-1">Game activity and AI moves will appear here in real time.</div>
+                ` : items.map(item => `
+                  <div class="activity-msg" style="border-left-color:${ACTIVITY_COLORS[item.type] || ACTIVITY_COLORS.info};">
+                    <span class="activity-msg-time">${escapeHtml(item.time || '')}</span>
+                    <span class="activity-msg-text">${item.isAI ? '🤖 ' : ''}${escapeHtml(item.text)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      const _toastQueue = [];
+      const _activeToasts = [];
+      let _lastToastText = '';
+      let _lastToastAt = 0;
+
+      function getMaxVisibleToasts() {
+        try {
+          if (typeof window !== 'undefined' && typeof window.innerWidth === 'number' && window.innerWidth < 640) {
+            return 2;
+          }
+        } catch (e) {}
+        return 3;
+      }
+
+      function getNotificationDuration(message, type) {
+        if (type === 'error' || type === 'monopoly') return 4200;
+        if (/bankrupt|monopoly|trade|auction|won|winner/i.test(message)) return 4200;
+        return 2800;
+      }
+
+      function drainToastQueue() {
         const container = document.getElementById('toast-container');
         if (!container) return;
-        const colors = {
-          info: '#0f766e',
-          success: '#16a34a',
-          warning: '#d97706',
-          error: '#dc2626',
-          monopoly: '#7c3aed'
+        const maxVisible = getMaxVisibleToasts();
+
+        while (_activeToasts.length < maxVisible && _toastQueue.length > 0) {
+          const item = _toastQueue.shift();
+          const el = document.createElement('div');
+          el.className = 'toast-item';
+          el.style.borderLeftColor = ACTIVITY_COLORS[item.type] || ACTIVITY_COLORS.info;
+          el.textContent = item.isAI ? `🤖 ${item.text}` : item.text;
+          container.appendChild(el);
+
+          const record = { id: item.id, text: item.text, el };
+          _activeToasts.push(record);
+
+          // Trigger smooth entry on next frame
+          requestAnimationFrame(() => {
+            if (el.classList) el.classList.add('is-visible');
+          });
+
+          setTimeout(() => {
+            if (el.classList) {
+              el.classList.remove('is-visible');
+              el.classList.add('is-leaving');
+            }
+            setTimeout(() => {
+              el.remove();
+              const idx = _activeToasts.indexOf(record);
+              if (idx >= 0) _activeToasts.splice(idx, 1);
+              drainToastQueue();
+            }, 210);
+          }, item.duration);
+        }
+      }
+
+      function getNotificationQueueState() {
+        return {
+          activeCount: _activeToasts.length,
+          queuedCount: _toastQueue.length,
+          maxVisible: getMaxVisibleToasts(),
+          activeTexts: _activeToasts.map(t => t.text),
+          queuedTexts: _toastQueue.map(t => t.text)
         };
-        const el = document.createElement('div');
-        el.className = 'toast-item';
-        el.style.borderLeftColor = colors[type] || colors.info;
-        el.textContent = message;
-        container.appendChild(el);
-        setTimeout(() => {
-          el.style.opacity = '0';
-          el.style.transition = 'opacity 0.25s ease';
-          setTimeout(() => el.remove(), 260);
-        }, 3800);
+      }
+
+      function showToast(message, type = 'info', opts = {}) {
+        const translated = translateText(String(message || '').trim());
+        if (!translated) return;
+
+        // Always preserve AI & game event history in activityFeed
+        const entry = pushActivityMessage(translated, type, opts);
+
+        // Deduplicate identical notifications arriving back-to-back or already visible/queued
+        const now = Date.now();
+        if (translated === _lastToastText && (now - _lastToastAt) < 1500) return;
+        if (_activeToasts.some(t => t.text === translated) || _toastQueue.some(t => t.text === translated)) return;
+        _lastToastText = translated;
+        _lastToastAt = now;
+
+        const duration = Number(opts.duration) || getNotificationDuration(translated, type);
+        _toastQueue.push({
+          id: (entry && entry.id) || `toast_${now}_${Math.random().toString(36).slice(2, 6)}`,
+          text: translated,
+          type: type || 'info',
+          isAI: Boolean(entry && entry.isAI),
+          duration
+        });
+        // Keep queue bounded so rapid bursts never cause runaway backlog
+        if (_toastQueue.length > 25) {
+          _toastQueue.splice(0, _toastQueue.length - 25);
+        }
+        drainToastQueue();
+      }
+
+            const SAVED_GAMES_STORAGE_KEY = 'monopoly_saved_games_v2';
+      const DEVICE_ID_STORAGE_KEY = 'monopoly_device_id_v1';
+      const DEVICE_MIGRATED_KEY = 'monopoly_legacy_migrated_v1';
+      const DEVICE_IDB_NAME = 'monopoly_device_storage_v1';
+      const DEVICE_IDB_VERSION = 1;
+      let _cachedDeviceId = null;
+      let _saveInProgress = false;
+      let _saveQueued = false;
+
+      function generateRandomDeviceId() {
+        try {
+          if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+            return 'dev_' + crypto.randomUUID().replace(/-/g, '');
+          }
+          if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+            const bytes = new Uint8Array(16);
+            crypto.getRandomValues(bytes);
+            return 'dev_' + Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch (e) {}
+        return 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 10);
+      }
+
+      function getOrCreateDeviceId() {
+        try {
+          const stored = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
+          if (stored && typeof stored === 'string' && stored.startsWith('dev_') && stored.length >= 12) {
+            _cachedDeviceId = stored;
+            return stored;
+          }
+        } catch (e) {}
+        if (_cachedDeviceId && _cachedDeviceId.startsWith('dev_')) {
+          try { localStorage.setItem(DEVICE_ID_STORAGE_KEY, _cachedDeviceId); } catch (e) {}
+          return _cachedDeviceId;
+        }
+        const fresh = generateRandomDeviceId();
+        _cachedDeviceId = fresh;
+        try { localStorage.setItem(DEVICE_ID_STORAGE_KEY, fresh); } catch (e) {}
+        idbSyncDeviceId(fresh);
+        return fresh;
+      }
+
+      function getDeviceSavesStorageKey(deviceId) {
+        return `${SAVED_GAMES_STORAGE_KEY}::${deviceId || getOrCreateDeviceId()}`;
+      }
+
+      function idbOpenDeviceStore() {
+        return new Promise((resolve) => {
+          try {
+            if (typeof indexedDB === 'undefined' || !indexedDB || typeof indexedDB.open !== 'function') {
+              resolve(null);
+              return;
+            }
+            const req = indexedDB.open(DEVICE_IDB_NAME, DEVICE_IDB_VERSION);
+            req.onupgradeneeded = (ev) => {
+              const db = ev.target.result;
+              if (!db.objectStoreNames.contains('meta')) {
+                db.createObjectStore('meta', { keyPath: 'key' });
+              }
+              if (!db.objectStoreNames.contains('offline_saves')) {
+                const store = db.createObjectStore('offline_saves', { keyPath: 'saveId' });
+                store.createIndex('by_deviceId', 'deviceId', { unique: false });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function idbSyncDeviceId(deviceId) {
+        const db = await idbOpenDeviceStore();
+        if (!db) return;
+        try {
+          const tx = db.transaction('meta', 'readwrite');
+          tx.objectStore('meta').put({ key: 'deviceId', value: deviceId, updatedAt: Date.now() });
+        } catch (e) {}
+      }
+
+      async function idbWriteDeviceSaves(deviceId, list) {
+        const db = await idbOpenDeviceStore();
+        if (!db) return;
+        try {
+          const tx = db.transaction('offline_saves', 'readwrite');
+          const store = tx.objectStore('offline_saves');
+          const idx = store.index('by_deviceId');
+          const keepIds = new Set(list.map(x => x.saveId));
+          const cursorReq = idx.openCursor(IDBKeyRange.only(deviceId));
+          cursorReq.onsuccess = (ev) => {
+            const cursor = ev.target.result;
+            if (cursor) {
+              if (!keepIds.has(cursor.value.saveId)) cursor.delete();
+              cursor.continue();
+            }
+          };
+          list.forEach(item => {
+            store.put({ ...item, deviceId });
+          });
+        } catch (e) {}
+      }
+
+      async function idbDeleteDeviceSave(deviceId, saveId) {
+        const db = await idbOpenDeviceStore();
+        if (!db) return;
+        try {
+          const tx = db.transaction('offline_saves', 'readwrite');
+          const store = tx.objectStore('offline_saves');
+          const getReq = store.get(saveId);
+          getReq.onsuccess = () => {
+            if (getReq.result && getReq.result.deviceId === deviceId) {
+              store.delete(saveId);
+            }
+          };
+        } catch (e) {}
+      }
+
+      async function idbHydrateDeviceStorage() {
+        const db = await idbOpenDeviceStore();
+        if (!db) return;
+        try {
+          // 1. Check if IndexedDB already has a persisted deviceId (e.g. if localStorage was partially cleared)
+          const existingLocalId = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
+          const idbDeviceId = await new Promise((resolve) => {
+            try {
+              const tx = db.transaction('meta', 'readonly');
+              const req = tx.objectStore('meta').get('deviceId');
+              req.onsuccess = () => resolve(req.result && req.result.value ? req.result.value : null);
+              req.onerror = () => resolve(null);
+            } catch (e) { resolve(null); }
+          });
+
+          // If localStorage was intentionally cleared, respect the clean fresh deviceId and do NOT resurrect old saves
+          const deviceId = existingLocalId || getOrCreateDeviceId();
+          if (!idbDeviceId || idbDeviceId !== deviceId) {
+            idbSyncDeviceId(deviceId);
+          }
+
+          // 2. Hydrate any IndexedDB saves strictly matching THIS deviceId
+          const idbSaves = await new Promise((resolve) => {
+            try {
+              const tx = db.transaction('offline_saves', 'readonly');
+              const idx = tx.objectStore('offline_saves').index('by_deviceId');
+              const req = idx.getAll(IDBKeyRange.only(deviceId));
+              req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+              req.onerror = () => resolve([]);
+            } catch (e) { resolve([]); }
+          });
+
+          if (idbSaves.length > 0) {
+            const current = readOfflineSavedGames();
+            const map = new Map(current.map(x => [x.saveId, x]));
+            let changed = false;
+            idbSaves.forEach(item => {
+              if (item && item.deviceId === deviceId && item.saveId && isValidGameStateObject(item.state)) {
+                const prev = map.get(item.saveId);
+                if (!prev || (item.savedAt || 0) > (prev.savedAt || 0)) {
+                  map.set(item.saveId, item);
+                  changed = true;
+                }
+              }
+            });
+            if (changed) {
+              const merged = Array.from(map.values()).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0)).slice(0, 30);
+              localStorage.setItem(getDeviceSavesStorageKey(deviceId), JSON.stringify(merged));
+              if (!state && uiState.showSavedGames) render();
+            }
+          }
+        } catch (e) {}
+      }
+
+      function isValidGameStateObject(parsed) {
+        const validCount = parsed && Array.isArray(parsed.players) && parsed.players.length >= 2 && parsed.players.length <= 4;
+        const validPlayers = validCount && parsed.players.every((p) =>
+          p && typeof p.name === 'string' && typeof p.cash === 'number' && !isNaN(p.cash) &&
+          typeof p.position === 'number' && p.position >= 0 && p.position < 40 && p.color && p.stats
+        );
+        return Boolean(
+          validPlayers && parsed.properties && typeof parsed.properties === 'object' &&
+          parsed.bank && typeof parsed.bank.houses === 'number' && typeof parsed.bank.hotels === 'number'
+        );
+      }
+
+      function generateOfflineSaveId() {
+        return `offline_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function deriveGameName(gs) {
+        if (gs && gs.gameName && String(gs.gameName).trim()) return String(gs.gameName).trim();
+        if (!gs || !Array.isArray(gs.players)) return 'Monopoly Match';
+        const aiCount = gs.players.filter(p => p.isAI).length;
+        const humanCount = gs.players.length - aiCount;
+        const tag = aiCount === gs.players.length ? 'AI Match' : humanCount === gs.players.length ? 'Human Match' : 'Mixed Match';
+        return `${gs.players.length}P ${tag} (${gs.players.map(p => p.name).join(', ').slice(0, 36)})`;
+      }
+
+      function buildOfflineSaveRecord(gs) {
+        const now = Date.now();
+        if (!gs.saveId) gs.saveId = generateOfflineSaveId();
+        if (!gs.gameName) gs.gameName = deriveGameName(gs);
+        const ownedCount = Object.values(gs.properties || {}).filter(pr => pr && pr.ownerId !== null).length;
+        const curP = gs.players[gs.currentPlayerIndex] || gs.players[0];
+        return {
+          saveId: gs.saveId,
+          gameName: gs.gameName,
+          mode: 'offline',
+          playerCount: gs.players.length,
+          players: gs.players.map(p => ({
+            id: p.id,
+            name: p.name,
+            isAI: Boolean(p.isAI),
+            cash: p.cash,
+            position: p.position,
+            bankrupt: Boolean(p.bankrupt),
+            color: p.color
+          })),
+          currentTurnPlayer: curP ? curP.name : '',
+          turnNumber: gs.turnNumber || 1,
+          roundNumber: gs.roundNumber || 1,
+          ownedPropertiesCount: ownedCount,
+          status: gs.phase === 'ended' ? 'completed' : 'in_progress',
+          currency: (gs.settings && gs.settings.currency) || 'M$',
+          deviceId: getOrCreateDeviceId(),
+          savedAt: now,
+          state: JSON.parse(JSON.stringify(gs))
+        };
+      }
+
+      function readOfflineSavedGames() {
+        const deviceId = getOrCreateDeviceId();
+        const deviceKey = getDeviceSavesStorageKey(deviceId);
+        let list = [];
+        try {
+          const raw = localStorage.getItem(deviceKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              list = parsed.filter(item =>
+                item && item.saveId && item.deviceId === deviceId && isValidGameStateObject(item.state)
+              );
+            }
+          }
+        } catch (e) {
+          list = [];
+        }
+
+        // One-time safe migration from legacy pre-device-ID storage keys on this browser only
+        try {
+          if (!localStorage.getItem(DEVICE_MIGRATED_KEY)) {
+            let migratedAny = false;
+            const legacyV2Raw = localStorage.getItem(SAVED_GAMES_STORAGE_KEY);
+            if (legacyV2Raw) {
+              const legacyV2 = JSON.parse(legacyV2Raw);
+              if (Array.isArray(legacyV2)) {
+                legacyV2.forEach(item => {
+                  if (item && item.saveId && isValidGameStateObject(item.state) && !list.some(x => x.saveId === item.saveId)) {
+                    list.push({ ...item, deviceId });
+                    migratedAny = true;
+                  }
+                });
+              }
+              localStorage.removeItem(SAVED_GAMES_STORAGE_KEY);
+            }
+            const legacyV1Raw = localStorage.getItem(STORAGE_KEY);
+            if (legacyV1Raw) {
+              const legacy = JSON.parse(legacyV1Raw);
+              if (isValidGameStateObject(legacy)) {
+                const legacyId = legacy.saveId || 'offline_legacy_migrated';
+                legacy.saveId = legacyId;
+                if (!list.some(x => x.saveId === legacyId)) {
+                  const rec = buildOfflineSaveRecord(legacy);
+                  rec.deviceId = deviceId;
+                  list.unshift(rec);
+                  migratedAny = true;
+                }
+              }
+              localStorage.removeItem(STORAGE_KEY);
+            }
+            if (migratedAny) {
+              localStorage.setItem(deviceKey, JSON.stringify(list));
+              idbWriteDeviceSaves(deviceId, list);
+            }
+            localStorage.setItem(DEVICE_MIGRATED_KEY, deviceId);
+          }
+        } catch (e) {}
+
+        return list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+      }
+
+      function writeOfflineSavedGames(list) {
+        const deviceId = getOrCreateDeviceId();
+        const deviceKey = getDeviceSavesStorageKey(deviceId);
+        const scopedList = list
+          .filter(item => item && item.saveId && (!item.deviceId || item.deviceId === deviceId))
+          .map(item => ({ ...item, deviceId }));
+        const serialized = JSON.stringify(scopedList);
+        localStorage.setItem(deviceKey, serialized);
+        const verify = localStorage.getItem(deviceKey);
+        if (!verify) throw new Error('Storage write verification failed');
+        idbWriteDeviceSaves(deviceId, scopedList);
+      }
+
+      function getAllSavedOnlineSessions() {
+        try {
+          const all = JSON.parse(localStorage.getItem(ONLINE_SESSION_STORAGE_KEY) || '{}');
+          return Object.values(all || {}).filter(s => s && s.gameId && s.playerToken);
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function removeLocalOnlineSession(gameId) {
+        try {
+          const all = JSON.parse(localStorage.getItem(ONLINE_SESSION_STORAGE_KEY) || '{}');
+          delete all[gameId];
+          localStorage.setItem(ONLINE_SESSION_STORAGE_KEY, JSON.stringify(all));
+        } catch (e) {}
+      }
+
+      function getAllUnifiedSavedGames() {
+        const offline = readOfflineSavedGames();
+        const onlineSessions = getAllSavedOnlineSessions();
+        const onlineCards = onlineSessions.map(sess => {
+          const cached = uiState.onlineRoomsCache[sess.gameId] || null;
+          const gs = cached && cached.gameState ? cached.gameState : null;
+          const seats = cached && Array.isArray(cached.seats) ? cached.seats : [];
+          const players = gs && Array.isArray(gs.players)
+            ? gs.players.map(p => ({ id: p.id, name: p.name, isAI: false, cash: p.cash, position: p.position, bankrupt: Boolean(p.bankrupt), color: p.color }))
+            : seats.filter(s => s.joined).map(s => ({ id: s.seatId, name: s.name, isAI: false, cash: 1500, position: 0, bankrupt: false, color: s.color }));
+          const curP = gs && gs.players ? gs.players[gs.currentPlayerIndex] : null;
+          const ownedCount = gs && gs.properties ? Object.values(gs.properties).filter(pr => pr && pr.ownerId !== null).length : 0;
+          const status = cached
+            ? (cached.status === 'ended' ? 'completed' : 'in_progress')
+            : 'in_progress';
+          return {
+            saveId: `online_${sess.gameId}`,
+            gameId: sess.gameId,
+            gameName: (cached && cached.gameName) || `Online Match (${sess.gameId})`,
+            mode: 'online',
+            isHost: cached ? (cached.hostSeatId === sess.seatId) : (sess.seatId === 0),
+            seatId: sess.seatId,
+            playerToken: sess.playerToken,
+            playerCount: players.length || (cached ? cached.maxPlayers : 4),
+            players: players.length ? players : [{ id: sess.seatId, name: sess.playerName || 'You', isAI: false, cash: 1500, position: 0, bankrupt: false, color: PLAYER_COLORS[sess.seatId || 0] }],
+            currentTurnPlayer: curP ? curP.name : (cached && cached.status === 'waiting' ? 'Waiting Lobby' : 'Syncing...'),
+            turnNumber: gs ? (gs.turnNumber || 1) : 0,
+            roundNumber: gs ? (gs.roundNumber || 1) : 0,
+            ownedPropertiesCount: ownedCount,
+            status,
+            currency: (cached && cached.currency) || 'M$',
+            savedAt: (cached && cached.updatedAt) || sess.savedAt || Date.now(),
+            room: cached,
+            state: gs
+          };
+        });
+        return [...offline, ...onlineCards].sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+      }
+
+      async function refreshOnlineSavedGamesMetadata() {
+        const sessions = getAllSavedOnlineSessions();
+        if (sessions.length === 0) return;
+        await Promise.all(sessions.map(async (sess) => {
+          try {
+            const { status, data } = await onlineApiFetch('GET', { gameId: sess.gameId, playerToken: sess.playerToken });
+            if (status === 200 && data && data.ok && data.room) {
+              uiState.onlineRoomsCache[sess.gameId] = data.room;
+            }
+          } catch (e) {}
+        }));
+        if (uiState.showSavedGames) render();
+      }
+
+      function updateSaveIndicatorDOM() {
+        const el = document.getElementById('save-status-pill');
+        if (!el) return;
+        if (uiState.saveStatus === 'saving') {
+          el.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+          el.textContent = 'Saving...';
+        } else if (uiState.saveStatus === 'saved') {
+          el.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          el.textContent = '✓ Saved';
+        } else if (uiState.saveStatus === 'failed') {
+          el.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200';
+          el.textContent = '⚠ Save failed';
+        } else {
+          el.className = 'hidden';
+        }
       }
 
       function saveGameToStorage(silent = true) {
         if (!state) return false;
+        if (isOnlineMode()) {
+          uiState.saveStatus = 'saved';
+          uiState.lastSavedAt = Date.now();
+          updateSaveIndicatorDOM();
+          if (!silent) showToast('Online game is synced on the server.', 'success');
+          return true;
+        }
+        if (_saveInProgress) {
+          _saveQueued = true;
+          return true;
+        }
+        _saveInProgress = true;
+        uiState.saveStatus = 'saving';
+        updateSaveIndicatorDOM();
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          if (!silent) showToast('Game saved successfully.', 'success');
+          const record = buildOfflineSaveRecord(state);
+          const list = readOfflineSavedGames();
+          const idx = list.findIndex(item => item.saveId === record.saveId);
+          if (idx >= 0) list[idx] = record;
+          else list.unshift(record);
+          if (list.length > 30) list.length = 30;
+          writeOfflineSavedGames(list);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          uiState.saveStatus = 'saved';
+          uiState.lastSavedAt = record.savedAt;
+          updateSaveIndicatorDOM();
+          if (!silent) showToast('Game saved to Saved Games.', 'success');
           return true;
         } catch (e) {
-          if (!silent) showToast('Unable to save game to browser storage.', 'error');
+          uiState.saveStatus = 'failed';
+          updateSaveIndicatorDOM();
+          showToast('Save failed: browser storage is full or unavailable.', 'error');
           return false;
+        } finally {
+          _saveInProgress = false;
+          if (_saveQueued) {
+            _saveQueued = false;
+            setTimeout(() => saveGameToStorage(true), 50);
+          }
         }
       }
 
-      function loadGameFromStorage() {
+      function loadGameFromStorage(saveId = null) {
+        const list = readOfflineSavedGames();
+        if (saveId) {
+          const found = list.find(item => item.saveId === saveId);
+          return found && isValidGameStateObject(found.state) ? JSON.parse(JSON.stringify(found.state)) : null;
+        }
+        if (list.length > 0 && isValidGameStateObject(list[0].state)) {
+          return JSON.parse(JSON.stringify(list[0].state));
+        }
+        return null;
+      }
+
+      function deleteOfflineSavedGame(saveId) {
+        const deviceId = getOrCreateDeviceId();
+        const current = readOfflineSavedGames();
+        const exists = current.some(item => item.saveId === saveId && item.deviceId === deviceId);
+        if (!exists) return false;
+        const list = current.filter(item => item.saveId !== saveId);
+        writeOfflineSavedGames(list);
+        idbDeleteDeviceSave(deviceId, saveId);
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          const validCount = parsed && Array.isArray(parsed.players) && parsed.players.length >= 2 && parsed.players.length <= 4;
-          const validPlayers = validCount && parsed.players.every((p, idx) =>
-            p && typeof p.name === 'string' && typeof p.cash === 'number' && !isNaN(p.cash) &&
-            typeof p.position === 'number' && p.position >= 0 && p.position < 40 && p.color && p.stats
-          );
-          const validCore = validPlayers && parsed.properties && typeof parsed.properties === 'object' &&
-            parsed.bank && typeof parsed.bank.houses === 'number' && typeof parsed.bank.hotels === 'number' &&
-            Array.isArray(parsed.history) && typeof parsed.currentPlayerIndex === 'number' &&
-            parsed.currentPlayerIndex >= 0 && parsed.currentPlayerIndex < parsed.players.length;
-          if (validCore) {
-            if (!parsed.settings) parsed.settings = { currency: 'M$', sound: true, animations: true, aiDifficulty: 'medium' };
-            if (!CURRENCY_MODES[parsed.settings.currency]) parsed.settings.currency = 'M$';
-            if (!Array.isArray(parsed.pendingCardQueue)) parsed.pendingCardQueue = [];
-            if (!Array.isArray(parsed.pendingAuctionQueue)) parsed.pendingAuctionQueue = [];
-            if (!Array.isArray(parsed.pendingTransferQueue)) parsed.pendingTransferQueue = [];
-            if (typeof parsed.turnSequenceId !== 'number') parsed.turnSequenceId = 1;
-            if (typeof parsed.aiActionCount !== 'number') parsed.aiActionCount = 0;
-            parsed.advancedRules = { ...DEFAULT_ADVANCED_RULES, ...(parsed.advancedRules || {}) };
-            parsed.playerCount = parsed.players.length;
-            return parsed;
+          const legacyRaw = localStorage.getItem(STORAGE_KEY);
+          if (legacyRaw) {
+            const leg = JSON.parse(legacyRaw);
+            if (leg && leg.saveId === saveId) localStorage.removeItem(STORAGE_KEY);
           }
         } catch (e) {}
-        return null;
+        return true;
+      }
+
+      async function deleteSavedGameRecord(entry) {
+        if (!entry) return false;
+        if (entry.mode === 'offline') {
+          deleteOfflineSavedGame(entry.saveId);
+          showToast(`Deleted saved game "${entry.gameName}".`, 'info');
+          return true;
+        }
+        if (entry.mode === 'online') {
+          if (entry.isHost && entry.playerToken) {
+            try {
+              const { status, data } = await onlineApiFetch('POST', {
+                op: 'delete',
+                gameId: entry.gameId,
+                playerToken: entry.playerToken
+              });
+              if (status === 200 && data && data.ok) {
+                removeLocalOnlineSession(entry.gameId);
+                delete uiState.onlineRoomsCache[entry.gameId];
+                showToast(`Deleted online game "${entry.gameName}".`, 'info');
+                return true;
+              }
+              showToast((data && data.error) || 'Only the host can delete this online game on the server.', 'error');
+              return false;
+            } catch (e) {
+              showToast('Could not reach server to delete online game.', 'error');
+              return false;
+            }
+          } else {
+            removeLocalOnlineSession(entry.gameId);
+            delete uiState.onlineRoomsCache[entry.gameId];
+            showToast('Removed from your list (shared online game remains active on server).', 'info');
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function resumeSavedGameRecord(entry) {
+        if (!entry) return;
+        uiState.showSavedGames = false;
+        uiState.viewingSavedGame = null;
+        uiState.confirmDeleteSave = null;
+        if (entry.mode === 'online') {
+          lookupOnlineRoomForJoin(entry.gameId);
+          return;
+        }
+        const deviceId = getOrCreateDeviceId();
+        if (entry.deviceId && entry.deviceId !== deviceId) {
+          showToast('This offline save belongs to another device and cannot be loaded here.', 'error');
+          render();
+          return false;
+        }
+        const loaded = loadGameFromStorage(entry.saveId);
+        if (!loaded) {
+          showToast('Saved game data could not be loaded.', 'error');
+          render();
+          return;
+        }
+        if (!loaded.advancedRules) loaded.advancedRules = { ...DEFAULT_ADVANCED_RULES };
+        if (loaded.paused === undefined) loaded.paused = false;
+        if (loaded.pendingTrade === undefined) loaded.pendingTrade = null;
+        state = loaded;
+        uiState.activeTab = 'board';
+        uiState.showSettings = false;
+        uiState.inspectSpace = null;
+        uiState.saveStatus = 'saved';
+        showToast(`Resumed "${entry.gameName}" (Turn ${state.turnNumber}).`, 'success');
+        render();
+      }
+
+      function exitActiveGameToHome() {
+        if (aiTimerId) { clearTimeout(aiTimerId); aiTimerId = null; }
+        if (autoTurnTimerId) { clearTimeout(autoTurnTimerId); autoTurnTimerId = null; }
+        if (isOnlineMode()) {
+          leaveOnlineRoom();
+          return;
+        }
+        if (state) {
+          saveGameToStorage(true);
+          uiState.setupPlayerCount = state.players.length;
+          state.players.forEach((p, i) => {
+            uiState.setupNames[i] = p.name;
+            uiState.setupTypes[i] = p.isAI ? 'ai' : 'human';
+          });
+        }
+        state = null;
+        uiState.activityFeed = [];
+        uiState.activityExpanded = false;
+        uiState.showSettings = false;
+        uiState.inspectSpace = null;
+        uiState.showRules = false;
+        uiState.showSavedGames = false;
+        showToast('Game automatically saved to Saved Games.', 'info');
+        render();
       }
 
       /* =========================================================================
@@ -2140,6 +3228,8 @@
 
         const newState = {
           version: 2,
+          saveId: generateOfflineSaveId(),
+          gameName: `${players.length}P ${players.every(p => p.isAI) ? 'AI Match' : players.every(p => !p.isAI) ? 'Human Match' : 'Mixed Match'} (${players.map(p => p.name).join(', ').slice(0, 36)})`,
           playerCount: players.length,
           phase: 'playing', // 'playing' | 'ended'
           paused: false,
@@ -2333,6 +3423,183 @@
         };
       }
 
+      /* --- Live Player Financial & Strategic Ranking System (Top 3 Active Players) --- */
+      function calculatePlayerRankings() {
+        if (!state || !Array.isArray(state.players)) return [];
+        const entries = [];
+
+        state.players.forEach((p) => {
+          if (!p || p.bankrupt) return; // Exclude bankrupt / eliminated players
+          const fin = calculatePlayerFinancials(p.id);
+
+          let unmortgagedPropertyValue = 0;
+          let rentalPotential = 0;
+
+          BOARD_SPACES.forEach((sp) => {
+            const prop = state.properties && state.properties[sp.index];
+            if (prop && prop.ownerId === p.id && !prop.mortgaged) {
+              unmortgagedPropertyValue += sp.price || 0;
+              // Use official rent table via calculateRent with expected average 2d6 roll (7) for utilities
+              rentalPotential += calculateRent(sp.index, 7, 1);
+            }
+          });
+
+          // Outstanding debt liability (counted once, never double-counted with mortgageLiabilities)
+          const pendingDebtLiability = (state.pendingDebt && state.pendingDebt.debtorId === p.id)
+            ? Math.max(0, Number(state.pendingDebt.amount) || 0)
+            : 0;
+
+          // Overall Net Worth = cash + propertyValue + buildingValue - mortgageLiabilities - pendingDebtLiability
+          // (No double counting of mortgage value vs property value, or building investment vs building value)
+          const overallNetWorth = fin.netWorth - pendingDebtLiability;
+
+          // Strategic & earning-potential adjustments (distinct from asset principal)
+          const monopolyBonus = fin.monopolies.length * 150;
+          const developmentBonus = (fin.hotelsCount * 100) + (fin.housesCount * 20);
+          const mortgageDrag = fin.mortgagedCount * 40; // Liquidity & 10% unmortgage friction
+          const jailPenalty = p.inJail ? 25 : 0; // Minor strategic disadvantage; never overrides financial strength
+
+          const strengthScore = Math.round(
+            overallNetWorth
+            + (rentalPotential * 1.5)
+            + monopolyBonus
+            + developmentBonus
+            - mortgageDrag
+            - jailPenalty
+          );
+
+          entries.push({
+            playerId: p.id,
+            name: p.name,
+            color: p.color,
+            isAI: Boolean(p.isAI),
+            inJail: Boolean(p.inJail),
+            cash: fin.cash,
+            propCount: fin.propCount,
+            monopolyCount: fin.monopolies.length,
+            housesCount: fin.housesCount,
+            hotelsCount: fin.hotelsCount,
+            mortgagedCount: fin.mortgagedCount,
+            unmortgagedPropertyValue,
+            rentalPotential,
+            pendingDebtLiability,
+            overallNetWorth,
+            strengthScore
+          });
+        });
+
+        // Deterministic sort with exact required tie-breaker hierarchy:
+        // 1. Overall strength score -> 2. Higher net worth -> 3. Higher cash
+        // -> 4. Higher unmortgaged property value -> 5. Higher rental income potential -> 6. Stable playerId
+        entries.sort((a, b) => {
+          if (b.strengthScore !== a.strengthScore) return b.strengthScore - a.strengthScore;
+          if (b.overallNetWorth !== a.overallNetWorth) return b.overallNetWorth - a.overallNetWorth;
+          if (b.cash !== a.cash) return b.cash - a.cash;
+          if (b.unmortgagedPropertyValue !== a.unmortgagedPropertyValue) return b.unmortgagedPropertyValue - a.unmortgagedPropertyValue;
+          if (b.rentalPotential !== a.rentalPotential) return b.rentalPotential - a.rentalPotential;
+          return a.playerId - b.playerId;
+        });
+
+        return entries.map((item, idx) => ({ ...item, rank: idx + 1 }));
+      }
+
+      function renderMedalSVG(rank) {
+        const palettes = {
+          1: { rim: '#B45309', fill: '#FACC15', inner: '#FEF08A', ribbon: '#DC2626', text: '#78350F', label: '1' },
+          2: { rim: '#64748B', fill: '#CBD5E1', inner: '#F1F5F9', ribbon: '#2563EB', text: '#1E293B', label: '2' },
+          3: { rim: '#9A3412', fill: '#F59E0B', inner: '#FED7AA', ribbon: '#0F766E', text: '#7C2D12', label: '3' }
+        };
+        const pal = palettes[rank] || palettes[3];
+        return `
+          <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+            <path d="M9 2 L14 11 L11 11 L6 2 Z" fill="${pal.ribbon}" />
+            <path d="M19 2 L14 11 L17 11 L22 2 Z" fill="${pal.ribbon}" opacity="0.85" />
+            <circle cx="14" cy="17" r="9.5" fill="${pal.fill}" stroke="${pal.rim}" stroke-width="1.6" />
+            <circle cx="14" cy="17" r="6.8" fill="${pal.inner}" opacity="0.7" />
+            <text x="14" y="20.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="${pal.text}" font-family="Inter, sans-serif">${pal.label}</text>
+          </svg>
+        `;
+      }
+
+      function getCurrentLeader() {
+        const rankings = calculatePlayerRankings();
+        return rankings.length > 0 ? rankings[0] : null;
+      }
+
+      function getContextualTurnStatus() {
+        if (!state || state.phase !== 'playing') return '';
+        const cur = getActivePlayer();
+        if (!cur) return '';
+        const isMe = isOnlineMode() ? (cur.id === onlineState.seatId) : !cur.isAI;
+
+        if (state.pendingTrade && state.pendingTrade.status === 'pending') {
+          const toP = state.players[state.pendingTrade.toId];
+          if (toP) return `Waiting for ${toP.name} to respond to the trade offer`;
+        }
+        const m = state.activeModal;
+        if (m) {
+          if (m.type === 'buy') {
+            const sp = BOARD_SPACES[m.spaceIdx];
+            const buyer = state.players[m.playerId];
+            if (buyer && sp) return `${buyer.name} is choosing whether to buy ${sp.name}`;
+          }
+          if (m.type === 'auction') {
+            const bidder = state.players[m.activeBidders[m.turnBidderIdx]];
+            if (bidder) return `Auction in progress — waiting for ${bidder.name}'s bid`;
+          }
+          if (m.type === 'card') {
+            const drawer = state.players[m.playerId];
+            if (drawer) return `${drawer.name} drew a card`;
+          }
+        }
+        if (state.pendingDebt) {
+          const debtor = state.players[state.pendingDebt.debtorId];
+          if (debtor) return `${debtor.name} must settle a pending debt`;
+        }
+        if (!state.hasRolledThisTurn || state.canRollAgain) {
+          return isMe ? 'Your turn — roll the dice' : `Waiting for ${cur.name} to roll the dice`;
+        }
+        return isMe ? 'Your turn — manage properties or end turn' : `Waiting for ${cur.name} to finish their turn`;
+      }
+
+      function renderCurrentTurnBanner() {
+        if (!state || state.phase !== 'playing') return '';
+        const cur = getActivePlayer();
+        if (!cur) return '';
+        const colorHex = (cur.color && cur.color.hex) ? cur.color.hex : '#64748b';
+        const statusText = getContextualTurnStatus();
+        return `
+          <div id="current-turn-bar" class="current-turn-bar" style="border-left: 4px solid ${colorHex};" data-turn-player-id="${cur.id}" aria-label="Current Turn">
+            <div class="current-turn-main">
+              ${renderTokenSVG(colorHex, 18)}
+              <span class="current-turn-label">CURRENT TURN:</span>
+              <span class="current-turn-player">${escapeHtml(cur.name)}${cur.isAI ? ' 🤖' : ''}</span>
+            </div>
+            <div class="current-turn-status">${escapeHtml(statusText)}</div>
+          </div>
+        `;
+      }
+
+      function renderLiveLeaderBanner() {
+        const leader = getCurrentLeader();
+        if (!leader) return '';
+        const colorHex = (leader.color && leader.color.hex) ? leader.color.hex : '#64748b';
+        return `
+          <div id="live-leader-banner" class="live-leader-banner" data-leader-id="${leader.playerId}" aria-label="Current Leader">
+            <div class="live-leader-left">
+              <span class="live-leader-medal">${renderMedalSVG(1)}</span>
+              <span class="live-leader-color" style="background:${colorHex};" title="${escapeHtml((leader.color && leader.color.name) || '')}"></span>
+              <span class="live-leader-name">${escapeHtml(leader.name)}</span>
+            </div>
+            <span class="live-leader-badge">CURRENT LEADER</span>
+          </div>
+        `;
+      }
+
+      function renderLiveRankingBar() {
+        return renderLiveLeaderBanner();
+      }
+
       /* --- Validated Building & Mortgage Rules --- */
 
       function canBuildOn(playerId, spaceIdx) {
@@ -2367,8 +3634,10 @@
         }
       }
 
-      function executeBuild(playerId, spaceIdx) {
-        if (isOnlineMode()) { sendOnlineAction("build", { spaceIndex: spaceIdx }); return; }
+      function executeBuild(playerId, spaceIdx, opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("build", { spaceIndex: spaceIdx }); return { ok: true }; }
+        const auth = authorizePlayerControl(playerId, opts, "building");
+        if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
         if (state.paused || state.phase !== 'playing') return;
         const check = canBuildOn(playerId, spaceIdx);
         if (!check.ok) {
@@ -2458,8 +3727,10 @@
         };
       }
 
-      function executeSellBuilding(playerId, spaceIdx) {
-        if (isOnlineMode()) { sendOnlineAction("sell_building", { spaceIndex: spaceIdx }); return; }
+      function executeSellBuilding(playerId, spaceIdx, opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("sell_building", { spaceIndex: spaceIdx }); return { ok: true }; }
+        const auth = authorizePlayerControl(playerId, opts, "selling building");
+        if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
         if (state.paused || state.phase !== 'playing') return;
         const check = canSellBuilding(playerId, spaceIdx);
         if (!check.ok) {
@@ -2538,8 +3809,10 @@
         return { ok: true, value: sp.mortgage };
       }
 
-      function executeMortgage(playerId, spaceIdx) {
-        if (isOnlineMode()) { sendOnlineAction("mortgage", { spaceIndex: spaceIdx }); return; }
+      function executeMortgage(playerId, spaceIdx, opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("mortgage", { spaceIndex: spaceIdx }); return { ok: true }; }
+        const auth = authorizePlayerControl(playerId, opts, "mortgaging");
+        if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
         if (state.paused || state.phase !== 'playing') return;
         const check = canMortgage(playerId, spaceIdx);
         if (!check.ok) {
@@ -2587,6 +3860,8 @@
 
       function executeUnmortgage(playerId, spaceIdx, opts = {}) {
         if (isOnlineMode()) { sendOnlineAction("unmortgage", { spaceIndex: spaceIdx }); return { ok: true }; }
+        const auth = authorizePlayerControl(playerId, opts, "unmortgaging");
+        if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
         if (!state || state.paused || state.phase !== 'playing') return { ok: false, reason: 'Game is not active.' };
         const check = canUnmortgage(playerId, spaceIdx, opts);
         if (!check.ok) {
@@ -2722,8 +3997,12 @@
         }
       }
 
-      function settlePendingDebt() {
-        if (isOnlineMode()) { sendOnlineAction("settle_debt"); return; }
+      function settlePendingDebt(opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("settle_debt"); return { ok: true }; }
+        if (state && state.pendingDebt) {
+          const auth = authorizePlayerControl(state.pendingDebt.debtorId, opts, "settling debt");
+          if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
+        }
         const d = state.pendingDebt;
         if (!d) return;
         const debtor = state.players[d.debtorId];
@@ -2751,8 +4030,12 @@
         render();
       }
 
-      function declareBankruptcy() {
-        if (isOnlineMode()) { sendOnlineAction("declare_bankruptcy"); return; }
+      function declareBankruptcy(opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("declare_bankruptcy"); return { ok: true }; }
+        if (state && state.pendingDebt) {
+          const auth = authorizePlayerControl(state.pendingDebt.debtorId, opts, "declaring bankruptcy");
+          if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
+        }
         const d = state.pendingDebt;
         if (!d) return;
         const debtor = state.players[d.debtorId];
@@ -2956,8 +4239,12 @@
         return state.players[state.currentPlayerIndex];
       }
 
-      function handleRollDice() {
-        if (isOnlineMode()) { sendOnlineAction("roll_dice"); return; }
+      function handleRollDice(opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("roll_dice"); return { ok: true }; }
+        if (state) {
+          const auth = authorizePlayerControl(state.currentPlayerIndex, opts, "rolling dice");
+          if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
+        }
         if (state.paused || state.phase !== 'playing') return;
         if (state.pendingDebt || state.activeModal || uiState.diceAnimating || uiState.movingToken) return;
         const p = getActivePlayer();
@@ -3153,6 +4440,7 @@
             }
           } else {
             uiState.movingToken = false;
+            SoundFX.land();
             const destSpace = BOARD_SPACES[p.position];
             logEvent({
               playerId,
@@ -3206,8 +4494,12 @@
         showToast(`${p.name} sent directly to Jail! (${reason})`, 'error');
       }
 
-      function payJailFineNow() {
-        if (isOnlineMode()) { sendOnlineAction("pay_jail_fine"); return; }
+      function payJailFineNow(opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("pay_jail_fine"); return { ok: true }; }
+        if (state) {
+          const auth = authorizePlayerControl(state.currentPlayerIndex, opts, "paying jail fine");
+          if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
+        }
         if (state.paused || state.phase !== 'playing' || state.hasRolledThisTurn) return;
         const p = getActivePlayer();
         if (!p.inJail) return;
@@ -3245,8 +4537,12 @@
         render();
       }
 
-      function useGoojfCardNow() {
-        if (isOnlineMode()) { sendOnlineAction("use_goojf"); return; }
+      function useGoojfCardNow(opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("use_goojf"); return { ok: true }; }
+        if (state) {
+          const auth = authorizePlayerControl(state.currentPlayerIndex, opts, "using jail card");
+          if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
+        }
         if (state.paused || state.phase !== 'playing' || state.hasRolledThisTurn) return;
         const p = getActivePlayer();
         if (!p.inJail || p.goojfCards.length === 0) return;
@@ -3376,10 +4672,12 @@
 
       /* --- Property Purchase & Interactive Auction System --- */
 
-      function buyCurrentProperty() {
-        if (isOnlineMode()) { sendOnlineAction("buy_property"); return; }
+      function buyCurrentProperty(opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("buy_property"); return { ok: true }; }
         const modal = state.activeModal;
-        if (!modal || modal.type !== 'buy') return;
+        if (!modal || modal.type !== 'buy') return { ok: false, reason: "No active buy offer." };
+        const auth = authorizePlayerControl(modal.playerId, opts, "property purchase");
+        if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
         const p = state.players[modal.playerId];
         const sp = BOARD_SPACES[modal.spaceIdx];
         const prop = state.properties[modal.spaceIdx];
@@ -3417,10 +4715,12 @@
         render();
       }
 
-      function declineCurrentProperty() {
-        if (isOnlineMode()) { sendOnlineAction("decline_property"); return; }
+      function declineCurrentProperty(opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("decline_property"); return { ok: true }; }
         const modal = state.activeModal;
-        if (!modal || modal.type !== 'buy') return;
+        if (!modal || modal.type !== 'buy') return { ok: false, reason: "No active buy offer." };
+        const auth = authorizePlayerControl(modal.playerId, opts, "property decline");
+        if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
         const p = state.players[modal.playerId];
         const sp = BOARD_SPACES[modal.spaceIdx];
 
@@ -3473,11 +4773,13 @@
         showToast(`Auction started for ${sp.name}!`, 'warning');
       }
 
-      function placeAuctionBid(bidAmount) {
-        if (isOnlineMode()) { sendOnlineAction("auction_bid", { amount: bidAmount }); return; }
+      function placeAuctionBid(bidAmount, opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("auction_bid", { amount: bidAmount }); return { ok: true }; }
         const m = state.activeModal;
-        if (!m || m.type !== 'auction') return;
+        if (!m || m.type !== 'auction') return { ok: false, reason: "No active auction." };
         const bidderId = m.activeBidders[m.turnBidderIdx];
+        const auth = authorizePlayerControl(bidderId, opts, "auction bid");
+        if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
         const bidder = state.players[bidderId];
         const sp = BOARD_SPACES[m.spaceIdx];
         const amount = Math.floor(Number(bidAmount));
@@ -3520,11 +4822,13 @@
         render();
       }
 
-      function passAuctionTurn() {
-        if (isOnlineMode()) { sendOnlineAction("auction_pass"); return; }
+      function passAuctionTurn(opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("auction_pass"); return { ok: true }; }
         const m = state.activeModal;
-        if (!m || m.type !== 'auction') return;
+        if (!m || m.type !== 'auction') return { ok: false, reason: "No active auction." };
         const bidderId = m.activeBidders[m.turnBidderIdx];
+        const auth = authorizePlayerControl(bidderId, opts, "auction pass");
+        if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
         const bidder = state.players[bidderId];
         const sp = BOARD_SPACES[m.spaceIdx];
 
@@ -3655,10 +4959,12 @@
         render();
       }
 
-      function executeDrawnCard() {
-        if (isOnlineMode()) { sendOnlineAction("apply_card"); return; }
+      function executeDrawnCard(opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("apply_card"); return { ok: true }; }
         const m = state.activeModal;
-        if (!m || m.type !== 'card') return;
+        if (!m || m.type !== 'card') return { ok: false, reason: "No active card." };
+        const auth = authorizePlayerControl(m.playerId, opts, "card execution");
+        if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
         const { card, playerId } = m;
         const p = state.players[playerId];
         state.activeModal = null;
@@ -3783,7 +5089,11 @@
         };
       }
 
-      function resolveMortgageTransfer(unmortgageImmediately) {
+      function resolveMortgageTransfer(unmortgageImmediately, opts = {}) {
+        if (state && state.activeModal && state.activeModal.type === "mortgage_transfer") {
+          const auth = authorizePlayerControl(state.activeModal.newOwnerId, opts, "mortgage transfer");
+          if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
+        }
         const m = state.activeModal;
         if (!m || m.type !== 'mortgage_transfer') return;
         const sp = BOARD_SPACES[m.spaceIdx];
@@ -3880,7 +5190,12 @@
         return { ok: true, offerCash, requestCash };
       }
 
-      function proposeTrade(customDraft) {
+      function proposeTrade(customDraft, opts = {}) {
+        const _draftCheck = customDraft || uiState.tradeDraft;
+        if (_draftCheck && state && state.players[_draftCheck.fromId] && state.players[_draftCheck.fromId].isAI) {
+          const auth = authorizePlayerControl(_draftCheck.fromId, opts, "proposing AI trade");
+          if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
+        }
         if (isOnlineMode()) {
           const d = customDraft || uiState.tradeDraft;
           if (!d) return { ok: false, reason: "No trade draft." };
@@ -3995,7 +5310,7 @@
       }
 
       function acceptTrade(opts = {}) {
-        if (isOnlineMode()) { sendOnlineAction("accept_trade"); return { ok: true }; }
+        if (isOnlineMode()) { const offerId = (opts && opts.tradeId) || (state && state.pendingTrade && (state.pendingTrade.offerId || state.pendingTrade.id)) || null; sendOnlineAction("accept_trade", offerId ? { offerId } : {}); return { ok: true }; }
         const auth = authorizeTradeResponse(opts);
         if (!auth.ok) {
           SoundFX.error();
@@ -4081,7 +5396,7 @@
       }
 
       function rejectTrade(opts = {}) {
-        if (isOnlineMode()) { sendOnlineAction("reject_trade"); return { ok: true }; }
+        if (isOnlineMode()) { const offerId = (opts && opts.tradeId) || (state && state.pendingTrade && (state.pendingTrade.offerId || state.pendingTrade.id)) || null; sendOnlineAction("reject_trade", offerId ? { offerId } : {}); return { ok: true }; }
         const auth = authorizeTradeResponse(opts);
         if (!auth.ok) {
           SoundFX.error();
@@ -4112,8 +5427,12 @@
 
       /* --- End Turn & Turn Progression --- */
 
-      function handleEndTurn() {
-        if (isOnlineMode()) { sendOnlineAction("end_turn"); return; }
+      function handleEndTurn(opts = {}) {
+        if (isOnlineMode()) { sendOnlineAction("end_turn"); return { ok: true }; }
+        if (state) {
+          const auth = authorizePlayerControl(state.currentPlayerIndex, opts, "ending turn");
+          if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
+        }
         if (state.paused || state.phase !== 'playing') return;
         if (state.pendingDebt) {
           showToast('You must settle your debt or declare bankruptcy before ending your turn.', 'error');
@@ -4447,7 +5766,7 @@
             }
           }
           if (m.type === 'card' && state.players[m.playerId].isAI) {
-            aiTimerId = setTimeout(() => executeDrawnCard(), 1050);
+            aiTimerId = setTimeout(() => executeDrawnCard({ authToken: AI_TRADE_AUTH_TOKEN }), 1050);
             return;
           }
           if (m.type === 'mortgage_transfer' && state.players[m.newOwnerId].isAI) {
@@ -4488,21 +5807,21 @@
         // Step A: If in Jail and hasn't rolled yet
         if (p.inJail && !state.hasRolledThisTurn) {
           if (p.goojfCards.length > 0) {
-            useGoojfCardNow();
+            useGoojfCardNow({ authToken: AI_TRADE_AUTH_TOKEN });
             return;
           }
           const unownedLeft = BOARD_SPACES.filter(s => state.properties[s.index] && state.properties[s.index].ownerId === null).length;
           if (p.cash >= 50 + cfg.reserve && unownedLeft > 4) {
-            payJailFineNow();
+            payJailFineNow({ authToken: AI_TRADE_AUTH_TOKEN });
             return;
           }
-          handleRollDice();
+          handleRollDice({ authToken: AI_TRADE_AUTH_TOKEN });
           return;
         }
 
         // Step B: If hasn't rolled or can roll again (doubles), roll dice
         if (!state.hasRolledThisTurn || state.canRollAgain) {
-          handleRollDice();
+          handleRollDice({ authToken: AI_TRADE_AUTH_TOKEN });
           return;
         }
 
@@ -4512,7 +5831,7 @@
         }
 
         // Step D: End turn cleanly
-        handleEndTurn();
+        handleEndTurn({ authToken: AI_TRADE_AUTH_TOKEN });
       }
 
       function aiDoManagementStep(playerId) {
@@ -4526,7 +5845,7 @@
         for (const sp of mortgaged) {
           const check = canUnmortgage(playerId, sp.index);
           if (check.ok && p.cash >= check.cost + cfg.reserve) {
-            executeUnmortgage(playerId, sp.index);
+            executeUnmortgage(playerId, sp.index, { authToken: AI_TRADE_AUTH_TOKEN });
             return true;
           }
         }
@@ -4538,7 +5857,7 @@
           for (const sp of spaces) {
             const check = canBuildOn(playerId, sp.index);
             if (check.ok && p.cash >= check.cost + cfg.reserve) {
-              executeBuild(playerId, sp.index);
+              executeBuild(playerId, sp.index, { authToken: AI_TRADE_AUTH_TOKEN });
               return true;
             }
           }
@@ -4554,7 +5873,26 @@
             if (missing.length === 1 && myOwned.length === spaces.length - 1) {
               const targetSp = missing[0];
               const targetOwnerId = state.properties[targetSp.index].ownerId;
-              if (targetOwnerId !== null && !state.players[targetOwnerId].bankrupt && !state.players[targetOwnerId].isAI && !groupHasAnyBuildings(gKey)) {
+              if (targetOwnerId !== null && targetOwnerId !== playerId && !state.players[targetOwnerId].bankrupt && !groupHasAnyBuildings(gKey)) {
+                const targetOwner = state.players[targetOwnerId];
+                // AI-to-AI private automatic trade (zero human UI or controls)
+                if (targetOwner.isAI) {
+                  const offerPrice = Math.min(p.cash - cfg.reserve, Math.round(targetSp.price * 1.35));
+                  if (offerPrice >= targetSp.price) {
+                    state.aiTradedThisTurn = true;
+                    proposeTrade({
+                      fromId: playerId,
+                      toId: targetOwnerId,
+                      offerCash: offerPrice,
+                      requestCash: 0,
+                      offerProps: [],
+                      requestProps: [targetSp.index],
+                      offerGoojf: 0,
+                      requestGoojf: 0
+                    }, { authToken: AI_TRADE_AUTH_TOKEN });
+                    return true;
+                  }
+                } else {
                 const offerPrice = Math.min(p.cash - cfg.reserve, Math.round(targetSp.price * 1.35));
                 if (offerPrice >= targetSp.price) {
                   state.aiTradedThisTurn = true;
@@ -4577,6 +5915,7 @@
                   render();
                   return true;
                 }
+                }
               }
             }
           }
@@ -4590,7 +5929,7 @@
         const sp = BOARD_SPACES[spaceIdx];
         const cfg = getAIConfig();
         if (p.cash < sp.price) {
-          declineCurrentProperty();
+          declineCurrentProperty({ authToken: AI_TRADE_AUTH_TOKEN });
           return;
         }
         const completesMonopoly = sp.group && sp.group !== 'railroad' && sp.group !== 'utility' &&
@@ -4599,9 +5938,9 @@
           getGroupSpaces(sp.group).filter(s => s.index !== spaceIdx && state.properties[s.index].ownerId !== null && state.properties[s.index].ownerId !== playerId).length >= (COLOR_GROUPS[sp.group].size - 1);
 
         if (completesMonopoly || blocksOpponent || p.cash - sp.price >= cfg.reserve * 0.45 || Math.random() < cfg.buyThreshold) {
-          buyCurrentProperty();
+          buyCurrentProperty({ authToken: AI_TRADE_AUTH_TOKEN });
         } else {
-          declineCurrentProperty();
+          declineCurrentProperty({ authToken: AI_TRADE_AUTH_TOKEN });
         }
       }
 
@@ -4622,7 +5961,7 @@
           const step = minBid + Math.min(15, Math.max(0, Math.floor((ceiling - minBid) * 0.35)));
           placeAuctionBid(Math.min(ceiling, Math.max(minBid, step)));
         } else {
-          passAuctionTurn();
+          passAuctionTurn({ authToken: AI_TRADE_AUTH_TOKEN });
         }
       }
 
@@ -4632,7 +5971,7 @@
         const p = state.players[playerId];
 
         if (p.cash >= d.amount) {
-          settlePendingDebt();
+          settlePendingDebt({ authToken: AI_TRADE_AUTH_TOKEN });
           return;
         }
 
@@ -4641,7 +5980,7 @@
         for (const sp of owned) {
           const check = canMortgage(playerId, sp.index);
           if (check.ok) {
-            executeMortgage(playerId, sp.index);
+            executeMortgage(playerId, sp.index, { authToken: AI_TRADE_AUTH_TOKEN });
             return;
           }
         }
@@ -4651,13 +5990,13 @@
         for (const sp of built) {
           const check = canSellBuilding(playerId, sp.index);
           if (check.ok) {
-            executeSellBuilding(playerId, sp.index);
+            executeSellBuilding(playerId, sp.index, { authToken: AI_TRADE_AUTH_TOKEN });
             return;
           }
         }
 
         // 3. No more liquid assets available -> declare bankruptcy
-        declareBankruptcy();
+        declareBankruptcy({ authToken: AI_TRADE_AUTH_TOKEN });
       }
 
       function aiEvaluateTradeOffer(tradeRecord) {
@@ -4819,15 +6158,19 @@
       function renderSetupScreen() {
         const saved = loadGameFromStorage();
         return `
-          <div class="min-h-screen flex items-center justify-center p-4 sm:p-8 setup-screen-bg">
+          <div class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 setup-screen-bg">
             <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-2xl w-full p-5 sm:p-8">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <button id="btn-open-online-multiplayer" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-sm flex items-center gap-1.5">
-                  <span>🌐</span><span>Online Multiplayer</span>
+              <div class="flex flex-wrap items-center justify-end gap-1.5 mb-3">
+                ${renderQuickToggleButtons()}
+              </div>
+              <div id="home-primary-actions" class="home-primary-actions-row mb-4">
+                <button id="btn-open-online-multiplayer" type="button" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black shadow-sm cursor-pointer transition">
+                  <span aria-hidden="true">🌐</span><span>Online Multiplayer</span>
                 </button>
-                <div class="flex flex-wrap items-center justify-end gap-1.5">
-                  ${renderQuickToggleButtons()}
-                </div>
+                <button id="btn-open-saved-games" type="button" class="rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black shadow-sm cursor-pointer transition">
+                  <span aria-hidden="true">💾</span><span>Saved Games</span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-white/25 text-[11px] font-black shrink-0">${getAllUnifiedSavedGames().length}</span>
+                </button>
               </div>
               <div class="text-center mb-5">
                 <div class="inline-block px-4 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold tracking-widest uppercase mb-2">
@@ -4840,17 +6183,7 @@
               </div>
               ${renderTutorialCoachBanner()}
 
-              ${saved ? `
-                <div class="mb-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                  <div>
-                    <div class="text-sm font-bold text-amber-900">Saved Match Available</div>
-                    <div class="text-xs text-amber-800">${saved.players.length} Players • Turn ${saved.turnNumber} • Round ${saved.roundNumber} • ${saved.players.map(p => p.name).join(', ')}</div>
-                  </div>
-                  <button data-action="resume-saved" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
-                    Resume Saved Game
-                  </button>
-                </div>
-              ` : ''}
+
 
               <form id="setup-form" class="space-y-4">
                 <div>
@@ -4954,6 +6287,7 @@
                 </button>
               </form>
             </div>
+            <div class="ad-slot-anchor w-full max-w-2xl" data-ad-placement="home" aria-label="Advertisement area"></div>
           </div>
         `;
       }
@@ -5557,14 +6891,50 @@
                   </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-                  <button data-action="trade-accept" data-trade-id="${pt.id}" data-responder-id="${pTo.id}" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm cursor-pointer">
-                    ✓ ${escapeHtml(pTo.name)} Accepts Trade
-                  </button>
-                  <button data-action="trade-reject" data-trade-id="${pt.id}" data-responder-id="${pTo.id}" class="px-5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-sm cursor-pointer">
-                    ✕ ${escapeHtml(pTo.name)} Declines
-                  </button>
-                </div>
+                ${(() => {
+                  if (isOnlineMode()) {
+                    const mySeat = onlineState.seatId;
+                    if (mySeat === pt.toId) {
+                      return `
+                        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                          <button data-action="trade-accept" data-trade-id="${escapeHtml(String(pt.offerId || pt.id))}" data-responder-id="${pTo.id}" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm cursor-pointer">
+                            ✓ Accept Trade
+                          </button>
+                          <button data-action="trade-reject" data-trade-id="${escapeHtml(String(pt.offerId || pt.id))}" data-responder-id="${pTo.id}" class="px-5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-sm cursor-pointer">
+                            ✕ Decline Trade
+                          </button>
+                        </div>
+                      `;
+                    }
+                    if (mySeat === pt.fromId) {
+                      return `
+                        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                          <span class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold">⏳ Pending — Waiting for ${escapeHtml(pTo.name)} to respond</span>
+                          <button data-action="trade-reject" data-trade-id="${escapeHtml(String(pt.offerId || pt.id))}" data-responder-id="${pFrom.id}" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+                            Cancel Offer
+                          </button>
+                        </div>
+                      `;
+                    }
+                    return `
+                      <div class="text-center pt-2">
+                        <span class="inline-block px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold">
+                          🔒 Trade pending between ${escapeHtml(pFrom.name)} and ${escapeHtml(pTo.name)}
+                        </span>
+                      </div>
+                    `;
+                  }
+                  return `
+                    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                      <button data-action="trade-accept" data-trade-id="${pt.id}" data-responder-id="${pTo.id}" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm cursor-pointer">
+                        ✓ ${escapeHtml(pTo.name)} Accepts Trade
+                      </button>
+                      <button data-action="trade-reject" data-trade-id="${pt.id}" data-responder-id="${pTo.id}" class="px-5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-sm cursor-pointer">
+                        ✕ ${escapeHtml(pTo.name)} Declines
+                      </button>
+                    </div>
+                  `;
+                })()}
               </div>
             `;
           }
@@ -5811,12 +7181,62 @@
         // Inspect Property Modal
         if (uiState.inspectSpace !== null) return renderInspectModal(uiState.inspectSpace);
 
+        // Online Multiplayer: Show actionable incoming trade pop-up ONLY to the intended recipient
+        if (isOnlineMode() && state.pendingTrade && state.pendingTrade.status === 'pending' && state.pendingTrade.toId === onlineState.seatId) {
+          const pt = state.pendingTrade;
+          const pFrom = state.players[pt.fromId];
+          const pTo = state.players[pt.toId];
+          if (pFrom && pTo) {
+            return `
+              <div class="modal-backdrop">
+                <div class="modal-card modal-box max-w-md overflow-hidden">
+                  <div class="p-4 bg-indigo-600 text-white text-center">
+                    <div class="text-[10px] font-black uppercase tracking-widest opacity-90">Incoming Trade Offer</div>
+                    <h3 class="text-lg font-black mt-0.5">${escapeHtml(pFrom.name)} wants to trade with you</h3>
+                  </div>
+                  <div class="p-5 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+                        <div class="font-black uppercase text-[10px] text-slate-500">${escapeHtml(pFrom.name)} Offers</div>
+                        ${pt.offerCash > 0 ? `<div>💵 <strong>${fmtMoney(pt.offerCash)}</strong></div>` : ''}
+                        ${(pt.offerProps || []).map(i => `<div>🏠 <strong>${escapeHtml(BOARD_SPACES[i].name)}</strong></div>`).join('')}
+                        ${pt.offerCash === 0 && (!pt.offerProps || pt.offerProps.length === 0) ? '<div class="text-slate-400">Nothing</div>' : ''}
+                      </div>
+                      <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+                        <div class="font-black uppercase text-[10px] text-slate-500">In Exchange For</div>
+                        ${pt.requestCash > 0 ? `<div>💵 <strong>${fmtMoney(pt.requestCash)}</strong></div>` : ''}
+                        ${(pt.requestProps || []).map(i => `<div>🏠 <strong>${escapeHtml(BOARD_SPACES[i].name)}</strong></div>`).join('')}
+                        ${pt.requestCash === 0 && (!pt.requestProps || pt.requestProps.length === 0) ? '<div class="text-slate-400">Nothing</div>' : ''}
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                      <button data-action="trade-accept" data-trade-id="${escapeHtml(String(pt.offerId || pt.id))}" data-responder-id="${pTo.id}" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm cursor-pointer">
+                        ✓ Accept
+                      </button>
+                      <button data-action="trade-reject" data-trade-id="${escapeHtml(String(pt.offerId || pt.id))}" data-responder-id="${pTo.id}" class="py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-extrabold text-sm cursor-pointer">
+                        ✕ Decline
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        }
+
         const m = state.activeModal;
         if (!m) return '';
 
         if (m.type === 'buy') {
           const sp = BOARD_SPACES[m.spaceIdx];
           const p = state.players[m.playerId];
+          if (p && p.isAI) {
+            return '';
+          }
+          // Online Multiplayer: Only the active player who landed on the property sees Buy/Decline controls
+          if (isOnlineMode() && m.playerId !== onlineState.seatId) {
+            return '';
+          }
           const group = COLOR_GROUPS[sp.group];
           const canAfford = p.cash >= sp.price;
 
@@ -5905,7 +7325,16 @@
                     }).join('')}
                   </div>
 
-                  <div class="p-4 rounded-xl border-2 space-y-3" style="background:${curBidder.color.light}; border-color:${curBidder.color.border};">
+                  ${curBidder.isAI ? `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs font-bold text-slate-600">
+                      🤖 ${escapeHtml(curBidder.name)} is evaluating the auction automatically...
+                    </div>
+                  ` : (isOnlineMode() && curBidderId !== onlineState.seatId) ? `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs font-bold text-slate-600">
+                      ⏳ Waiting for ${escapeHtml(curBidder.name)} to bid or pass...
+                    </div>
+                  ` : `
+                    <div class="p-4 rounded-xl border-2 space-y-3" style="background:${curBidder.color.light}; border-color:${curBidder.color.border};">
                     <div class="flex items-center justify-between">
                       <div class="flex items-center gap-2 font-extrabold text-sm" style="color:${curBidder.color.text};">
                         ${renderTokenSVG(curBidder.color.hex, 22)} ${escapeHtml(curBidder.name)}'s Bid
@@ -5933,7 +7362,8 @@
                       </button>
                     </div>
                   </div>
-                </div>
+                
+                  `}</div>
               </div>
             </div>
           `;
@@ -5942,6 +7372,22 @@
         if (m.type === 'card') {
           const isChance = m.deckType === 'chance';
           const p = state.players[m.playerId];
+          if (p && p.isAI) {
+            return `
+              <div class="modal-backdrop">
+                <div class="modal-card max-w-sm overflow-hidden">
+                  <div class="p-4 text-center ${isChance ? 'bg-orange-100 border-b-2 border-orange-400 text-orange-900' : 'bg-sky-100 border-b-2 border-sky-400 text-sky-900'}">
+                    <div class="text-xs font-black uppercase tracking-widest">🤖 ${escapeHtml(p.name)} • ${isChance ? 'Chance Card' : 'Community Chest'}</div>
+                    <h3 class="text-lg font-black mt-1">${escapeHtml(m.card.title)}</h3>
+                  </div>
+                  <div class="p-5 text-center space-y-2">
+                    <p class="text-sm font-medium text-slate-700">${escapeHtml(formatDynamicCurrencyText(m.card.text))}</p>
+                    <div class="text-xs font-bold text-slate-400">Executing automatically...</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
           return `
             <div class="modal-backdrop">
               <div class="modal-card max-w-sm overflow-hidden">
@@ -5952,9 +7398,13 @@
                 <div class="p-6 text-center space-y-4">
                   <div class="text-sm font-semibold text-slate-700 leading-relaxed">${escapeHtml(formatDynamicCurrencyText(m.card.text))}</div>
                   <div class="text-xs text-slate-500">Drawn by <strong>${escapeHtml(p.name)}</strong></div>
-                  <button data-action="execute-card" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm cursor-pointer">
-                    Apply Card Effect
-                  </button>
+                  ${(isOnlineMode() && m.playerId !== onlineState.seatId) ? `
+                    <div class="text-xs font-bold text-slate-500">⏳ Waiting for ${escapeHtml(p.name)} to apply card...</div>
+                  ` : `
+                    <button data-action="execute-card" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm cursor-pointer">
+                      Apply Card Effect
+                    </button>
+                  `}
                 </div>
               </div>
             </div>
@@ -5964,6 +7414,8 @@
         if (m.type === 'mortgage_transfer') {
           const sp = BOARD_SPACES[m.spaceIdx];
           const p = state.players[m.newOwnerId];
+          if (p && p.isAI) return "";
+          if (isOnlineMode() && m.newOwnerId !== onlineState.seatId) return "";
           const fee10 = Math.ceil(sp.mortgage / 10);
           const unmortg = (sp.mortgage + Math.ceil(sp.mortgage / 10));
           return `
@@ -6480,6 +7932,15 @@
         busy: false,
         pollTimer: null,
         heartbeatTimer: null,
+        pollInFlight: false,
+        reconnectAttempts: 0,
+        reconnectTimer: null,
+        reconnectedUntil: 0,
+        lastAnimatedMoveId: null,
+        lastNotifiedTurnKey: null,
+        lastTradeOutcomeKey: null,
+        onlineAnimTimer: null,
+        pendingActionTxId: null,
         // Create form draft
         createGameName: 'Family Monopoly Night',
         createHostName: 'Player 1',
@@ -6562,24 +8023,144 @@
         return copy;
       }
 
+      function notifyOnlineTurnAndTradeChanges(nextState) {
+        if (!nextState || nextState.phase !== 'playing') return;
+        const cur = nextState.players && nextState.players[nextState.currentPlayerIndex];
+        if (cur) {
+          const turnKey = `${nextState.turnNumber}:${cur.id}`;
+          if (onlineState.lastNotifiedTurnKey !== null && onlineState.lastNotifiedTurnKey !== turnKey) {
+            SoundFX.turn();
+            showToast(`It's ${cur.name}'s turn`, 'info');
+          }
+          onlineState.lastNotifiedTurnKey = turnKey;
+        }
+        const outcome = nextState.lastTradeOutcome;
+        if (outcome && outcome.offerId) {
+          const outKey = `${outcome.offerId}:${outcome.status}`;
+          if (onlineState.lastTradeOutcomeKey !== outKey) {
+            onlineState.lastTradeOutcomeKey = outKey;
+            const fromP = nextState.players[outcome.fromId];
+            const toP = nextState.players[outcome.toId];
+            if (fromP && toP) {
+              if (outcome.status === 'accepted') {
+                showToast(`${toP.name} accepted ${fromP.name}'s trade offer!`, 'success');
+              } else if (outcome.status === 'declined') {
+                showToast(`${toP.name} declined ${fromP.name}'s trade offer.`, 'warning');
+              } else if (outcome.status === 'cancelled') {
+                showToast(`${fromP.name} cancelled the trade offer.`, 'info');
+              }
+            }
+          }
+        }
+      }
+
+      function animateOnlineMovement(prevState, nextState, movement) {
+        if (onlineState.onlineAnimTimer) {
+          clearTimeout(onlineState.onlineAnimTimer);
+          onlineState.onlineAnimTimer = null;
+        }
+        const commitFinal = () => {
+          state = nextState;
+          uiState.movingToken = false;
+          if (nextState && Array.isArray(nextState.lastDice)) {
+            uiState.displayDice = [nextState.lastDice[0] || 1, nextState.lastDice[1] || 1];
+          }
+          notifyOnlineTurnAndTradeChanges(nextState);
+          render();
+        };
+
+        if (!movement || !movement.eventId || movement.eventId === onlineState.lastAnimatedMoveId) {
+          commitFinal();
+          return;
+        }
+        onlineState.lastAnimatedMoveId = movement.eventId;
+
+        // If joining/reconnecting late or stale movement (>8s old) or direct jail teleport, snap cleanly to final authoritative state
+        const isStale = movement.timestamp && (Date.now() - movement.timestamp > 8000);
+        if (!prevState || isStale || movement.steps === null || movement.steps === 0 || !nextState.settings || !nextState.settings.animations) {
+          if (movement.reason === 'jail' && prevState) SoundFX.jail();
+          commitFinal();
+          return;
+        }
+
+        const movingPlayer = nextState.players && nextState.players[movement.playerId];
+        if (!movingPlayer) {
+          commitFinal();
+          return;
+        }
+
+        // Prepare display copy starting from fromPos, stepping sequentially to toPos
+        const animState = JSON.parse(JSON.stringify(nextState));
+        animState.players[movement.playerId].position = movement.fromPos;
+        animState.activeModal = null; // Reveal landing modal cleanly once token arrives
+        state = animState;
+        if (Array.isArray(movement.dice)) {
+          uiState.displayDice = [movement.dice[0], movement.dice[1]];
+          SoundFX.dice();
+        }
+        uiState.movingToken = true;
+
+        const direction = movement.steps >= 0 ? 1 : -1;
+        const totalSteps = Math.min(40, Math.abs(movement.steps));
+        let stepped = 0;
+
+        function stepFrame() {
+          if (!isOnlineMode() || !state || !state.players || !state.players[movement.playerId]) {
+            commitFinal();
+            return;
+          }
+          if (stepped < totalSteps) {
+            state.players[movement.playerId].position = (state.players[movement.playerId].position + direction + 40) % 40;
+            stepped++;
+            SoundFX.step();
+            render();
+            onlineState.onlineAnimTimer = setTimeout(stepFrame, 105);
+          } else {
+            onlineState.onlineAnimTimer = null;
+            SoundFX.land();
+            commitFinal();
+          }
+        }
+        stepFrame();
+      }
+
       function applyServerRoomSnapshot(room) {
         if (!room) return;
+        // Ignore stale out-of-order snapshots
+        if (onlineState.gameId === room.gameId && onlineState.lastVersion !== null && room.version < onlineState.lastVersion) {
+          return;
+        }
+        const prevState = state;
+        const wasOffline = onlineState.connectionStatus === 'reconnecting' || onlineState.connectionStatus === 'lost';
         onlineState.room = room;
         onlineState.gameId = room.gameId;
         onlineState.lastVersion = room.version;
         if (room.mySeatId !== null && room.mySeatId !== undefined) {
           onlineState.seatId = room.mySeatId;
         }
+        onlineState.reconnectAttempts = 0;
+        if (onlineState.reconnectTimer) { clearTimeout(onlineState.reconnectTimer); onlineState.reconnectTimer = null; }
         onlineState.connectionStatus = 'connected';
         onlineState.errorMsg = '';
+        if (wasOffline) {
+          onlineState.reconnectedUntil = Date.now() + 4000;
+          showToast('Reconnected successfully!', 'success');
+        }
 
         if (room.status === 'playing' || room.status === 'ended') {
           onlineState.active = true;
           onlineState.screen = 'playing';
-          state = adaptServerGameState(room.gameState);
-          if (state && state.settings && state.settings.currency) {
-            uiState.setupCurrency = state.settings.currency;
+          const nextState = adaptServerGameState(room.gameState);
+          if (nextState && nextState.settings && nextState.settings.currency) {
+            uiState.setupCurrency = nextState.settings.currency;
           }
+          const mv = nextState && nextState.lastMovement ? nextState.lastMovement : null;
+          if (mv && mv.eventId && mv.eventId !== onlineState.lastAnimatedMoveId) {
+            animateOnlineMovement(prevState, nextState, mv);
+            return;
+          }
+          state = nextState;
+          notifyOnlineTurnAndTradeChanges(nextState);
         } else if (onlineState.playerToken && room.mySeatId !== null && room.mySeatId !== undefined) {
           onlineState.active = true;
           onlineState.screen = 'lobby';
@@ -6594,36 +8175,89 @@
       function stopOnlineTimers() {
         if (onlineState.pollTimer) { clearInterval(onlineState.pollTimer); onlineState.pollTimer = null; }
         if (onlineState.heartbeatTimer) { clearInterval(onlineState.heartbeatTimer); onlineState.heartbeatTimer = null; }
+        if (onlineState.reconnectTimer) { clearTimeout(onlineState.reconnectTimer); onlineState.reconnectTimer = null; }
+        if (onlineState.onlineAnimTimer) { clearTimeout(onlineState.onlineAnimTimer); onlineState.onlineAnimTimer = null; }
+        onlineState.pollInFlight = false;
       }
 
       function startOnlineTimers() {
         stopOnlineTimers();
         onlineState.pollTimer = setInterval(() => {
-          pollOnlineRoom();
-        }, 1200);
+          if (onlineState.connectionStatus === 'connected') {
+            pollOnlineRoom();
+          }
+        }, 1400);
         onlineState.heartbeatTimer = setInterval(() => {
           sendOnlineHeartbeat();
-        }, 8000);
+        }, 10000);
       }
 
-      async function onlineApiFetch(method, bodyOrParams) {
-        if (method === 'GET') {
-          const qs = new URLSearchParams(bodyOrParams).toString();
-          const res = await fetch(`${ONLINE_API_ENDPOINT}?${qs}`, { cache: 'no-store' });
+      function scheduleAutoReconnect() {
+        if (!onlineState.gameId || !onlineState.screen || onlineState.screen === 'menu') return;
+        if (onlineState.reconnectTimer) return;
+        onlineState.reconnectAttempts += 1;
+        onlineState.connectionStatus = onlineState.reconnectAttempts >= 3 ? 'lost' : 'reconnecting';
+        render();
+        const backoffSchedule = [1500, 3000, 5000, 8000, 12000];
+        const delay = backoffSchedule[Math.min(onlineState.reconnectAttempts - 1, backoffSchedule.length - 1)];
+        onlineState.reconnectTimer = setTimeout(async () => {
+          onlineState.reconnectTimer = null;
+          await attemptOnlineReconnect();
+        }, delay);
+      }
+
+      async function attemptOnlineReconnect() {
+        if (!onlineState.gameId) return false;
+        try {
+          if (onlineState.playerToken) {
+            const { status, data } = await onlineApiFetch('POST', {
+              op: 'reconnect',
+              gameId: onlineState.gameId,
+              playerToken: onlineState.playerToken
+            });
+            if (status === 200 && data && data.ok && data.room) {
+              applyServerRoomSnapshot(data.room);
+              return true;
+            }
+          }
+          await pollOnlineRoom(true);
+          return onlineState.connectionStatus === 'connected';
+        } catch (err) {
+          scheduleAutoReconnect();
+          return false;
+        }
+      }
+
+      async function onlineApiFetch(method, bodyOrParams, timeoutMs = 8000) {
+        const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        try {
+          if (method === 'GET') {
+            const qs = new URLSearchParams(bodyOrParams).toString();
+            const res = await fetch(`${ONLINE_API_ENDPOINT}?${qs}`, {
+              cache: 'no-store',
+              signal: controller ? controller.signal : undefined
+            });
+            const data = await res.json().catch(() => ({ ok: false, error: 'Invalid server response.' }));
+            return { status: res.status, data };
+          }
+          const res = await fetch(ONLINE_API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyOrParams),
+            signal: controller ? controller.signal : undefined
+          });
           const data = await res.json().catch(() => ({ ok: false, error: 'Invalid server response.' }));
           return { status: res.status, data };
+        } finally {
+          if (timer) clearTimeout(timer);
         }
-        const res = await fetch(ONLINE_API_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(bodyOrParams)
-        });
-        const data = await res.json().catch(() => ({ ok: false, error: 'Invalid server response.' }));
-        return { status: res.status, data };
       }
 
       async function pollOnlineRoom(forceFull = false) {
         if (!onlineState.gameId || !onlineState.screen || onlineState.screen === 'menu') return;
+        if (onlineState.pollInFlight && !forceFull) return;
+        onlineState.pollInFlight = true;
         try {
           const params = { gameId: onlineState.gameId };
           if (onlineState.playerToken) params.playerToken = onlineState.playerToken;
@@ -6631,7 +8265,10 @@
           const { status, data } = await onlineApiFetch('GET', params);
           if (status === 200 && data.ok) {
             if (onlineState.connectionStatus !== 'connected') {
+              onlineState.reconnectAttempts = 0;
               onlineState.connectionStatus = 'connected';
+              onlineState.reconnectedUntil = Date.now() + 4000;
+              showToast('Reconnected successfully!', 'success');
               render();
             }
             if (!data.unchanged && data.room) {
@@ -6643,22 +8280,49 @@
             render();
           }
         } catch (err) {
-          if (onlineState.connectionStatus !== 'reconnecting') {
-            onlineState.connectionStatus = 'reconnecting';
-            render();
-          }
+          scheduleAutoReconnect();
+        } finally {
+          onlineState.pollInFlight = false;
         }
       }
 
       async function sendOnlineHeartbeat() {
         if (!onlineState.gameId || !onlineState.playerToken) return;
         try {
-          await onlineApiFetch('POST', {
+          const { status } = await onlineApiFetch('POST', {
             op: 'heartbeat',
             gameId: onlineState.gameId,
             playerToken: onlineState.playerToken
           });
-        } catch (e) {}
+          if (status >= 500) scheduleAutoReconnect();
+        } catch (e) {
+          scheduleAutoReconnect();
+        }
+      }
+
+      // Browser network & mobile tab visibility lifecycle hooks
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('offline', () => {
+          if (onlineState.gameId && onlineState.active) {
+            onlineState.connectionStatus = 'lost';
+            render();
+          }
+        });
+        window.addEventListener('online', () => {
+          if (onlineState.gameId && onlineState.active) {
+            onlineState.connectionStatus = 'reconnecting';
+            render();
+            attemptOnlineReconnect();
+          }
+        });
+      }
+      if (typeof document !== 'undefined' && document.addEventListener) {
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && onlineState.gameId && onlineState.active) {
+            sendOnlineHeartbeat();
+            attemptOnlineReconnect();
+          }
+        });
       }
 
       async function createOnlineGame() {
@@ -6825,7 +8489,11 @@
         if (!isOnlineMode()) return { ok: false, reason: 'Not in online game.' };
         if (onlineState.busy) return { ok: false, reason: 'Action already in flight.' };
         onlineState.busy = true;
-        const txId = makeTxId();
+        const txKey = `${action}:${JSON.stringify(payload || {})}:${onlineState.lastVersion}`;
+        const txId = (onlineState.pendingActionTxId && onlineState.pendingActionTxId.key === txKey)
+          ? onlineState.pendingActionTxId.txId
+          : makeTxId();
+        onlineState.pendingActionTxId = { key: txKey, txId };
         try {
           const { status, data } = await onlineApiFetch('POST', {
             op: 'action',
@@ -6837,21 +8505,24 @@
             expectedVersion: onlineState.lastVersion
           });
           if (status === 200 && data.ok) {
+            onlineState.pendingActionTxId = null;
             applyServerRoomSnapshot(data.room);
-            return { ok: true };
+            return { ok: true, duplicate: Boolean(data.duplicate) };
           }
           if (status === 409 && data.code === 'VERSION_CONFLICT') {
+            onlineState.pendingActionTxId = null;
             showToast('Syncing latest turn state...', 'info');
             await pollOnlineRoom(true);
             return { ok: false, reason: data.error };
           }
+          onlineState.pendingActionTxId = null;
           SoundFX.error();
           showToast(data.error || 'Action rejected by server.', 'error');
           return { ok: false, reason: data.error };
         } catch (err) {
-          onlineState.connectionStatus = 'reconnecting';
-          showToast('Connection interrupted. Reconnecting...', 'error');
-          render();
+          // Keep pendingActionTxId intact so retry uses the exact same idempotent txId
+          scheduleAutoReconnect();
+          showToast('Connection interrupted. Reconnecting...', 'warning');
           return { ok: false, reason: 'Network error' };
         } finally {
           onlineState.busy = false;
@@ -6907,11 +8578,11 @@
 
       function renderOnlineMenuScreen() {
         return `
-          <div class="min-h-screen flex items-center justify-center p-4 sm:p-8 setup-screen-bg">
+          <div class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 setup-screen-bg">
             <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-2xl w-full p-5 sm:p-8">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <button id="btn-online-back" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">← Back to Offline Setup</button>
-                <div class="flex items-center gap-1.5">${renderQuickToggleButtons()}</div>
+                <div class="flex flex-wrap items-center justify-end gap-1.5 max-w-full">${renderQuickToggleButtons()}</div>
               </div>
               <div class="text-center mb-5">
                 <div class="inline-block px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold uppercase tracking-wider mb-2">🌐 Real-Time Online Multiplayer</div>
@@ -6968,6 +8639,7 @@
                 </div>
               </div>
             </div>
+            <div class="ad-slot-anchor w-full max-w-2xl" data-ad-placement="onlineMenu" aria-label="Advertisement area"></div>
           </div>
         `;
       }
@@ -7038,7 +8710,7 @@
         const joinedCount = room.seats.filter(s => s.joined).length;
 
         return `
-          <div class="min-h-screen flex items-center justify-center p-4 sm:p-8 setup-screen-bg">
+          <div class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 setup-screen-bg">
             <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-2xl w-full p-5 sm:p-8 space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <button id="btn-online-leave" class="px-3 py-1.5 rounded-lg border border-red-200 text-xs font-bold text-red-600 hover:bg-red-50">Leave Lobby</button>
@@ -7107,6 +8779,7 @@
                 `}
               </div>
             </div>
+            <div class="ad-slot-anchor w-full max-w-2xl" data-ad-placement="lobby" aria-label="Advertisement area"></div>
           </div>
         `;
       }
@@ -7118,8 +8791,12 @@
         const curPlayer = getActivePlayer();
         const isMyTurn = curPlayer && curPlayer.id === onlineState.seatId;
         const statusDot = onlineState.connectionStatus === 'connected'
-          ? '<span class="text-emerald-700 font-black">● Connected</span>'
-          : '<span class="text-amber-700 font-black">◌ Reconnecting...</span>';
+          ? (Date.now() < (onlineState.reconnectedUntil || 0)
+              ? '<span class="text-emerald-700 font-black">✓ Reconnected</span>'
+              : '<span class="text-emerald-700 font-black">● Connected</span>')
+          : onlineState.connectionStatus === 'lost'
+            ? '<span class="text-red-700 font-black">⚠ Connection lost</span>'
+            : '<span class="text-amber-700 font-black">◌ Reconnecting...</span>';
 
         return `
           <div class="bg-indigo-950 text-white px-3 py-1.5 text-xs border-b border-indigo-800">
@@ -7149,7 +8826,29 @@
         `;
       }
 
+      function bindQuickToggleListeners() {
+        document.querySelectorAll('[data-set-theme]').forEach(btn => {
+          btn.onclick = () => setTheme(btn.getAttribute('data-set-theme'), false);
+        });
+        document.querySelectorAll('[data-action="cycle-theme"]').forEach(btn => {
+          btn.onclick = () => cycleTheme();
+        });
+        document.querySelectorAll('[data-action="cycle-currency"]').forEach(btn => {
+          btn.onclick = () => cycleCurrency();
+        });
+        document.querySelectorAll('[data-action="cycle-language"]').forEach(btn => {
+          btn.onclick = () => cycleLanguage();
+        });
+        document.querySelectorAll('[data-action="toggle-confetti"]').forEach(btn => {
+          btn.onclick = () => toggleConfetti();
+        });
+        document.querySelectorAll('[data-action="toggle-tutorial"]').forEach(btn => {
+          btn.onclick = () => toggleTutorialMode();
+        });
+      }
+
       function bindOnlineScreenListeners() {
+        bindQuickToggleListeners();
         const backBtn = document.getElementById('btn-online-back');
         if (backBtn) backBtn.onclick = () => { onlineState.screen = null; onlineState.errorMsg = ''; render(); };
 
@@ -7198,6 +8897,9 @@
       }
 
       window.addEventListener('beforeunload', () => {
+        if (state && !isOnlineMode()) {
+          try { saveGameToStorage(true); } catch (e) {}
+        }
         if (onlineState.gameId && onlineState.playerToken) {
           try {
             const payload = JSON.stringify({
@@ -7213,35 +8915,492 @@
       });
 
 
+      
+      function renderSavedGamesScreen() {
+        const allGames = getAllUnifiedSavedGames();
+        const filtered = uiState.savedGamesFilter === 'all'
+          ? allGames
+          : allGames.filter(g => g.mode === uiState.savedGamesFilter);
+        const detail = uiState.viewingSavedGame;
+        const delConfirm = uiState.confirmDeleteSave;
+
+        return `
+          <div class="min-h-screen w-full overflow-x-hidden flex flex-col items-center justify-start sm:justify-center p-3 sm:p-8 setup-screen-bg">
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-3xl w-full min-w-0 overflow-hidden p-4 sm:p-8 space-y-5">
+              <div id="saved-games-top-bar" class="flex flex-wrap items-center justify-between gap-2 w-full">
+                <button id="btn-saved-back" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer shrink-0">← Back to Home</button>
+                <div id="saved-games-top-controls" class="flex flex-wrap items-center justify-start sm:justify-end gap-1.5 max-w-full">${renderQuickToggleButtons()}</div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="min-w-0">
+                  <h1 class="text-2xl font-black text-slate-900">💾 Saved Games</h1>
+                  <p class="text-xs text-slate-500 mt-0.5">All offline, online, human, AI, and mixed Monopoly matches in one place.</p>
+                </div>
+                <div id="saved-games-filter-bar" class="flex flex-wrap items-center gap-1.5 max-w-full">
+                  ${['all', 'offline', 'online'].map(f => `
+                    <button data-saved-filter="${f}" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${uiState.savedGamesFilter === f ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                      ${f === 'all' ? `All (${allGames.length})` : f === 'offline' ? `Offline (${allGames.filter(g => g.mode === 'offline').length})` : `Online (${allGames.filter(g => g.mode === 'online').length})`}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              ${filtered.length === 0 ? `
+                <div class="py-12 text-center space-y-2">
+                  <div class="text-3xl">📂</div>
+                  <div class="text-sm font-bold text-slate-700">No saved games yet</div>
+                  <p class="text-xs text-slate-500">Start an offline or online match—your progress is saved automatically after moves and when you exit.</p>
+                </div>
+              ` : `
+                <div class="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+                  ${filtered.map(g => {
+                    const aiCount = g.players.filter(p => p.isAI).length;
+                    const typeTag = aiCount === g.players.length ? 'AI Only' : aiCount === 0 ? 'Human' : 'Mixed Human + AI';
+                    const savedDate = g.savedAt ? new Date(g.savedAt).toLocaleString() : 'Unknown';
+                    const isCompleted = g.status === 'completed';
+                    return `
+                      <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-slate-300 transition space-y-3">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                              <span class="text-sm font-black text-slate-900">${escapeHtml(g.gameName)}</span>
+                              <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${g.mode === 'online' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700'}">${g.mode === 'online' ? '🌐 Online' : '💻 Offline'}</span>
+                              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">${g.playerCount}P • ${typeTag}</span>
+                              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${isCompleted ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isCompleted ? 'Completed' : 'In Progress'}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-1">
+                              Turn ${g.turnNumber || 1} • Round ${g.roundNumber || 1} • Current: <strong class="text-slate-700">${escapeHtml(g.currentTurnPlayer || '-')}</strong> • ${g.ownedPropertiesCount || 0}/28 Properties Owned
+                              ${g.gameId ? ` • ID: <strong class="font-mono text-indigo-700">${escapeHtml(g.gameId)}</strong>` : ''}
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">Last saved: ${escapeHtml(savedDate)}</div>
+                          </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5">
+                          ${g.players.map(p => `
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-700">
+                              <span class="w-2 h-2 rounded-full" style="background:${(p.color && p.color.hex) || '#64748b'};"></span>
+                              <span>${escapeHtml(p.name)}</span>
+                              <span class="text-[9px] px-1 rounded ${p.isAI ? 'bg-purple-100 text-purple-700' : 'bg-emerald-100 text-emerald-700'}">${p.isAI ? 'AI' : 'Human'}</span>
+                              ${p.bankrupt ? '<span class="text-[9px] text-red-600 font-black">OUT</span>' : ''}
+                            </span>
+                          `).join('')}
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                          ${!isCompleted ? `
+                            <button data-resume-save="${escapeHtml(g.saveId)}" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">▶ RESUME GAME</button>
+                          ` : `
+                            <button data-resume-save="${escapeHtml(g.saveId)}" class="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-black cursor-pointer">👁 OPEN FINAL BOARD</button>
+                          `}
+                          <button data-details-save="${escapeHtml(g.saveId)}" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">VIEW GAME DETAILS</button>
+                          <button data-delete-save="${escapeHtml(g.saveId)}" class="px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 text-xs font-bold cursor-pointer">DELETE GAME</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            ${detail ? `
+              <div class="modal-backdrop">
+                <div class="modal-card max-w-lg p-5 space-y-4 overflow-y-auto">
+                  <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="text-lg font-black text-slate-900">${escapeHtml(detail.gameName)}</h3>
+                    <button id="btn-close-save-details" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 cursor-pointer">✕</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-400 block text-[10px] font-bold uppercase">Mode</span><strong>${detail.mode === 'online' ? 'Online Multiplayer' : 'Offline Local'}</strong></div>
+                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-400 block text-[10px] font-bold uppercase">Progress</span><strong>Turn ${detail.turnNumber} • Round ${detail.roundNumber}</strong></div>
+                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-400 block text-[10px] font-bold uppercase">Status</span><strong>${detail.status === 'completed' ? 'Completed' : 'In Progress'}</strong></div>
+                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-400 block text-[10px] font-bold uppercase">Last Saved</span><strong>${escapeHtml(new Date(detail.savedAt).toLocaleString())}</strong></div>
+                  </div>
+                  ${detail.gameId ? `<div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 text-xs"><strong>Game ID:</strong> <span class="font-mono">${escapeHtml(detail.gameId)}</span><br/><span class="text-[11px] text-indigo-700 break-all">${escapeHtml(getInviteUrl(detail.gameId))}</span></div>` : ''}
+                  <div class="space-y-2">
+                    <div class="text-xs font-black text-slate-700 uppercase">Players</div>
+                    ${detail.players.map(p => {
+                      const spName = BOARD_SPACES[p.position] ? BOARD_SPACES[p.position].name : 'GO';
+                      return `
+                        <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                          <div><strong>${escapeHtml(p.name)}</strong> <span class="text-[10px] text-slate-500">(${p.isAI ? 'AI' : 'Human'})</span><div class="text-[11px] text-slate-500">📍 ${escapeHtml(spName)}</div></div>
+                          <div class="font-black text-emerald-700">${detail.currency}${Number(p.cash || 0).toLocaleString()}</div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
+            ${delConfirm ? `
+              <div class="modal-backdrop">
+                <div class="modal-card max-w-sm p-5 space-y-4">
+                  <h3 class="text-base font-black text-slate-900">Delete Saved Game?</h3>
+                  <p class="text-xs text-slate-600">
+                    ${delConfirm.mode === 'online'
+                      ? (delConfirm.isHost
+                          ? `As host, deleting "${escapeHtml(delConfirm.gameName)}" will permanently delete this online game from the server.`
+                          : `This will remove "${escapeHtml(delConfirm.gameName)}" from your saved list. The shared game will stay active for other players.`)
+                      : `Permanently delete local saved game "${escapeHtml(delConfirm.gameName)}"? Other saved games will not be affected.`}
+                  </p>
+                  <div class="flex items-center justify-end gap-2">
+                    <button id="btn-cancel-delete-save" class="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Cancel</button>
+                    <button id="btn-confirm-delete-save" class="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-black cursor-pointer">Confirm Delete</button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+            <div class="ad-slot-anchor w-full max-w-3xl" data-ad-placement="savedGames" aria-label="Advertisement area"></div>
+          </div>
+        `;
+      }
+
+      function bindSavedGamesListeners() {
+        bindQuickToggleListeners();
+        const backBtn = document.getElementById('btn-saved-back');
+        if (backBtn) backBtn.onclick = () => { uiState.showSavedGames = false; uiState.viewingSavedGame = null; uiState.confirmDeleteSave = null; render(); };
+
+        document.querySelectorAll('[data-saved-filter]').forEach(btn => {
+          btn.onclick = () => { uiState.savedGamesFilter = btn.getAttribute('data-saved-filter'); render(); };
+        });
+
+        const all = getAllUnifiedSavedGames();
+        document.querySelectorAll('[data-resume-save]').forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.getAttribute('data-resume-save');
+            const entry = all.find(g => g.saveId === id);
+            if (entry) resumeSavedGameRecord(entry);
+          };
+        });
+        document.querySelectorAll('[data-details-save]').forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.getAttribute('data-details-save');
+            uiState.viewingSavedGame = all.find(g => g.saveId === id) || null;
+            render();
+          };
+        });
+        document.querySelectorAll('[data-delete-save]').forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.getAttribute('data-delete-save');
+            uiState.confirmDeleteSave = all.find(g => g.saveId === id) || null;
+            render();
+          };
+        });
+
+        const closeDet = document.getElementById('btn-close-save-details');
+        if (closeDet) closeDet.onclick = () => { uiState.viewingSavedGame = null; render(); };
+
+        const cancelDel = document.getElementById('btn-cancel-delete-save');
+        if (cancelDel) cancelDel.onclick = () => { uiState.confirmDeleteSave = null; render(); };
+
+        const confirmDel = document.getElementById('btn-confirm-delete-save');
+        if (confirmDel) confirmDel.onclick = async () => {
+          const target = uiState.confirmDeleteSave;
+          uiState.confirmDeleteSave = null;
+          await deleteSavedGameRecord(target);
+          render();
+        };
+      }
+
+      /* =========================================================================
+         GOOGLE ADSENSE MANAGER (NON-GAMEPLAY ONLY, ZERO BLANK SPACE, POLICY-SAFE)
+      ========================================================================= */
+      const AdSenseManager = (() => {
+        const ALLOWED_PLACEMENTS = ['home', 'lobby', 'onlineMenu', 'savedGames'];
+        const UNFILLED_TIMEOUT_MS = 6000;
+        const slotCache = Object.create(null);
+        let scriptStatus = 'idle'; // 'idle' | 'loading' | 'loaded' | 'error'
+        let loadedPublisherId = null;
+
+        function getConfig() {
+          return (typeof window !== 'undefined' && window.MONOPOLY_ADSENSE_CONFIG) || { enabled: false, publisherId: '', slots: {} };
+        }
+
+        function isValidPublisherId(id) {
+          return /^ca-pub-\d{10,20}$/.test(String(id || '').trim());
+        }
+
+        function isValidSlotId(id) {
+          return /^\d{6,20}$/.test(String(id || '').trim());
+        }
+
+        function isGameplayActive() {
+          return Boolean(state) || Boolean(uiState && uiState.turnSelection);
+        }
+
+        function scheduleIdle(fn) {
+          if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(fn, { timeout: 1200 });
+          } else {
+            setTimeout(fn, 250);
+          }
+        }
+
+        function collapseEntry(entry) {
+          if (!entry) return;
+          if (entry.timer) { clearTimeout(entry.timer); entry.timer = null; }
+          if (entry.card) entry.card.setAttribute('data-ad-state', 'collapsed');
+        }
+
+        function collapseAllLoading() {
+          Object.keys(slotCache).forEach(key => {
+            const entry = slotCache[key];
+            if (entry && entry.card && entry.card.getAttribute('data-ad-state') === 'loading') {
+              collapseEntry(entry);
+            }
+          });
+        }
+
+        function ensureScriptLoaded(publisherId, onReady) {
+          if (!isValidPublisherId(publisherId)) {
+            if (onReady) onReady(false);
+            return false;
+          }
+          if (scriptStatus === 'loaded' && loadedPublisherId === publisherId) {
+            if (onReady) onReady(true);
+            return true;
+          }
+          if (scriptStatus === 'error') {
+            if (onReady) onReady(false);
+            return false;
+          }
+
+          const existing = document.querySelector('script[data-monopoly-adsense="1"]');
+          if (existing) {
+            if (scriptStatus === 'loaded') {
+              if (onReady) onReady(true);
+            } else {
+              existing.addEventListener('load', () => onReady && onReady(true), { once: true });
+              existing.addEventListener('error', () => onReady && onReady(false), { once: true });
+            }
+            return true;
+          }
+
+          scriptStatus = 'loading';
+          loadedPublisherId = publisherId;
+          const script = document.createElement('script');
+          script.async = true;
+          script.crossOrigin = 'anonymous';
+          script.setAttribute('data-monopoly-adsense', '1');
+          script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(publisherId);
+          script.onload = () => {
+            scriptStatus = 'loaded';
+            if (onReady) onReady(true);
+          };
+          script.onerror = () => {
+            scriptStatus = 'error';
+            collapseAllLoading();
+            if (onReady) onReady(false);
+          };
+          document.head.appendChild(script);
+          return true;
+        }
+
+        function evaluateFillStatus(entry) {
+          if (!entry || !entry.ins || !entry.card) return;
+          const adStatus = entry.ins.getAttribute('data-ad-status');
+          if (adStatus === 'filled') {
+            if (entry.timer) { clearTimeout(entry.timer); entry.timer = null; }
+            entry.card.setAttribute('data-ad-state', 'filled');
+            return;
+          }
+          if (adStatus === 'unfilled') {
+            collapseEntry(entry);
+            return;
+          }
+          const iframe = entry.ins.querySelector('iframe');
+          const iframeHeight = iframe ? (iframe.offsetHeight || parseInt(iframe.getAttribute('height') || '0', 10) || 0) : 0;
+          if (iframeHeight > 0) {
+            if (entry.timer) { clearTimeout(entry.timer); entry.timer = null; }
+            entry.card.setAttribute('data-ad-state', 'filled');
+          }
+        }
+
+        function mountPlacement(placement) {
+          if (isGameplayActive()) {
+            hideAllForGameplay();
+            return { status: 'blocked_gameplay' };
+          }
+          if (!ALLOWED_PLACEMENTS.includes(placement)) {
+            return { status: 'invalid_placement' };
+          }
+          const cfg = getConfig();
+          if (!cfg || !cfg.enabled) {
+            return { status: 'disabled' };
+          }
+          const publisherId = String(cfg.publisherId || '').trim();
+          const slotId = String((cfg.slots && cfg.slots[placement]) || '').trim();
+          if (!isValidPublisherId(publisherId) || !isValidSlotId(slotId)) {
+            return { status: 'placeholder_hidden' };
+          }
+
+          const anchor = document.querySelector('.ad-slot-anchor[data-ad-placement="' + placement + '"]');
+          if (!anchor) return { status: 'no_anchor' };
+
+          // Reuse existing cached slot node across non-gameplay re-renders (e.g. lobby polls)
+          // to prevent duplicate ad requests or fake impressions.
+          let entry = slotCache[placement];
+          if (entry && entry.publisherId === publisherId && entry.slotId === slotId) {
+            if (entry.card.parentNode !== anchor) {
+              anchor.innerHTML = '';
+              anchor.appendChild(entry.card);
+            }
+            evaluateFillStatus(entry);
+            return { status: 'reused', state: entry.card.getAttribute('data-ad-state') };
+          }
+
+          // Build a fresh responsive AdSense container
+          const card = document.createElement('aside');
+          card.className = 'ad-slot-card';
+          card.setAttribute('data-ad-placement', placement);
+          card.setAttribute('data-ad-state', 'loading');
+          card.setAttribute('aria-label', 'Advertisement');
+
+          const label = document.createElement('div');
+          label.className = 'ad-slot-label';
+          label.textContent = 'Advertisement';
+
+          const unit = document.createElement('div');
+          unit.className = 'ad-slot-unit';
+
+          const ins = document.createElement('ins');
+          ins.className = 'adsbygoogle';
+          ins.style.display = 'block';
+          ins.style.width = '100%';
+          ins.setAttribute('data-ad-client', publisherId);
+          ins.setAttribute('data-ad-slot', slotId);
+          ins.setAttribute('data-ad-format', 'auto');
+          ins.setAttribute('data-full-width-responsive', 'true');
+
+          unit.appendChild(ins);
+          card.appendChild(label);
+          card.appendChild(unit);
+
+          anchor.innerHTML = '';
+          anchor.appendChild(card);
+
+          entry = { placement, publisherId, slotId, card, ins, pushed: false, observer: null, timer: null };
+          slotCache[placement] = entry;
+
+          if (typeof MutationObserver === 'function') {
+            entry.observer = new MutationObserver(() => evaluateFillStatus(entry));
+            entry.observer.observe(ins, { attributes: true, attributeFilter: ['data-ad-status'], childList: true, subtree: true });
+          }
+
+          scheduleIdle(() => {
+            if (isGameplayActive() || !card.isConnected) return;
+            ensureScriptLoaded(publisherId, (ok) => {
+              if (!ok || isGameplayActive() || !card.isConnected) {
+                collapseEntry(entry);
+                return;
+              }
+              if (entry.pushed) return;
+              entry.pushed = true;
+              ins.setAttribute('data-ad-pushed', '1');
+              try {
+                window.adsbygoogle = window.adsbygoogle || [];
+                window.adsbygoogle.push({});
+              } catch (e) {
+                collapseEntry(entry);
+                return;
+              }
+              evaluateFillStatus(entry);
+              if (entry.card.getAttribute('data-ad-state') === 'loading') {
+                entry.timer = setTimeout(() => {
+                  evaluateFillStatus(entry);
+                  if (entry.card.getAttribute('data-ad-state') !== 'filled') {
+                    collapseEntry(entry);
+                  }
+                }, UNFILLED_TIMEOUT_MS);
+              }
+            });
+          });
+
+          return { status: 'mounted', state: card.getAttribute('data-ad-state') };
+        }
+
+        function hideAllForGameplay() {
+          Object.keys(slotCache).forEach(key => {
+            const entry = slotCache[key];
+            if (!entry) return;
+            if (entry.timer) { clearTimeout(entry.timer); entry.timer = null; }
+            if (entry.card && entry.card.parentNode) {
+              entry.card.parentNode.removeChild(entry.card);
+            }
+          });
+        }
+
+        function resetForTests() {
+          Object.keys(slotCache).forEach(key => {
+            const entry = slotCache[key];
+            if (entry) {
+              if (entry.timer) clearTimeout(entry.timer);
+              if (entry.observer) entry.observer.disconnect();
+              if (entry.card && entry.card.parentNode) entry.card.parentNode.removeChild(entry.card);
+            }
+            delete slotCache[key];
+          });
+          scriptStatus = 'idle';
+          loadedPublisherId = null;
+          document.querySelectorAll('script[data-monopoly-adsense="1"]').forEach(el => el.remove());
+        }
+
+        return {
+          ALLOWED_PLACEMENTS,
+          isValidPublisherId,
+          isValidSlotId,
+          isGameplayActive,
+          mountPlacement,
+          hideAllForGameplay,
+          getScriptStatus: () => scriptStatus,
+          getCachedSlot: (p) => slotCache[p] || null,
+          resetForTests
+        };
+      })();
+
       function render() {
         const root = document.getElementById('app');
+        if (!state && uiState.showSavedGames) {
+          root.innerHTML = renderSavedGamesScreen();
+          bindSavedGamesListeners();
+          AdSenseManager.mountPlacement('savedGames');
+          return;
+        }
         if (!state && onlineState.screen === 'menu') {
           root.innerHTML = renderOnlineMenuScreen();
           bindOnlineScreenListeners();
+          AdSenseManager.mountPlacement('onlineMenu');
           return;
         }
         if (!state && onlineState.screen === 'join') {
           root.innerHTML = renderOnlineJoinScreen();
           bindOnlineScreenListeners();
+          AdSenseManager.hideAllForGameplay();
           return;
         }
         if (!state && onlineState.screen === 'lobby') {
           root.innerHTML = renderOnlineLobbyScreen();
           bindOnlineScreenListeners();
+          AdSenseManager.mountPlacement('lobby');
           return;
         }
         if (!state && uiState.turnSelection) {
           root.innerHTML = renderTurnSelectionScreen();
           localizeDOM(root);
           bindTurnSelectionListeners();
+          AdSenseManager.hideAllForGameplay();
           return;
         }
         if (!state) {
           root.innerHTML = renderSetupScreen();
           localizeDOM(root);
           bindSetupListeners();
+          AdSenseManager.mountPlacement('home');
           return;
         }
+        AdSenseManager.hideAllForGameplay();
 
         const curP = getActivePlayer();
 
@@ -7291,6 +9450,8 @@
                   <button data-action="open-rules" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
                     ${t('rules')}
                   </button>
+                  <span id="save-status-pill" class="${uiState.saveStatus === 'saving' ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200' : uiState.saveStatus === 'saved' ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200' : uiState.saveStatus === 'failed' ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200' : 'hidden'}">${uiState.saveStatus === 'saving' ? 'Saving...' : uiState.saveStatus === 'saved' ? '✓ Saved' : uiState.saveStatus === 'failed' ? '⚠ Save failed' : ''}</span>
+                  <button data-action="exit-home" title="Save & Return Home" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">🏠 Home</button>
                   <button data-action="open-settings" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
                     ${t('settings')}
                   </button>
@@ -7304,7 +9465,11 @@
               ${renderTutorialCoachBanner()}
               ${uiState.activeTab === 'board' ? `
                 <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,760px)_330px] justify-center gap-4 items-start">
-                  <div class="flex justify-center">${renderBoard()}</div>
+                  <div class="flex flex-col items-center gap-2.5 w-full min-w-0">
+                    ${renderCurrentTurnBanner()}
+                    ${renderLiveRankingBar()}
+                    <div class="flex justify-center w-full">${renderBoard()}</div>
+                  </div>
                   <div>${renderPlayerDashboard()}</div>
                 </div>
               ` : ''}
@@ -7322,6 +9487,8 @@
         if (igCopy) igCopy.onclick = () => copyOnlineInviteLink();
         const igLeave = document.getElementById('btn-ingame-leave-online');
         if (igLeave) igLeave.onclick = () => { showToast('Left online room. Reopen the invite link anytime to reconnect.', 'info'); leaveOnlineRoom(); };
+        const actList = document.getElementById('activity-feed-list');
+        if (actList) actList.scrollTop = actList.scrollHeight;
         validateBoardTextFit();
         scheduleAIStep();
         scheduleAutoTurnAdvance();
@@ -7355,6 +9522,7 @@
       }
 
       function bindSetupListeners() {
+        bindQuickToggleListeners();
         const onlineBtn = document.getElementById('btn-open-online-multiplayer');
         if (onlineBtn) {
           onlineBtn.onclick = () => {
@@ -7362,6 +9530,16 @@
             onlineState.screen = 'menu';
             onlineState.errorMsg = '';
             render();
+          };
+        }
+        const savedBtn = document.getElementById('btn-open-saved-games');
+        if (savedBtn) {
+          savedBtn.onclick = () => {
+            uiState.showSavedGames = true;
+            uiState.viewingSavedGame = null;
+            uiState.confirmDeleteSave = null;
+            render();
+            refreshOnlineSavedGamesMetadata();
           };
         }
         document.querySelectorAll('[data-action="cycle-theme"]').forEach(btn => {
@@ -7470,6 +9648,7 @@
       }
 
       function bindTurnSelectionListeners() {
+        bindQuickToggleListeners();
         const rollBtn = document.querySelector('[data-action="turn-sel-roll"]');
         if (rollBtn) rollBtn.addEventListener('click', rollTurnSelectionDice);
 
@@ -7487,6 +9666,9 @@
       }
 
       function bindGameListeners() {
+        document.querySelectorAll('[data-set-theme]').forEach(btn => {
+          btn.addEventListener('click', () => setTheme(btn.getAttribute('data-set-theme'), false));
+        });
         // Tab navigation
         document.querySelectorAll('[data-nav-tab]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -7537,6 +9719,8 @@
           'close-inspect': () => { uiState.inspectSpace = null; render(); },
           'toggle-sound': () => { state.settings.sound = !state.settings.sound; saveGameToStorage(true); render(); },
           'cycle-theme': () => { cycleTheme(); },
+          'toggle-activity-expand': () => { uiState.activityExpanded = !uiState.activityExpanded; render(); },
+          'clear-activity-feed': () => { uiState.activityFeed = []; render(); },
           'cycle-currency': () => { cycleCurrency(); },
           'cycle-language': () => { cycleLanguage(); },
           'toggle-confetti': () => { toggleConfetti(); },
@@ -7609,7 +9793,12 @@
             saveGameToStorage(true);
             render();
           },
+          'exit-home': () => {
+            exitActiveGameToHome();
+          },
           'new-game': () => {
+            exitActiveGameToHome();
+            return;
             uiState.setupPlayerCount = state.players.length;
             state.players.forEach((p, i) => {
               uiState.setupNames[i] = p.name;
@@ -7805,11 +9994,18 @@
         advanceToNextPlayer, saveGameToStorage, loadGameFromStorage,
         aiDecideBuy, aiDecideAuctionBid, aiResolveDebt, aiEvaluateTradeOffer,
         startTurnSelectionRound, evaluateTurnSelectionRanks,
-        processPendingCardQueue, handleEndTurn, scheduleAutoTurnAdvance, validateBoardTextFit,
+        processPendingCardQueue, handleRollDice, handleEndTurn, scheduleAutoTurnAdvance, validateBoardTextFit,
         DEFAULT_ADVANCED_RULES, ADVANCED_RULES_CATALOG, SPEED_DIE_FACES, isAdvRuleOn,
         executeMrMonopolySecondMove, aiChooseBestBusMove, aiChooseBestSpeedTarget,
-        THEME_MODES, LANGUAGE_MODES, cycleTheme, setTheme, cycleCurrency, cycleLanguage, setLanguage, t, translateText, localizeDOM, FULL_PHRASE_MAP, toggleConfetti, toggleTutorialMode, launchConfetti, getCurrentTutorialTip, togglePauseGame, respondToAITradeOffer, onlineState, isOnlineMode, createOnlineGame, lookupOnlineRoomForJoin, joinOnlineGameNow, startOnlineGameNow, sendOnlineAction, leaveOnlineRoom
+        THEME_MODES, LANGUAGE_MODES, cycleTheme, setTheme, cycleCurrency, cycleLanguage, setLanguage, t, translateText, localizeDOM, FULL_PHRASE_MAP, toggleConfetti, toggleTutorialMode, launchConfetti, getCurrentTutorialTip, togglePauseGame, respondToAITradeOffer, onlineState, isOnlineMode, createOnlineGame, lookupOnlineRoomForJoin, joinOnlineGameNow, startOnlineGameNow, sendOnlineAction, leaveOnlineRoom, readOfflineSavedGames, getAllUnifiedSavedGames, deleteOfflineSavedGame, resumeSavedGameRecord, exitActiveGameToHome, authorizePlayerControl, renderActiveModal, renderSetupScreen, renderSavedGamesScreen,
+        getOrCreateDeviceId, getDeviceSavesStorageKey, deleteSavedGameRecord,
+        pushActivityMessage, renderActivityPanel, showToast, normalizeThemeId,
+        calculatePlayerRankings, getCurrentLeader, renderLiveLeaderBanner, renderLiveRankingBar, renderCurrentTurnBanner, getContextualTurnStatus, renderMedalSVG, getNotificationQueueState, SoundFX, applyServerRoomSnapshot, animateOnlineMovement, attemptOnlineReconnect, scheduleAutoReconnect, renderTradeView, AdSenseManager
       };
+
+      // Initialize persistent device ID & hydrate IndexedDB offline saves
+      getOrCreateDeviceId();
+      idbHydrateDeviceStorage();
 
       // Apply saved theme & language immediately
       applyThemeToDOM(uiState.theme);
