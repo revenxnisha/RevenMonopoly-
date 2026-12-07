@@ -7,6 +7,8 @@ import {
   disconnectRoom,
   heartbeatRoom,
   startGame,
+  rollTurnSelection,
+  confirmTurnSelection,
   applyAction,
   refreshPresence,
   findSeatByToken,
@@ -200,8 +202,44 @@ export async function handleGameApi(method, urlObj, body = {}) {
 
       if (op === 'start') {
         const res = await mutateWithCAS(gameId, record => {
-          const started = startGame(record, { playerToken: body.playerToken });
+          const started = startGame(record, {
+            playerToken: body.playerToken,
+            withTurnSelection: Boolean(body.withTurnSelection)
+          });
           return { ...started, skipWrite: false };
+        });
+        return {
+          status: 200,
+          body: {
+            ok: true,
+            room: sanitizeRecordForClient(res.record, body.playerToken)
+          }
+        };
+      }
+
+      if (op === 'turn_sel_roll') {
+        const res = await mutateWithCAS(gameId, record => {
+          const out = rollTurnSelection(record, {
+            playerToken: body.playerToken,
+            _testDice: body._testDice || null
+          });
+          return { ...out, skipWrite: false };
+        });
+        return {
+          status: 200,
+          body: {
+            ok: true,
+            room: sanitizeRecordForClient(res.record, body.playerToken)
+          }
+        };
+      }
+
+      if (op === 'turn_sel_confirm') {
+        const res = await mutateWithCAS(gameId, record => {
+          const out = confirmTurnSelection(record, {
+            playerToken: body.playerToken
+          });
+          return { ...out, skipWrite: false };
         });
         return {
           status: 200,
