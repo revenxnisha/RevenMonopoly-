@@ -961,11 +961,20 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
     throw new EngineError('PLAYER_BANKRUPT', 'Bankrupt players cannot perform actions.', 403);
   }
 
+  function assertAuthoritativeTurn() {
+    const activePlayer = state.players[state.currentPlayerIndex];
+    if (!activePlayer || state.currentPlayerIndex !== actorId || activePlayer.id !== actorId) {
+      const activeName = activePlayer ? activePlayer.name : 'another player';
+      throw new EngineError('NOT_YOUR_TURN', `It is ${activeName}'s turn.`, 403);
+    }
+    if (activePlayer.bankrupt) {
+      throw new EngineError('PLAYER_BANKRUPT', 'Bankrupt players cannot take turns.', 403);
+    }
+  }
+
   switch (action) {
     case 'roll_dice': {
-      if (state.currentPlayerIndex !== actorId) {
-        throw new EngineError('NOT_YOUR_TURN', `It is ${state.players[state.currentPlayerIndex].name}'s turn.`, 403);
-      }
+      assertAuthoritativeTurn();
       if (state.pendingDebt) throw new EngineError('PENDING_DEBT', 'Resolve pending debt before rolling.', 409);
       if (state.activeModal) throw new EngineError('MODAL_ACTIVE', 'Resolve the active prompt before rolling.', 409);
       if (state.hasRolledThisTurn && !state.canRollAgain) {
@@ -1050,7 +1059,7 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
     }
 
     case 'pay_jail_fine': {
-      if (state.currentPlayerIndex !== actorId) throw new EngineError('NOT_YOUR_TURN', 'Not your turn.', 403);
+      assertAuthoritativeTurn();
       if (!actor.inJail) throw new EngineError('NOT_IN_JAIL', 'You are not in Jail.', 409);
       if (state.hasRolledThisTurn) throw new EngineError('ALREADY_ROLLED', 'Cannot pay Jail fine after rolling.', 409);
       if (actor.cash < 50) throw new EngineError('INSUFFICIENT_FUNDS', 'You need 50 to pay the Jail fine.', 400);
@@ -1064,7 +1073,7 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
     }
 
     case 'use_goojf': {
-      if (state.currentPlayerIndex !== actorId) throw new EngineError('NOT_YOUR_TURN', 'Not your turn.', 403);
+      assertAuthoritativeTurn();
       if (!actor.inJail) throw new EngineError('NOT_IN_JAIL', 'You are not in Jail.', 409);
       if (actor.goojfCards.length === 0) throw new EngineError('NO_CARD', 'You do not have a Get Out of Jail Free card.', 400);
 
@@ -1079,6 +1088,9 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
     }
 
     case 'buy_property': {
+      if (payload && payload.gameId && String(payload.gameId) !== String(record.gameId)) {
+        throw new EngineError('ROOM_MISMATCH', 'Action does not belong to this game room.', 403);
+      }
       if (!state.activeModal || state.activeModal.type !== 'buy') {
         throw new EngineError('NO_BUY_OFFER', 'No property purchase is currently pending.', 409);
       }
@@ -1086,9 +1098,15 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
         throw new EngineError('UNAUTHORIZED', 'Only the active player can buy this property.', 403);
       }
       const spaceIdx = state.activeModal.data.spaceIndex;
+      if (payload && payload.spaceIndex !== undefined && Number(payload.spaceIndex) !== spaceIdx) {
+        throw new EngineError('PROPERTY_MISMATCH', 'Property does not match the pending purchase prompt.', 409);
+      }
       const sp = BOARD_SPACES[spaceIdx];
       const prop = state.properties[spaceIdx];
-      if (!sp || !prop || prop.ownerId !== null) {
+      if (!sp || (sp.type !== 'property' && sp.type !== 'railroad' && sp.type !== 'utility')) {
+        throw new EngineError('NOT_PURCHASABLE', 'This space cannot be purchased.', 400);
+      }
+      if (!prop || prop.ownerId !== null) {
         throw new EngineError('ALREADY_OWNED', 'This property is already owned.', 409);
       }
       if (actor.cash < sp.price) {
@@ -1109,6 +1127,9 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
     }
 
     case 'decline_property': {
+      if (payload && payload.gameId && String(payload.gameId) !== String(record.gameId)) {
+        throw new EngineError('ROOM_MISMATCH', 'Action does not belong to this game room.', 403);
+      }
       if (!state.activeModal || state.activeModal.type !== 'buy') {
         throw new EngineError('NO_BUY_OFFER', 'No property purchase is currently pending.', 409);
       }
@@ -1116,6 +1137,9 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
         throw new EngineError('UNAUTHORIZED', 'Only the active player can decline this property.', 403);
       }
       const spaceIdx = state.activeModal.data.spaceIndex;
+      if (payload && payload.spaceIndex !== undefined && Number(payload.spaceIndex) !== spaceIdx) {
+        throw new EngineError('PROPERTY_MISMATCH', 'Property does not match the pending purchase prompt.', 409);
+      }
       state.activeModal = null;
       if (state.advancedRules.auctionOnDecline !== false) {
         startAuction(state, spaceIdx);
@@ -1499,7 +1523,7 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
     }
 
     case 'end_turn': {
-      if (state.currentPlayerIndex !== actorId) throw new EngineError('NOT_YOUR_TURN', 'It is not your turn.', 403);
+      assertAuthoritativeTurn();
       if (!state.hasRolledThisTurn) throw new EngineError('MUST_ROLL', 'Roll the dice before ending your turn.', 409);
       if (state.canRollAgain) throw new EngineError('MUST_ROLL_DOUBLES', 'You rolled doubles — roll again!', 409);
       if (state.activeModal) throw new EngineError('MODAL_ACTIVE', 'Resolve the active prompt before ending your turn.', 409);
