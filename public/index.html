@@ -1550,6 +1550,17 @@
         else if (onlineState.busy) reason = 'Previous action is still syncing.';
         else if (state.hasRolledThisTurn && !state.canRollAgain) reason = 'You have already rolled this turn.';
 
+        const turnState = state.turnState || (
+          state.phase === 'ended' ? 'GAME_OVER'
+          : state.activeModal && state.activeModal.type === 'buy' ? 'PROPERTY_PURCHASE_PENDING'
+          : state.activeModal && state.activeModal.type === 'auction' ? 'AUCTION_PENDING'
+          : state.activeModal && state.activeModal.type === 'card' ? 'CARD_ACTION_PENDING'
+          : state.pendingDebt ? 'PAYMENT_PENDING'
+          : (state.hasRolledThisTurn && state.canRollAgain) ? 'EXTRA_ROLL_AVAILABLE'
+          : state.hasRolledThisTurn ? 'TURN_COMPLETE'
+          : 'WAITING_FOR_PLAYER'
+        );
+
         const canRoll = !reason;
         return {
           isOnline,
@@ -1559,6 +1570,7 @@
           myPlayer,
           isMyTurn,
           connectionReady,
+          turnState,
           canRoll,
           reason
         };
@@ -3635,7 +3647,10 @@
           const debtor = state.players[state.pendingDebt.debtorId];
           if (debtor) return `${debtor.name} must settle a pending debt`;
         }
-        if (!state.hasRolledThisTurn || state.canRollAgain) {
+        if (state.hasRolledThisTurn && state.canRollAgain) {
+          return isMe ? '🎲 DOUBLES! Roll Again' : `🎲 ${cur.name} rolled doubles — Roll Again`;
+        }
+        if (!state.hasRolledThisTurn) {
           return isMe ? 'Your turn — roll the dice' : `Waiting for ${cur.name} to roll the dice`;
         }
         return isMe ? 'Your turn — manage properties or end turn' : `Waiting for ${cur.name} to finish their turn`;
@@ -6847,7 +6862,7 @@
                     ` : ''}
                   ` : ''}
 
-                  <button data-action="roll-dice" ${!humanCanRoll ? 'disabled' : ''} class="center-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+                  <button data-action="roll-dice" ${!humanCanRoll ? 'disabled' : ''} ${!humanCanRoll && turnInfo.reason ? `title="${escapeHtml(turnInfo.reason)}"` : ''} class="center-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
                     ${p.inJail ? 'Roll Doubles' : (state.canRollAgain ? 'Roll Again' : 'Roll Dice')}
                   </button>
 
@@ -8370,6 +8385,12 @@
             animateOnlineMovement(prevState, nextState, mv);
             return;
           }
+          if (onlineState.onlineAnimTimer) {
+            clearTimeout(onlineState.onlineAnimTimer);
+            onlineState.onlineAnimTimer = null;
+          }
+          uiState.movingToken = false;
+          uiState.diceAnimating = false;
           state = nextState;
           notifyOnlineTurnAndTradeChanges(nextState);
         } else if (onlineState.playerToken && room.mySeatId !== null && room.mySeatId !== undefined) {
@@ -8717,26 +8738,31 @@
           });
           if (status === 200 && data.ok) {
             onlineState.pendingActionTxId = null;
+            onlineState.busy = false;
             applyServerRoomSnapshot(data.room);
             return { ok: true, duplicate: Boolean(data.duplicate) };
           }
           if (status === 409 && data.code === 'VERSION_CONFLICT') {
             onlineState.pendingActionTxId = null;
+            onlineState.busy = false;
             showToast('Syncing latest turn state...', 'info');
             await pollOnlineRoom(true);
             return { ok: false, reason: data.error };
           }
           onlineState.pendingActionTxId = null;
+          onlineState.busy = false;
           SoundFX.error();
           showToast(data.error || 'Action rejected by server.', 'error');
           return { ok: false, reason: data.error };
         } catch (err) {
           // Keep pendingActionTxId intact so retry uses the exact same idempotent txId
+          onlineState.busy = false;
           scheduleAutoReconnect();
           showToast('Connection interrupted. Reconnecting...', 'warning');
           return { ok: false, reason: 'Network error' };
         } finally {
           onlineState.busy = false;
+          if (isOnlineMode() && state) render();
         }
       }
 
