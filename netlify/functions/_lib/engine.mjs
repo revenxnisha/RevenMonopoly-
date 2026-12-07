@@ -14,7 +14,7 @@ const MAX_HISTORY_EVENTS = 150;
 
 export function getDisconnectTimeoutMs() {
   const envVal = Number(process.env.MONOPOLY_DISCONNECT_MS);
-  return Number.isFinite(envVal) && envVal >= 200 ? envVal : 25000;
+  return Number.isFinite(envVal) && envVal >= 200 ? envVal : 60000;
 }
 
 export class EngineError extends Error {
@@ -420,7 +420,10 @@ export function startGame(record, { playerToken }) {
     lastSpeedDie: null,
     pendingMrMonopolyMove: false,
     pendingTrade: null,
+    lastTradeOutcome: null,
     tradeSeq: 0,
+    moveSeq: 0,
+    lastMovement: null,
     advancedRules: { ...DEFAULT_ADVANCED_RULES, ...(record.advancedRules || {}) },
     bank: { houses: 32, hotels: 12 },
     players,
@@ -568,10 +571,28 @@ function chargePlayer(state, debtorId, creditorId, amount, reason) {
   return false;
 }
 
+function recordMovement(state, { roomId, playerId, fromPos, toPos, steps, dice = null, passedGo = false, reason = 'dice', now = Date.now() }) {
+  state.moveSeq = (state.moveSeq || 0) + 1;
+  state.lastMovement = {
+    eventId: `mv_${roomId || 'room'}_${state.moveSeq}_${now}`,
+    roomId: roomId || null,
+    playerId,
+    fromPos,
+    toPos,
+    steps,
+    dice: Array.isArray(dice) ? [dice[0], dice[1]] : null,
+    passedGo: Boolean(passedGo),
+    reason,
+    timestamp: now
+  };
+}
+
 function sendToJail(state, player) {
+  const prevPos = player ? player.position : 0;
   player.position = 10;
   player.inJail = true;
   player.jailTurns = 0;
+  recordMovement(state, { roomId: state.roomId || null, playerId: player.id, fromPos: prevPos, toPos: 10, steps: null, reason: 'jail' });
   state.doublesCount = 0;
   state.canRollAgain = false;
   state.hasRolledThisTurn = true;
@@ -794,8 +815,11 @@ function executeCardEffect(state, player, card) {
   }
 
   if (card.action === 'move_to') {
-    const passedGo = card.collectGo && card.target <= player.position && player.position !== 0;
+    const prevPos = player.position;
+    const passedGo = card.collectGo && card.target <= prevPos && prevPos !== 0;
+    const forwardSteps = (card.target - prevPos + 40) % 40;
     player.position = card.target;
+    recordMovement(state, { roomId: state.roomId || null, playerId: player.id, fromPos: prevPos, toPos: card.target, steps: forwardSteps, passedGo, reason: 'card' });
     if (passedGo || (card.collectGo && card.target === 0)) {
       player.cash += 200;
       logEvent(state, { playerId: player.id, action: 'Passed GO', category: 'money', details: `${player.name} collected ${fmtMoney(state, 200)} passing GO.`, cashDelta: 200 });
@@ -805,7 +829,10 @@ function executeCardEffect(state, player, card) {
   }
 
   if (card.action === 'move_rel') {
-    player.position = (player.position + card.steps + 40) % 40;
+    const prevPos = player.position;
+    const nextPos = (prevPos + card.steps + 40) % 40;
+    player.position = nextPos;
+    recordMovement(state, { roomId: state.roomId || null, playerId: player.id, fromPos: prevPos, toPos: nextPos, steps: card.steps, passedGo: false, reason: 'card' });
     handleLanding(state, player, state.lastDiceTotal);
     return;
   }
@@ -819,6 +846,7 @@ function executeCardEffect(state, player, card) {
       if (next === 0) passedGo = true;
       if (BOARD_SPACES[next].type === type) {
         player.position = next;
+        recordMovement(state, { roomId: state.roomId || null, playerId: player.id, fromPos: pos, toPos: next, steps: i, passedGo, reason: 'card' });
         break;
       }
     }
@@ -965,8 +993,10 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
         if (isDoubles) {
           actor.inJail = false;
           actor.jailTurns = 0;
-          const nextPos = (actor.position + total) % 40;
+          const prevPos = actor.position;
+          const nextPos = (prevPos + total) % 40;
           actor.position = nextPos;
+          recordMovement(state, { roomId: record.gameId, playerId: actorId, fromPos: prevPos, toPos: nextPos, steps: total, dice: [d1, d2], passedGo: false, reason: 'dice', now });
           logEvent(state, { playerId: actorId, action: 'Escaped Jail', category: 'jail', details: `${actor.name} rolled doubles to leave Jail!` });
           handleLanding(state, actor, total);
         } else {
@@ -975,7 +1005,10 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
             actor.inJail = false;
             actor.jailTurns = 0;
             if (chargePlayer(state, actorId, 'bank', 50, 'Mandatory 3rd-turn Jail fine')) {
-              actor.position = (actor.position + total) % 40;
+              const prevPos = actor.position;
+              const nextPos = (prevPos + total) % 40;
+              actor.position = nextPos;
+              recordMovement(state, { roomId: record.gameId, playerId: actorId, fromPos: prevPos, toPos: nextPos, steps: total, dice: [d1, d2], passedGo: false, reason: 'dice', now });
               handleLanding(state, actor, total);
             }
           } else {
@@ -998,8 +1031,10 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
 
       const oldPos = actor.position;
       const newPos = (oldPos + total) % 40;
+      const passedGo = newPos < oldPos;
       actor.position = newPos;
-      if (newPos < oldPos) {
+      recordMovement(state, { roomId: record.gameId, playerId: actorId, fromPos: oldPos, toPos: newPos, steps: total, dice: [d1, d2], passedGo, reason: 'dice', now });
+      if (passedGo) {
         actor.cash += 200;
         logEvent(state, {
           playerId: actorId,
@@ -1307,6 +1342,8 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
       state.tradeSeq += 1;
       state.pendingTrade = {
         id: state.tradeSeq,
+        offerId: `trade_${record.gameId}_${state.tradeSeq}_${now}`,
+        gameId: record.gameId,
         fromId: actorId,
         toId,
         offerCash,
@@ -1326,6 +1363,9 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
     case 'accept_trade': {
       const tr = state.pendingTrade;
       if (!tr || tr.status !== 'pending') throw new EngineError('NO_TRADE', 'No pending trade to accept.', 409);
+      if (payload && payload.offerId !== undefined && payload.offerId !== null && String(payload.offerId) !== String(tr.id) && String(payload.offerId) !== String(tr.offerId)) {
+        throw new EngineError('STALE_TRADE_OFFER', 'This trade offer is no longer active.', 409);
+      }
       if (tr.toId !== actorId) {
         throw new EngineError('UNAUTHORIZED_TRADE', 'Only the trade recipient can accept this offer.', 403);
       }
@@ -1359,6 +1399,7 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
       for (const idx of tr.requestProps) state.properties[idx].ownerId = tr.fromId;
       fromP.stats.tradesCompleted += 1;
       toP.stats.tradesCompleted += 1;
+      state.lastTradeOutcome = { offerId: tr.offerId || tr.id, fromId: tr.fromId, toId: tr.toId, status: 'accepted', byId: actorId, timestamp: now };
       state.pendingTrade = null;
 
       state.statusMessage = `${toP.name} accepted the trade with ${fromP.name}!`;
@@ -1369,10 +1410,15 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
     case 'reject_trade': {
       const tr = state.pendingTrade;
       if (!tr || tr.status !== 'pending') throw new EngineError('NO_TRADE', 'No pending trade.', 409);
+      if (payload && payload.offerId !== undefined && payload.offerId !== null && String(payload.offerId) !== String(tr.id) && String(payload.offerId) !== String(tr.offerId)) {
+        throw new EngineError('STALE_TRADE_OFFER', 'This trade offer is no longer active.', 409);
+      }
       if (tr.toId !== actorId && tr.fromId !== actorId) {
         throw new EngineError('UNAUTHORIZED_TRADE', 'Only participants can reject or cancel this trade.', 403);
       }
+      const outcomeStatus = tr.fromId === actorId ? 'cancelled' : 'declined';
       const actionLabel = tr.fromId === actorId ? 'Trade Cancelled' : 'Trade Declined';
+      state.lastTradeOutcome = { offerId: tr.offerId || tr.id, fromId: tr.fromId, toId: tr.toId, status: outcomeStatus, byId: actorId, timestamp: now };
       state.pendingTrade = null;
       state.statusMessage = `${actor.name} ${tr.fromId === actorId ? 'cancelled' : 'declined'} the trade.`;
       logEvent(state, { playerId: actorId, action: actionLabel, category: 'trade', details: state.statusMessage });
