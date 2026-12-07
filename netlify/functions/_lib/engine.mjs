@@ -412,6 +412,7 @@ export function startGame(record, { playerToken }) {
     turnNumber: 1,
     roundNumber: 1,
     currentPlayerIndex: 0,
+    turnState: 'WAITING_FOR_PLAYER',
     doublesCount: 0,
     hasRolledThisTurn: false,
     canRollAgain: false,
@@ -768,6 +769,24 @@ function finalizeAuction(state) {
   }
 }
 
+function computeTurnState(state) {
+  if (!state || state.phase === 'ended') return 'GAME_OVER';
+  if (state.activeModal) {
+    if (state.activeModal.type === 'buy') return 'PROPERTY_PURCHASE_PENDING';
+    if (state.activeModal.type === 'auction') return 'AUCTION_PENDING';
+    if (state.activeModal.type === 'card') return 'CARD_ACTION_PENDING';
+  }
+  if (state.pendingDebt) return 'PAYMENT_PENDING';
+  if (state.hasRolledThisTurn && state.canRollAgain) return 'EXTRA_ROLL_AVAILABLE';
+  if (state.hasRolledThisTurn && !state.canRollAgain) return 'TURN_COMPLETE';
+  return 'WAITING_FOR_PLAYER';
+}
+
+function syncTurnState(state) {
+  if (state) state.turnState = computeTurnState(state);
+  return state ? state.turnState : 'GAME_OVER';
+}
+
 function advanceTurn(state) {
   const count = state.players.length;
   let next = (state.currentPlayerIndex + 1) % count;
@@ -786,6 +805,7 @@ function advanceTurn(state) {
   state.hasRolledThisTurn = false;
   state.canRollAgain = false;
   state.statusMessage = `${state.players[next].name}'s turn. Roll the dice!`;
+  syncTurnState(state);
 }
 
 function executeCardEffect(state, player, card) {
@@ -1541,6 +1561,9 @@ export function applyAction(record, { playerToken, action, payload = {}, txId = 
 }
 
 function commitTx(record, txId, seatId, now) {
+  if (record && record.gameState) {
+    syncTurnState(record.gameState);
+  }
   if (txId) {
     record.processedTxIds.push(txId);
     if (record.processedTxIds.length > MAX_PROCESSED_TX) {
