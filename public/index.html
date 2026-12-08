@@ -3878,6 +3878,7 @@
       }
 
       function executeBuild(playerId, spaceIdx, opts = {}) {
+        if (typeof GrandmasterAI !== 'undefined') GrandmasterAI.invalidateCache();
         if (isOnlineMode()) { sendOnlineAction("build", { spaceIndex: spaceIdx }); return { ok: true }; }
         const auth = authorizePlayerControl(playerId, opts, "building");
         if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
@@ -4053,6 +4054,7 @@
       }
 
       function executeMortgage(playerId, spaceIdx, opts = {}) {
+        if (typeof GrandmasterAI !== 'undefined') GrandmasterAI.invalidateCache();
         if (isOnlineMode()) { sendOnlineAction("mortgage", { spaceIndex: spaceIdx }); return { ok: true }; }
         const auth = authorizePlayerControl(playerId, opts, "mortgaging");
         if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
@@ -4102,6 +4104,7 @@
       }
 
       function executeUnmortgage(playerId, spaceIdx, opts = {}) {
+        if (typeof GrandmasterAI !== 'undefined') GrandmasterAI.invalidateCache();
         if (isOnlineMode()) { sendOnlineAction("unmortgage", { spaceIndex: spaceIdx }); return { ok: true }; }
         const auth = authorizePlayerControl(playerId, opts, "unmortgaging");
         if (!auth.ok) { SoundFX.error(); showToast(auth.reason, "error"); return auth; }
@@ -4925,6 +4928,7 @@
       /* --- Property Purchase & Interactive Auction System --- */
 
       function buyCurrentProperty(opts = {}) {
+        if (typeof GrandmasterAI !== 'undefined') GrandmasterAI.invalidateCache();
         if (isOnlineMode()) {
           const modal = state && state.activeModal;
           const mySeatId = getAuthoritativeOnlineSeatId();
@@ -5754,6 +5758,7 @@
       }
 
       function advanceToNextPlayer() {
+        if (typeof GrandmasterAI !== 'undefined') GrandmasterAI.invalidateCache();
         const count = state.players.length;
         const prevIdx = state.currentPlayerIndex;
         let nextIdx = (prevIdx + 1) % count;
@@ -6121,6 +6126,33 @@
           return { level: 'medium', reserve: 280, buyThreshold: 1.0, auctionMult: 1.04, monopolyMult: 1.35, tradeChance: 0.20, tradeMargin: 1.02, smartWeight: 0.78 };
         }
 
+        // Event-driven analysis cache (auto-invalidated by match state fingerprint or explicit major events)
+        let _analysisCache = { key: '', byPlayer: {} };
+        let _landingCache = {};
+
+        function getMatchVersionKey() {
+          if (!state || !state.players || !state.properties) return 'empty';
+          let cashSum = 0, houseSum = 0, ownedSum = 0, mortSum = 0;
+          for (let i = 0; i < state.players.length; i++) {
+            const pl = state.players[i];
+            if (!pl.bankrupt) cashSum += (pl.cash || 0) + (pl.position || 0) * 7;
+          }
+          for (let i = 0; i < 40; i++) {
+            const pr = state.properties[i];
+            if (!pr) continue;
+            if (pr.ownerId !== null) ownedSum++;
+            if (pr.mortgaged) mortSum++;
+            houseSum += pr.hotel ? 5 : (pr.houses || 0);
+          }
+          return `${state.turnNumber || 0}:${state.roundNumber || 0}:${state.currentPlayerIndex || 0}:${state.phase || ''}:${cashSum}:${ownedSum}:${mortSum}:${houseSum}`;
+        }
+
+        function invalidateCache() {
+          _analysisCache.key = '';
+          _analysisCache.byPlayer = {};
+          _landingCache = {};
+        }
+
         function getSpaceLandingProbability(spaceIdx) {
           return SPACE_TRAFFIC_WEIGHTS[spaceIdx] || 0.024;
         }
@@ -6129,6 +6161,84 @@
           const dist = (targetPos - fromPos + 40) % 40;
           if (dist >= 2 && dist <= 12) return DICE_2D6_PROB[dist] || 0;
           return 0;
+        }
+
+        // Exact multi-turn predictive property landing distribution (never accesses future RNG)
+        function computeLandingProbabilities(fromPos, turns = 2, inJail = false) {
+          const h = Math.max(1, Math.min(3, turns));
+          const cKey = `${fromPos}:${h}:${inJail ? 1 : 0}`;
+          if (_landingCache[cKey]) return _landingCache[cKey];
+
+          let dist = new Float64Array(40);
+          dist[fromPos % 40] = 1.0;
+          const cumulative = new Float64Array(40);
+          let expectedGoPasses = 0;
+
+          const nearestRR = (pos) => {
+            const rrs = [5, 15, 25, 35];
+            return rrs.find(r => r > pos) ?? 5;
+          };
+          const nearestUtil = (pos) => (pos < 12 || pos >= 28) ? 12 : 28;
+
+          for (let t = 0; t < h; t++) {
+            const next = new Float64Array(40);
+            for (let pos = 0; pos < 40; pos++) {
+              const pHere = dist[pos];
+              if (pHere < 1e-6) continue;
+
+              // If starting in Jail on turn 0, 1/6 chance of rolling doubles to move, 5/6 stay on 10
+              if (t === 0 && inJail && pos === 10) {
+                next[10] += pHere * (5 / 6);
+                [2, 4, 6, 8, 10, 12].forEach(d => {
+                  const dest = (10 + d) % 40;
+                  next[dest] += pHere * (1 / 36);
+                });
+                continue;
+              }
+
+              // 3 consecutive doubles -> Jail (approx 1/216)
+              const tripleDblProb = 1 / 216;
+              next[10] += pHere * tripleDblProb;
+              const normalScale = 1 - tripleDblProb;
+
+              for (let roll = 2; roll <= 12; roll++) {
+                const rProb = pHere * normalScale * DICE_2D6_PROB[roll];
+                const rawDest = pos + roll;
+                if (rawDest >= 40) expectedGoPasses += rProb;
+                const dest = rawDest % 40;
+
+                if (dest === 30) {
+                  // Go To Jail
+                  next[10] += rProb;
+                } else if (dest === 7 || dest === 22 || dest === 36) {
+                  // Chance deck (16 cards): 9 movement cards + 7 non-movement
+                  next[dest] += rProb * (7 / 16);
+                  next[0] += rProb * (1 / 16); // Advance to GO
+                  if (dest > 0) expectedGoPasses += rProb * (1 / 16);
+                  next[24] += rProb * (1 / 16); // Illinois
+                  next[11] += rProb * (1 / 16); // St. Charles
+                  next[5] += rProb * (1 / 16);  // Reading RR
+                  next[39] += rProb * (1 / 16); // Boardwalk
+                  next[10] += rProb * (1 / 16); // Jail
+                  next[nearestRR(dest)] += rProb * (2 / 16); // Nearest RR (2 cards)
+                  next[nearestUtil(dest)] += rProb * (1 / 16); // Nearest Utility
+                } else if (dest === 2 || dest === 17 || dest === 33) {
+                  // Community Chest (16 cards): GO + Jail + 14 non-movement
+                  next[dest] += rProb * (14 / 16);
+                  next[0] += rProb * (1 / 16);
+                  next[10] += rProb * (1 / 16);
+                } else {
+                  next[dest] += rProb;
+                }
+              }
+            }
+            for (let i = 0; i < 40; i++) cumulative[i] += next[i];
+            dist = next;
+          }
+
+          const result = { perSpace: cumulative, finalDist: dist, expectedGoPasses };
+          _landingCache[cKey] = result;
+          return result;
         }
 
         function estimateExpectedRentForSpace(spaceIdx, ownerId) {
@@ -6204,14 +6314,25 @@
               maxThreat = threatScore;
               mostDangerousId = opp.id;
             }
+            // Observable strategy prediction (uses only public board/cash/building state)
+            let predictedStrategy = 'balanced';
+            if (oppMonopolies.length > 0 && opp.cash >= 200) predictedStrategy = 'developing_monopoly';
+            else if (oppNearCount > 0 && opp.cash >= 150) predictedStrategy = 'monopoly_hunting';
+            else if (opp.cash < 120 && oppHouses === 0) predictedStrategy = 'liquidating';
+            else if (opp.cash >= 600 && oppHouses === 0) predictedStrategy = 'cash_hoarding';
+
             opponents.push({
               id: opp.id,
               name: opp.name,
               cash: opp.cash,
+              position: opp.position,
+              inJail: Boolean(opp.inJail),
               netWorth: oppFin.netWorth,
               monopolies: oppMonopolies,
               houses: oppHouses,
               nearMonopolyCount: oppNearCount,
+              predictedStrategy,
+              estimatedMaxBid: Math.max(0, opp.cash - 80),
               threatScore
             });
           }
@@ -6432,12 +6553,187 @@
           };
         }
 
+        function predictMonopolyCompletion(playerId, groupKey) {
+          if (!groupKey || groupKey === 'railroad' || groupKey === 'utility' || !COLOR_GROUPS[groupKey]) {
+            return { groupKey, ownedCount: 0, groupSize: 0, unownedCount: 0, completionProbability: 0, blockedByOpponents: false };
+          }
+          const spaces = getGroupSpaces(groupKey);
+          let ownedCount = 0, unownedCount = 0;
+          const oppOwners = new Set();
+          spaces.forEach(s => {
+            const pr = state.properties[s.index];
+            if (!pr || pr.ownerId === null) unownedCount++;
+            else if (pr.ownerId === playerId) ownedCount++;
+            else oppOwners.add(pr.ownerId);
+          });
+          const groupSize = spaces.length;
+          let completionProbability = 0;
+          if (ownedCount === groupSize) completionProbability = 1.0;
+          else if (oppOwners.size === 0) completionProbability = Math.min(0.92, 0.35 + (ownedCount / groupSize) * 0.55);
+          else if (oppOwners.size === 1 && ownedCount >= groupSize - 1) completionProbability = 0.42; // achievable via trade
+          else completionProbability = Math.max(0.05, 0.18 - oppOwners.size * 0.05);
+
+          return {
+            groupKey,
+            ownedCount,
+            groupSize,
+            unownedCount,
+            completionProbability: Math.round(completionProbability * 100) / 100,
+            blockedByOpponents: oppOwners.size >= 2
+          };
+        }
+
+        function estimateWinProbability(playerId) {
+          if (!state || !state.players) return 0.25;
+          const active = state.players.filter(pl => !pl.bankrupt);
+          if (active.length <= 1) return active.some(pl => pl.id === playerId) ? 1.0 : 0.0;
+          const me = state.players[playerId];
+          if (!me || me.bankrupt) return 0.0;
+
+          const scores = active.map(pl => {
+            const fin = calculatePlayerFinancials(pl.id);
+            const monos = getPlayerMonopolies(pl.id).length;
+            let houses = 0;
+            BOARD_SPACES.forEach(s => {
+              const pr = state.properties[s.index];
+              if (pr && pr.ownerId === pl.id) houses += pr.hotel ? 5 : (pr.houses || 0);
+            });
+            const power = Math.max(50, fin.netWorth + monos * 420 + houses * 140 + pl.cash * 0.25);
+            return { id: pl.id, power };
+          });
+          const totalPower = scores.reduce((acc, s) => acc + s.power, 0);
+          const myPower = scores.find(s => s.id === playerId)?.power || 0;
+          return Math.max(0.01, Math.min(0.99, Math.round((myPower / Math.max(1, totalPower)) * 1000) / 1000));
+        }
+
+        function planFutureTurns(playerId, horizon = 2) {
+          const p = state.players[playerId];
+          if (!p || p.bankrupt) return { horizon, expectedRentLoss: 0, expectedRentGain: 0, expectedGoIncome: 0, netExpectedCashDelta: 0 };
+
+          const myDist = computeLandingProbabilities(p.position, horizon, p.inJail);
+          let expectedRentLoss = 0;
+          for (let idx = 0; idx < 40; idx++) {
+            const prob = myDist.perSpace[idx];
+            if (prob <= 0) continue;
+            const pr = state.properties[idx];
+            if (pr && pr.ownerId !== null && pr.ownerId !== playerId && !pr.mortgaged) {
+              expectedRentLoss += prob * estimateExpectedRentForSpace(idx, pr.ownerId);
+            } else if (idx === 4) {
+              expectedRentLoss += prob * 200;
+            } else if (idx === 38) {
+              expectedRentLoss += prob * 100;
+            }
+          }
+
+          let expectedRentGain = 0;
+          const activeOpps = state.players.filter(pl => !pl.bankrupt && pl.id !== playerId);
+          activeOpps.forEach(opp => {
+            const oppDist = computeLandingProbabilities(opp.position, horizon, opp.inJail);
+            for (let idx = 0; idx < 40; idx++) {
+              const prob = oppDist.perSpace[idx];
+              if (prob <= 0) continue;
+              const pr = state.properties[idx];
+              if (pr && pr.ownerId === playerId && !pr.mortgaged) {
+                expectedRentGain += prob * estimateExpectedRentForSpace(idx, playerId);
+              }
+            }
+          });
+
+          const expectedGoIncome = myDist.expectedGoPasses * 200;
+          const netExpectedCashDelta = Math.round(expectedRentGain + expectedGoIncome - expectedRentLoss);
+          return {
+            horizon,
+            expectedRentLoss: Math.round(expectedRentLoss),
+            expectedRentGain: Math.round(expectedRentGain),
+            expectedGoIncome: Math.round(expectedGoIncome),
+            netExpectedCashDelta
+          };
+        }
+
+        function analyzePropertyInvestment(playerId, spaceIdx) {
+          const sp = BOARD_SPACES[spaceIdx];
+          if (!sp || !sp.price) return null;
+          const activeOpps = state.players.filter(pl => !pl.bankrupt && pl.id !== playerId);
+          let multiTurnOppLanding = 0;
+          activeOpps.forEach(opp => {
+            const oppDist = computeLandingProbabilities(opp.position, 2, opp.inJail);
+            multiTurnOppLanding += oppDist.perSpace[spaceIdx] || 0;
+          });
+          const baseRent = Array.isArray(sp.rents) ? sp.rents[0] : (sp.group === 'railroad' ? 25 : 28);
+          const threeHouseRent = Array.isArray(sp.rents) && sp.rents[3] ? sp.rents[3] : baseRent * 4;
+          const tenTurnForecast = Math.round((baseRent * Math.max(getSpaceLandingProbability(spaceIdx) * activeOpps.length, multiTurnOppLanding * 0.5)) * 10);
+          const paybackTurns = Math.round(sp.price / Math.max(1, (baseRent * getSpaceLandingProbability(spaceIdx) * Math.max(1, activeOpps.length))));
+          const monoPrediction = predictMonopolyCompletion(playerId, sp.group);
+          return {
+            spaceIdx,
+            price: sp.price,
+            baseRent,
+            threeHouseRent,
+            multiTurnOppLanding: Math.round(multiTurnOppLanding * 1000) / 1000,
+            tenTurnForecast,
+            paybackTurns,
+            monoPrediction
+          };
+        }
+
+        function evaluateDevelopmentOptions(playerId, matchCtx = null) {
+          const p = state.players[playerId];
+          if (!p || p.bankrupt) return [];
+          const ctx = matchCtx || analyzeMatchState(playerId);
+          const buildReserve = Math.max(80, Math.round(ctx.adaptive.effectiveReserve / Math.max(0.7, ctx.adaptive.buildMult)));
+          const houseShortage = isAdvRuleOn('buildingShortage');
+          const housesLeft = houseShortage && state.bank ? state.bank.houses : 32;
+          const activeOpps = state.players.filter(pl => !pl.bankrupt && pl.id !== playerId);
+          const candidates = [];
+
+          BOARD_SPACES.forEach(sp => {
+            if (sp.type !== 'property') return;
+            const check = canBuildOn(playerId, sp.index);
+            if (!check.ok || p.cash < check.cost + buildReserve) return;
+
+            const pr = state.properties[sp.index];
+            const curRent = pr.houses > 0 ? sp.rents[pr.houses] : sp.rents[0] * 2;
+            const nextLevel = pr.houses + 1;
+            const nextRent = nextLevel >= 5 ? sp.rents[5] : sp.rents[nextLevel];
+            const rentGain = Math.max(0, nextRent - curRent);
+            const oppHitProb = activeOpps.reduce((s, opp) => s + (computeLandingProbabilities(opp.position, 2, opp.inJail).perSpace[sp.index] || getSpaceLandingProbability(sp.index)), 0);
+
+            // ROI per dollar + strategic 3-house sweet spot & house shortage hoarding bonus
+            const sweetSpotBonus = nextLevel === 3 ? 1.28 : (nextLevel <= 2 ? 1.12 : 1.0);
+            const shortageBonus = (houseShortage && housesLeft <= 8 && nextLevel <= 4) ? 1.25 : 1.0;
+            const tierMult = GROUP_STRATEGIC_TIER[sp.group] || 1.0;
+            const evScore = Math.round(((rentGain * Math.max(0.05, oppHitProb)) / Math.max(1, check.cost)) * 1000 * tierMult * sweetSpotBonus * shortageBonus);
+
+            candidates.push({
+              spaceIdx: sp.index,
+              cost: check.cost,
+              rentGain,
+              nextLevel,
+              evScore
+            });
+          });
+
+          return candidates.sort((a, b) => b.evScore - a.evScore);
+        }
+
         function analyzeMatchState(playerId) {
+          const vKey = getMatchVersionKey();
+          if (_analysisCache.key !== vKey) {
+            _analysisCache.key = vKey;
+            _analysisCache.byPlayer = {};
+          }
+          if (_analysisCache.byPlayer[playerId]) {
+            return _analysisCache.byPlayer[playerId];
+          }
           const fin = analyzeFinancialState(playerId);
           const threats = analyzeOpponents(playerId);
           const adaptive = computeAdaptiveProfile(playerId, fin, threats);
           const stage = getGameStage();
-          return { fin, threats, adaptive, stage };
+          const futurePlan = planFutureTurns(playerId, 2);
+          const winProbability = estimateWinProbability(playerId);
+          const result = { fin, threats, adaptive, stage, futurePlan, winProbability };
+          _analysisCache.byPlayer[playerId] = result;
+          return result;
         }
 
         function evaluateProperty(playerId, spaceIdx, matchCtx = null) {
@@ -6721,17 +7017,10 @@
           const ctx = analyzeMatchState(playerId);
           const { adaptive } = ctx;
 
-          // 1. Prioritize building houses/hotels on highest-ROI monopolies first (up to 3-house sweet spot, then hotel)
-          const monos = getPlayerMonopolies(playerId).slice().sort((a, b) => (GROUP_STRATEGIC_TIER[b] || 1) - (GROUP_STRATEGIC_TIER[a] || 1));
-          const buildReserve = Math.max(80, Math.round(adaptive.effectiveReserve / Math.max(0.7, adaptive.buildMult)));
-          for (const gKey of monos) {
-            const spaces = getGroupSpaces(gKey);
-            for (const sp of spaces) {
-              const check = canBuildOn(playerId, sp.index);
-              if (check.ok && p.cash >= check.cost + buildReserve) {
-                return { type: 'build', spaceIdx: sp.index };
-              }
-            }
+          // 1. Smart Property Development: pick highest-EV/ROI legal build option with reserve & inventory awareness
+          const devOptions = evaluateDevelopmentOptions(playerId, ctx);
+          if (devOptions.length > 0) {
+            return { type: 'build', spaceIdx: devOptions[0].spaceIdx, evScore: devOptions[0].evScore };
           }
 
           // 2. Unmortgage highest-ROI mortgaged properties when cash comfortably exceeds reserve
@@ -6811,9 +7100,16 @@
 
         return {
           PERSONALITIES: AI_PERSONALITIES,
+          invalidateCache,
           getPersonalityProfile,
           getBaseDifficultyConfig,
           getSpaceLandingProbability,
+          computeLandingProbabilities,
+          predictMonopolyCompletion,
+          estimateWinProbability,
+          planFutureTurns,
+          analyzePropertyInvestment,
+          evaluateDevelopmentOptions,
           analyzeFinancialState,
           analyzeOpponents,
           computeAdaptiveProfile,
