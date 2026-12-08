@@ -124,7 +124,16 @@
     html[data-theme="dark"] header { background-color: #000000 !important; border-color: #3f3f46 !important; }
     html[data-theme="dark"] .monopoly-board { background-color: #000000 !important; border-color: #52525b !important; }
     html[data-theme="dark"] .board-cell:not(.mortgaged-cell) { background-color: #0a0a0a !important; color: #ffffff !important; border-color: #3f3f46 !important; }
+    html[data-theme="dark"] .board-center { background: #050505 !important; }
+    html[data-theme="dark"] .center-logo-box { background: #0a0a0a !important; border-color: #3f3f46 !important; }
+    html[data-theme="dark"] .center-logo-title { color: #ffffff !important; }
+    html[data-theme="dark"] .center-logo-sub { color: #a1a1aa !important; }
     html[data-theme="dark"] .center-hub-card { background: rgba(10, 10, 10, 0.96) !important; border-color: #3f3f46 !important; color: #ffffff !important; }
+    html[data-theme="dark"] .center-player-name,
+    html[data-theme="dark"] .center-total-num { color: #ffffff !important; }
+    html[data-theme="dark"] .center-dice-box { background: #121212 !important; border-color: #27272a !important; }
+    html[data-theme="dark"] .center-status-box { background: #0c2336 !important; border-color: #1e3a5f !important; }
+    html[data-theme="dark"] .center-status-text { color: #e0f2fe !important; }
     html[data-theme="dark"] .center-bank-bar { background: rgba(10, 10, 10, 0.92) !important; border-color: #3f3f46 !important; color: #e4e4e7 !important; }
     html[data-theme="dark"] .modal-card { background-color: #0a0a0a !important; color: #ffffff !important; border-color: #3f3f46 !important; }
     html[data-theme="dark"] .cell-name,
@@ -446,7 +455,7 @@
       align-items: center;
     }
 
-    /* Classic 11x11 Symmetrical Monopoly Board with Container-Query Proportional Scaling */
+    /* Classic 11x11 Symmetrical Monopoly Board — Premium Minimalist Redesign (Update 2.18) */
     .monopoly-board {
       container-type: inline-size;
       display: grid;
@@ -456,18 +465,22 @@
       max-width: 760px;
       min-width: 0;
       aspect-ratio: 1 / 1;
-      background: var(--board-border);
-      border: 2.5px solid #1e293b;
-      border-radius: 12px;
-      gap: 1px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.11);
+      background: #e2e8f0;
+      border: 3.5px solid #0f172a;
+      border-radius: 20px;
+      padding: 2.5px;
+      gap: 2px;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.13);
       overflow: hidden;
       position: relative;
       user-select: none;
     }
 
     .board-cell {
-      background: var(--board-cell);
+      background: #ffffff;
+      border-radius: 7px;
+      border: 1px solid rgba(203, 213, 225, 0.72);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
       position: relative;
       display: flex;
       flex-direction: column;
@@ -485,7 +498,7 @@
     .board-cell:hover {
       background: #f8fafc;
       z-index: 8;
-      box-shadow: inset 0 0 0 2px #0f766e;
+      box-shadow: inset 0 0 0 2px #059669;
     }
 
     /* Mortgaged Property SOLID RED Theme Indicator (driven strictly by prop.mortgaged) */
@@ -668,8 +681,8 @@
       flex-shrink: 0;
       padding: 0 0.15cqi;
     }
-    .color-bar-top { border-bottom: 1px solid #334155; }
-    .color-bar-bottom { border-top: 1px solid #334155; }
+    .color-bar-top { border-bottom: 1px solid rgba(15, 23, 42, 0.14); }
+    .color-bar-bottom { border-top: 1px solid rgba(15, 23, 42, 0.14); }
 
     .color-bar-left,
     .color-bar-right {
@@ -683,8 +696,8 @@
       flex-shrink: 0;
       padding: 0.15cqi 0;
     }
-    .color-bar-left { border-right: 1px solid #334155; }
-    .color-bar-right { border-left: 1px solid #334155; }
+    .color-bar-left { border-right: 1px solid rgba(15, 23, 42, 0.14); }
+    .color-bar-right { border-left: 1px solid rgba(15, 23, 42, 0.14); }
 
     .bldg-icon-wrap {
       width: clamp(5px, 1.15cqi, 9.5px);
@@ -798,7 +811,8 @@
 
     /* Corner Squares */
     .corner-cell {
-      background: linear-gradient(135deg, #f3faf2 0%, #e7f3e5 100%);
+      background: linear-gradient(145deg, #fefce8 0%, #f0fdf4 100%);
+      border-radius: 9px;
       justify-content: space-between;
       padding: 0.75cqi 0.5cqi 0.6cqi;
     }
@@ -863,19 +877,20 @@
       50% { filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.95)); transform: scale(1.25); }
     }
 
-    /* Compact, Balanced Mint Center Panel */
+    /* Minimalist Slate-White Center Dashboard (Update 2.18) */
     .board-center {
       grid-column: 2 / 11;
       grid-row: 2 / 11;
-      background: radial-gradient(circle at center, #edf8ec 0%, #d8ecd6 100%);
+      background: #f3f6fa;
+      border-radius: 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 2cqi 2.2cqi;
+      padding: 2.2cqi 2.4cqi;
       position: relative;
       overflow: hidden;
-      gap: 1.2cqi;
+      gap: 1.3cqi;
     }
 
     .center-top-row {
@@ -889,10 +904,10 @@
     .center-deck-pill {
       display: flex;
       align-items: center;
-      gap: 0.8cqi;
-      padding: 0.7cqi 1.1cqi;
-      border-radius: 1.1cqi;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      gap: 0.85cqi;
+      padding: 0.75cqi 1.25cqi;
+      border-radius: 1.4cqi;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
       flex-shrink: 0;
     }
     .center-deck-icon {
@@ -901,40 +916,40 @@
       flex-shrink: 0;
     }
     .center-deck-icon svg { width: 100%; height: 100%; display: block; }
-    .center-deck-title { font-size: clamp(6.5px, 1.25cqi, 10px); font-weight: 900; text-transform: uppercase; line-height: 1.1; }
+    .center-deck-title { font-size: clamp(6.5px, 1.25cqi, 10px); font-weight: 900; text-transform: uppercase; line-height: 1.1; letter-spacing: 0.02em; }
     .center-deck-sub { font-size: clamp(6px, 1.1cqi, 9px); font-weight: 600; line-height: 1.1; }
 
     .center-logo-box {
       display: inline-flex;
       align-items: center;
-      gap: 0.75cqi;
-      padding: 0.45cqi 1.1cqi;
-      border-radius: 1.1cqi;
+      gap: 0.9cqi;
+      padding: 0.65cqi 1.4cqi;
+      border-radius: 1.4cqi;
       background: #ffffff;
-      border: 2px solid #dc2626;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
       text-align: left;
       max-width: 62%;
       min-width: 0;
     }
     .center-logo-img {
-      width: clamp(18px, 4.4cqi, 34px);
-      height: clamp(18px, 4.4cqi, 34px);
+      width: clamp(18px, 4.3cqi, 33px);
+      height: clamp(18px, 4.3cqi, 33px);
       object-fit: contain;
-      border-radius: 0.6cqi;
+      border-radius: 0.75cqi;
       flex-shrink: 0;
     }
     .center-logo-title {
-      font-size: clamp(9.5px, 2.35cqi, 19px);
+      font-size: clamp(9.5px, 2.3cqi, 18.5px);
       font-weight: 900;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       color: #0f172a;
       line-height: 1;
     }
     .center-logo-sub {
-      font-size: clamp(5.5px, 1.05cqi, 8.5px);
+      font-size: clamp(5.5px, 1.02cqi, 8.5px);
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       color: #64748b;
       text-transform: uppercase;
       margin-top: 0.35cqi;
@@ -942,16 +957,16 @@
 
     .center-hub-card {
       width: 100%;
-      max-width: 58cqi;
-      background: rgba(255, 255, 255, 0.96);
+      max-width: 61cqi;
+      background: #ffffff;
       border: 1px solid #e2e8f0;
-      border-radius: 1.8cqi;
-      padding: 1.8cqi 2.2cqi;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
+      border-radius: 2.2cqi;
+      padding: 1.9cqi 2.3cqi;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 1.4cqi;
+      gap: 1.35cqi;
     }
 
     .center-turn-header {
@@ -959,54 +974,66 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #f1f5f9;
-      padding-bottom: 1cqi;
+      padding-bottom: 0.35cqi;
       gap: 1cqi;
     }
 
     .center-player-name {
-      font-size: clamp(9px, 1.85cqi, 14px);
+      font-size: clamp(9.5px, 1.95cqi, 15px);
       font-weight: 900;
       color: #0f172a;
       line-height: 1.15;
     }
     .center-turn-meta {
-      font-size: clamp(7.5px, 1.35cqi, 11px);
+      font-size: clamp(7px, 1.25cqi, 10.5px);
       font-weight: 600;
       color: #64748b;
       line-height: 1.15;
     }
 
     .center-cash-pill {
-      padding: 0.45cqi 1cqi;
-      border-radius: 0.8cqi;
-      font-size: clamp(8.5px, 1.6cqi, 12px);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45cqi;
+      padding: 0.5cqi 1.15cqi;
+      border-radius: 9999px;
+      font-size: clamp(8.5px, 1.65cqi, 12.5px);
       font-weight: 900;
-      color: #065f46;
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
+      color: #15803d;
+      background: #dcfce7;
+      border: 1px solid #bbf7d0;
       white-space: nowrap;
     }
 
-    /* Balanced Proportionate Dice */
+    /* Clean Slate Dice Arena */
+    .center-dice-box {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      border-radius: 1.6cqi;
+      padding: 1.2cqi 1.5cqi;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     .center-dice-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 1.8cqi;
+      gap: 2cqi;
     }
 
     .die-face {
-      width: clamp(24px, 5.8cqi, 46px);
-      height: clamp(24px, 5.8cqi, 46px);
-      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
-      border: 1.5px solid #cbd5e1;
-      border-radius: clamp(5px, 1.3cqi, 11px);
-      box-shadow: 0 3px 0 #cbd5e1, 0 5px 10px rgba(15, 23, 42, 0.11);
+      width: clamp(26px, 6.2cqi, 48px);
+      height: clamp(26px, 6.2cqi, 48px);
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1.5px solid #e2e8f0;
+      border-radius: clamp(6px, 1.45cqi, 12px);
+      box-shadow: 0 3px 0 #cbd5e1, 0 6px 14px rgba(15, 23, 42, 0.1);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
-      padding: clamp(3px, 0.85cqi, 6px);
+      padding: clamp(3.5px, 0.9cqi, 7px);
       gap: clamp(1px, 0.35cqi, 3px);
       transition: transform 0.25s ease;
     }
@@ -1072,16 +1099,16 @@
 
     .center-status-box {
       width: 100%;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 1.1cqi;
-      padding: 0.9cqi 1.4cqi;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      border-radius: 9999px;
+      padding: 0.8cqi 1.6cqi;
       text-align: center;
     }
     .center-status-text {
-      font-size: clamp(7.5px, 1.45cqi, 12px);
-      font-weight: 600;
-      color: #334155;
+      font-size: clamp(7.5px, 1.4cqi, 11.5px);
+      font-weight: 700;
+      color: #0f172a;
       line-height: 1.28;
       margin: 0;
     }
@@ -1096,13 +1123,21 @@
     }
 
     .center-btn {
-      padding: clamp(5px, 1.1cqi, 10px) clamp(8px, 2cqi, 18px);
-      border-radius: clamp(6px, 1.2cqi, 11px);
-      font-size: clamp(8px, 1.55cqi, 13px);
+      padding: clamp(6px, 1.25cqi, 11px) clamp(10px, 2.2cqi, 20px);
+      border-radius: 9999px;
+      font-size: clamp(8.5px, 1.65cqi, 14px);
       font-weight: 800;
       cursor: pointer;
       border: none;
-      transition: background-color 0.15s ease, opacity 0.15s ease;
+      transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+    }
+    .center-btn-primary {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+      color: #ffffff;
+    }
+    .center-btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #059669 0%, #047857 100%);
     }
     .center-btn:disabled { opacity: 0.38; cursor: not-allowed; }
 
@@ -1114,22 +1149,23 @@
       font-size: clamp(7px, 1.35cqi, 11.5px);
       font-weight: 700;
       color: #334155;
-      background: rgba(255, 255, 255, 0.88);
-      padding: 0.8cqi 1.6cqi;
-      border-radius: 1.1cqi;
+      background: #ffffff;
+      padding: 0.85cqi 1.5cqi;
+      border-radius: 1.4cqi;
       border: 1px solid #e2e8f0;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
     }
 
-    /* Board Focus / Zoom Mode */
+    /* Board Focus / Zoom Mode — Plain Crisp White Outer Background */
     .board-zoom-overlay {
       position: fixed;
       inset: 0;
       z-index: 45;
-      background: var(--bg-page, #f8fafc);
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px;
+      padding: 10px;
       overflow: auto;
     }
     html[data-theme="dark"] .board-zoom-overlay {
@@ -3379,10 +3415,17 @@
           const rawName = isObj ? cfg.name : cfg;
           const isAI = isObj ? Boolean(cfg.isAI) : false;
           const color = isObj && cfg.color ? cfg.color : PLAYER_COLORS[idx];
+          const personalityKeys = ['AGGRESSIVE_TYCOON', 'CONSERVATIVE_INVESTOR', 'MASTER_STRATEGIST', 'RUTHLESS_NEGOTIATOR', 'UNPREDICTABLE_STRATEGIST', 'ADAPTIVE_MASTERMIND'];
+          const aiPersonality = isAI
+            ? (isObj && cfg.aiPersonality && personalityKeys.includes(cfg.aiPersonality)
+                ? cfg.aiPersonality
+                : personalityKeys[idx % personalityKeys.length])
+            : null;
           return {
             id: idx,
             name: (rawName || `Player ${idx + 1}`).trim() || `Player ${idx + 1}`,
             isAI,
+            aiPersonality,
             color,
             cash: 1500,
             position: 0,
@@ -5941,18 +5984,864 @@
       }
 
       /* =========================================================================
-         5C. SMART STRATEGIC AI PLAYER ENGINE (EASY / MEDIUM / HARD)
+         5C. GRANDMASTER MONOPOLY AI ENGINE (6 PERSONALITIES + ADAPTIVE INTELLIGENCE)
+         Modular architecture prepared for Parts 2 & 3 (strictly public-state only)
       ========================================================================= */
 
-      function getAIConfig() {
-        const diff = (state && state.settings && state.settings.aiDifficulty) || 'medium';
-        if (diff === 'easy') {
-          return { reserve: 450, buyThreshold: 0.9, auctionMult: 0.85, monopolyMult: 1.15, tradeChance: 0.08, tradeMargin: 0.9 };
+      const AI_PERSONALITIES = Object.freeze({
+        AGGRESSIVE_TYCOON: Object.freeze({
+          id: 'AGGRESSIVE_TYCOON',
+          label: 'Aggressive Tycoon',
+          buyAggression: 1.24,
+          auctionAggression: 1.22,
+          monopolyHuntWeight: 1.35,
+          reserveFactor: 0.72,
+          buildAggression: 1.25,
+          tradeFrequency: 1.15,
+          tradeMarginOffset: -0.04,
+          riskTolerance: 0.82,
+          unpredictability: 0.02
+        }),
+        CONSERVATIVE_INVESTOR: Object.freeze({
+          id: 'CONSERVATIVE_INVESTOR',
+          label: 'Conservative Investor',
+          buyAggression: 0.86,
+          auctionAggression: 0.84,
+          monopolyHuntWeight: 1.05,
+          reserveFactor: 1.45,
+          buildAggression: 0.90,
+          tradeFrequency: 0.75,
+          tradeMarginOffset: 0.10,
+          riskTolerance: 0.30,
+          unpredictability: 0.01
+        }),
+        MASTER_STRATEGIST: Object.freeze({
+          id: 'MASTER_STRATEGIST',
+          label: 'Master Strategist',
+          buyAggression: 1.08,
+          auctionAggression: 1.08,
+          monopolyHuntWeight: 1.42,
+          reserveFactor: 1.05,
+          buildAggression: 1.18,
+          tradeFrequency: 1.10,
+          tradeMarginOffset: 0.03,
+          riskTolerance: 0.62,
+          unpredictability: 0.01
+        }),
+        RUTHLESS_NEGOTIATOR: Object.freeze({
+          id: 'RUTHLESS_NEGOTIATOR',
+          label: 'Ruthless Negotiator',
+          buyAggression: 1.04,
+          auctionAggression: 1.02,
+          monopolyHuntWeight: 1.28,
+          reserveFactor: 1.00,
+          buildAggression: 1.08,
+          tradeFrequency: 1.65,
+          tradeMarginOffset: 0.14,
+          riskTolerance: 0.58,
+          unpredictability: 0.02
+        }),
+        UNPREDICTABLE_STRATEGIST: Object.freeze({
+          id: 'UNPREDICTABLE_STRATEGIST',
+          label: 'Unpredictable Strategist',
+          buyAggression: 1.05,
+          auctionAggression: 1.06,
+          monopolyHuntWeight: 1.20,
+          reserveFactor: 0.95,
+          buildAggression: 1.05,
+          tradeFrequency: 1.20,
+          tradeMarginOffset: 0.02,
+          riskTolerance: 0.66,
+          unpredictability: 0.08
+        }),
+        ADAPTIVE_MASTERMIND: Object.freeze({
+          id: 'ADAPTIVE_MASTERMIND',
+          label: 'Adaptive Mastermind',
+          buyAggression: 1.10,
+          auctionAggression: 1.12,
+          monopolyHuntWeight: 1.38,
+          reserveFactor: 1.00,
+          buildAggression: 1.15,
+          tradeFrequency: 1.25,
+          tradeMarginOffset: 0.05,
+          riskTolerance: 0.65,
+          unpredictability: 0.02,
+          adaptiveBoost: 1.35
+        })
+      });
+
+      const AI_PERSONALITY_ORDER = Object.freeze(Object.keys(AI_PERSONALITIES));
+
+      // Exact 2d6 probability table (sum 2..12)
+      const DICE_2D6_PROB = Object.freeze({
+        2: 1 / 36, 3: 2 / 36, 4: 3 / 36, 5: 4 / 36, 6: 5 / 36, 7: 6 / 36,
+        8: 5 / 36, 9: 4 / 36, 10: 3 / 36, 11: 2 / 36, 12: 1 / 36
+      });
+
+      // Empirical Monopoly landing probability weights (Jail #10 traffic + Orange/Red/Illinois sweet spots)
+      const SPACE_TRAFFIC_WEIGHTS = Object.freeze({
+        1: 0.021, 3: 0.022, 5: 0.030, 6: 0.023, 8: 0.023, 9: 0.023,
+        11: 0.027, 12: 0.026, 13: 0.024, 14: 0.025, 15: 0.029,
+        16: 0.028, 18: 0.029, 19: 0.031, 21: 0.028, 23: 0.027, 24: 0.032,
+        25: 0.031, 26: 0.027, 27: 0.027, 28: 0.028, 29: 0.026,
+        31: 0.027, 32: 0.026, 34: 0.025, 35: 0.024, 37: 0.022, 39: 0.026
+      });
+
+      // Strategic color-group ROI tiers (Orange/Red/LightBlue/Yellow rank highest per house dollar)
+      const GROUP_STRATEGIC_TIER = Object.freeze({
+        orange: 1.28, red: 1.22, lightblue: 1.16, yellow: 1.12,
+        pink: 1.10, railroad: 1.08, green: 1.02, darkblue: 1.00,
+        brown: 0.92, utility: 0.84
+      });
+
+      const GrandmasterAI = (() => {
+        function getPersonalityProfile(playerOrId) {
+          const p = typeof playerOrId === 'object' && playerOrId !== null
+            ? playerOrId
+            : (state && state.players ? state.players[playerOrId] : null);
+          const idx = p && typeof p.id === 'number' ? p.id : 0;
+          const key = (p && p.aiPersonality && AI_PERSONALITIES[p.aiPersonality])
+            ? p.aiPersonality
+            : AI_PERSONALITY_ORDER[idx % AI_PERSONALITY_ORDER.length];
+          if (p && p.isAI && !p.aiPersonality) p.aiPersonality = key;
+          return AI_PERSONALITIES[key];
         }
-        if (diff === 'hard') {
-          return { reserve: 180, buyThreshold: 1.0, auctionMult: 1.15, monopolyMult: 1.55, tradeChance: 0.3, tradeMargin: 1.12 };
+
+        function getBaseDifficultyConfig() {
+          const diff = (state && state.settings && state.settings.aiDifficulty) || 'medium';
+          if (diff === 'easy') {
+            return { level: 'easy', reserve: 420, buyThreshold: 0.88, auctionMult: 0.85, monopolyMult: 1.18, tradeChance: 0.10, tradeMargin: 0.92, smartWeight: 0.55 };
+          }
+          if (diff === 'hard') {
+            return { level: 'hard', reserve: 180, buyThreshold: 1.0, auctionMult: 1.15, monopolyMult: 1.55, tradeChance: 0.30, tradeMargin: 1.10, smartWeight: 0.92 };
+          }
+          if (diff === 'grandmaster') {
+            return { level: 'grandmaster', reserve: 160, buyThreshold: 1.0, auctionMult: 1.20, monopolyMult: 1.65, tradeChance: 0.36, tradeMargin: 1.12, smartWeight: 1.00 };
+          }
+          return { level: 'medium', reserve: 280, buyThreshold: 1.0, auctionMult: 1.04, monopolyMult: 1.35, tradeChance: 0.20, tradeMargin: 1.02, smartWeight: 0.78 };
         }
-        return { reserve: 300, buyThreshold: 1.0, auctionMult: 1.02, monopolyMult: 1.32, tradeChance: 0.18, tradeMargin: 1.0 };
+
+        function getSpaceLandingProbability(spaceIdx) {
+          return SPACE_TRAFFIC_WEIGHTS[spaceIdx] || 0.024;
+        }
+
+        function getForwardRollProbability(fromPos, targetPos) {
+          const dist = (targetPos - fromPos + 40) % 40;
+          if (dist >= 2 && dist <= 12) return DICE_2D6_PROB[dist] || 0;
+          return 0;
+        }
+
+        function estimateExpectedRentForSpace(spaceIdx, ownerId) {
+          const sp = BOARD_SPACES[spaceIdx];
+          const prop = state && state.properties ? state.properties[spaceIdx] : null;
+          if (!sp || !prop || prop.ownerId === null || prop.mortgaged) return 0;
+          const oid = ownerId !== undefined ? ownerId : prop.ownerId;
+          if (sp.type === 'railroad') {
+            const cnt = BOARD_SPACES.filter(s => s.type === 'railroad' && state.properties[s.index].ownerId === oid && !state.properties[s.index].mortgaged).length;
+            return 25 * Math.pow(2, Math.max(0, cnt - 1));
+          }
+          if (sp.type === 'utility') {
+            const cnt = BOARD_SPACES.filter(s => s.type === 'utility' && state.properties[s.index].ownerId === oid && !state.properties[s.index].mortgaged).length;
+            return (cnt >= 2 ? 10 : 4) * 7;
+          }
+          if (Array.isArray(sp.rents)) {
+            if (prop.hotel) return sp.rents[5] || sp.rents[sp.rents.length - 1];
+            if (prop.houses > 0) return sp.rents[Math.min(prop.houses, 4)] || sp.rents[0];
+            const ownsMono = sp.group && playerOwnsMonopoly(oid, sp.group);
+            return ownsMono ? sp.rents[0] * 2 : sp.rents[0];
+          }
+          return 0;
+        }
+
+        function analyzeOpponents(playerId) {
+          if (!state || !Array.isArray(state.players)) {
+            return { opponents: [], mostDangerousId: null, maxThreat: 0, nearMonopolySpaces: new Set(), myRank: 1, leaderNetWorth: 1500 };
+          }
+          const active = state.players.filter(pl => !pl.bankrupt);
+          const ranked = active.map(pl => ({
+            id: pl.id,
+            netWorth: calculatePlayerFinancials(pl.id).netWorth
+          })).sort((a, b) => b.netWorth - a.netWorth);
+          const myRank = Math.max(1, ranked.findIndex(r => r.id === playerId) + 1);
+          const leaderNetWorth = ranked.length > 0 ? ranked[0].netWorth : 1500;
+
+          const nearMonopolySpaces = new Set();
+          const opponents = [];
+          let mostDangerousId = null;
+          let maxThreat = 0;
+
+          for (const opp of active) {
+            if (opp.id === playerId) continue;
+            const oppFin = calculatePlayerFinancials(opp.id);
+            const oppMonopolies = getPlayerMonopolies(opp.id);
+            let oppHouses = 0;
+            let oppNearCount = 0;
+
+            BOARD_SPACES.forEach(sp => {
+              const prop = state.properties[sp.index];
+              if (prop && prop.ownerId === opp.id) {
+                oppHouses += prop.hotel ? 5 : (prop.houses || 0);
+              }
+            });
+
+            Object.keys(COLOR_GROUPS).forEach(gKey => {
+              if (gKey === 'railroad' || gKey === 'utility') return;
+              const spaces = getGroupSpaces(gKey);
+              const oppOwned = spaces.filter(s => state.properties[s.index].ownerId === opp.id);
+              if (oppOwned.length === spaces.length - 1) {
+                const missing = spaces.find(s => state.properties[s.index].ownerId !== opp.id);
+                if (missing && state.properties[missing.index].ownerId === null) {
+                  nearMonopolySpaces.add(missing.index);
+                  oppNearCount++;
+                }
+              }
+            });
+
+            const threatScore = Math.min(100,
+              Math.round((oppFin.netWorth / 40) + oppMonopolies.length * 22 + oppHouses * 4 + oppNearCount * 12)
+            );
+            if (threatScore > maxThreat) {
+              maxThreat = threatScore;
+              mostDangerousId = opp.id;
+            }
+            opponents.push({
+              id: opp.id,
+              name: opp.name,
+              cash: opp.cash,
+              netWorth: oppFin.netWorth,
+              monopolies: oppMonopolies,
+              houses: oppHouses,
+              nearMonopolyCount: oppNearCount,
+              threatScore
+            });
+          }
+
+          return { opponents, mostDangerousId, maxThreat, nearMonopolySpaces, myRank, leaderNetWorth };
+        }
+
+        function analyzeFinancialState(playerId) {
+          const p = state.players[playerId];
+          const fin = calculatePlayerFinancials(playerId);
+          const baseCfg = getBaseDifficultyConfig();
+          const pers = getPersonalityProfile(p);
+
+          let propertyPortfolioValue = 0;
+          let developmentValue = 0;
+          let mortgageLiabilities = 0;
+          let mortgageableEquity = 0;
+          let expectedIncomePerTurn = 0;
+          let expectedRentExposure = 0;
+          let worstCaseRentHit = 0;
+
+          const activeOpponents = state.players.filter(pl => !pl.bankrupt && pl.id !== playerId);
+
+          BOARD_SPACES.forEach(sp => {
+            const prop = state.properties[sp.index];
+            if (!prop || prop.ownerId === null) return;
+            if (prop.ownerId === playerId) {
+              propertyPortfolioValue += sp.price || 0;
+              if (prop.hotel) developmentValue += (sp.houseCost || 0) * 5;
+              else if (prop.houses > 0) developmentValue += (sp.houseCost || 0) * prop.houses;
+
+              if (prop.mortgaged) {
+                mortgageLiabilities += Math.ceil((sp.mortgage || 0) * 1.1);
+              } else if (!prop.houses && !prop.hotel) {
+                mortgageableEquity += sp.mortgage || 0;
+              }
+
+              const rent = estimateExpectedRentForSpace(sp.index, playerId);
+              expectedIncomePerTurn += rent * getSpaceLandingProbability(sp.index) * activeOpponents.length;
+            } else {
+              const rent = estimateExpectedRentForSpace(sp.index, prop.ownerId);
+              if (rent > 0) {
+                const fwdProb = getForwardRollProbability(p.position, sp.index);
+                const prob = Math.max(getSpaceLandingProbability(sp.index), fwdProb);
+                expectedRentExposure += rent * prob;
+                if (fwdProb > 0 && rent > worstCaseRentHit) {
+                  worstCaseRentHit = rent;
+                }
+              }
+            }
+          });
+
+          const liquidity = p.cash + mortgageableEquity + Math.floor(developmentValue * 0.5);
+          const rawReserve = Math.round(baseCfg.reserve * pers.reserveFactor);
+          const exposureBuffer = Math.round(expectedRentExposure * 1.6 + worstCaseRentHit * 0.35);
+          const emergencyReserve = Math.max(80, Math.min(750, Math.round((rawReserve + exposureBuffer) * 0.72)));
+
+          const bankruptcyRisk = liquidity <= 0
+            ? 1
+            : Math.max(0, Math.min(1, (worstCaseRentHit + expectedRentExposure * 2 - p.cash) / Math.max(250, liquidity)));
+
+          return {
+            availableCash: p.cash,
+            totalNetWorth: fin.netWorth,
+            propertyPortfolioValue,
+            developmentValue,
+            mortgageLiabilities,
+            mortgageableEquity,
+            liquidity,
+            expectedIncomePerTurn: Math.round(expectedIncomePerTurn * 10) / 10,
+            expectedRentExposure: Math.round(expectedRentExposure * 10) / 10,
+            worstCaseRentHit,
+            emergencyReserve,
+            bankruptcyRisk: Math.round(bankruptcyRisk * 100) / 100
+          };
+        }
+
+        function computeAdaptiveProfile(playerId, fin, threats) {
+          const p = state.players[playerId];
+          const pers = getPersonalityProfile(p);
+          const baseCfg = getBaseDifficultyConfig();
+          const adaptiveStrength = pers.adaptiveBoost || 1.0;
+
+          let posture = 'balanced';
+          let reserve = fin.emergencyReserve;
+          let buyMult = pers.buyAggression;
+          let auctionMult = pers.auctionAggression;
+          let buildMult = pers.buildAggression;
+          let tradeFreq = pers.tradeFrequency;
+
+          const lowCash = p.cash < Math.max(180, reserve * 0.85);
+          const strongLead = threats.myRank === 1 && fin.totalNetWorth > threats.leaderNetWorth * 0.95 && threats.opponents.every(o => fin.totalNetWorth > o.netWorth * 1.22);
+          const trailing = threats.myRank > 1 && fin.totalNetWorth < threats.leaderNetWorth * 0.82;
+          const myMonopolies = getPlayerMonopolies(playerId);
+
+          if (lowCash || fin.bankruptcyRisk >= 0.55) {
+            // Even aggressive AI becomes conservative when cash/liquidity is dangerously low
+            posture = 'defensive';
+            reserve = Math.round(reserve * (1.22 * adaptiveStrength));
+            buyMult *= 0.82;
+            auctionMult *= 0.84;
+          } else if (pers.id === 'CONSERVATIVE_INVESTOR' && myMonopolies.length > 0 && p.cash > reserve * 1.5) {
+            // Conservative AI with a strong monopoly recognizes development opportunity
+            posture = 'development';
+            buildMult *= 1.30;
+          } else if (trailing && p.cash > reserve) {
+            // Trailing AI seeks calculated recovery via monopolies & trades
+            posture = 'recovery';
+            tradeFreq *= 1.35 * adaptiveStrength;
+            buyMult *= 1.10;
+            auctionMult *= 1.12;
+          } else if (strongLead) {
+            // Leading AI protects its advantage
+            posture = 'protect_lead';
+            reserve = Math.round(reserve * 1.15);
+            buildMult *= 1.12;
+          }
+
+          if (threats.maxThreat >= 60) {
+            // Increase emergency reserve when opponents have dangerous monopolies
+            reserve = Math.round(reserve * 1.12);
+          }
+
+          // Controlled strategic variation for Unpredictable Strategist (bounded, never irrational)
+          const jitter = pers.unpredictability > 0
+            ? (1 + (Math.random() * 2 - 1) * pers.unpredictability)
+            : 1;
+
+          return {
+            posture,
+            personality: pers,
+            difficulty: baseCfg,
+            effectiveReserve: Math.max(60, reserve),
+            buyMult: buyMult * jitter,
+            auctionMult: auctionMult * jitter,
+            buildMult,
+            tradeFreq,
+            tradeMargin: Math.max(0.82, baseCfg.tradeMargin + pers.tradeMarginOffset)
+          };
+        }
+
+        let lastExplainKey = '';
+        function explainDecision(playerId, text, type = 'info') {
+          if (!text || typeof pushActivityMessage !== 'function') return;
+          const key = `${playerId}:${text}`;
+          if (key === lastExplainKey) return;
+          lastExplainKey = key;
+          pushActivityMessage(text, type, { isAI: true });
+        }
+
+        function getGameStage() {
+          if (!state || !state.properties) return 'early';
+          const ownable = BOARD_SPACES.filter(s => s.type === 'property' || s.type === 'railroad' || s.type === 'utility');
+          const unowned = ownable.filter(s => state.properties[s.index] && state.properties[s.index].ownerId === null).length;
+          const unownedRatio = unowned / Math.max(1, ownable.length);
+          let totalHouses = 0;
+          let totalMonopolies = 0;
+          const active = (state.players || []).filter(pl => !pl.bankrupt);
+          active.forEach(pl => {
+            totalMonopolies += getPlayerMonopolies(pl.id).length;
+          });
+          ownable.forEach(s => {
+            const prop = state.properties[s.index];
+            if (prop) totalHouses += prop.hotel ? 5 : (prop.houses || 0);
+          });
+          if (unowned <= 4 || totalHouses >= 12 || active.length <= 2) return 'late';
+          if (unownedRatio < 0.45 || totalMonopolies >= 2) return 'mid';
+          return 'early';
+        }
+
+        // Isolated look-ahead simulation: never mutates real state or triggers transactions
+        function simulateAftermath(playerId, mutateSnapshotFn) {
+          if (!state || !state.players || !state.properties) return null;
+          const simPlayers = state.players.map(pl => ({
+            id: pl.id,
+            cash: pl.cash,
+            position: pl.position,
+            bankrupt: pl.bankrupt,
+            goojfCount: Array.isArray(pl.goojfCards) ? pl.goojfCards.length : 0
+          }));
+          const simProps = {};
+          Object.keys(state.properties).forEach(k => {
+            const pr = state.properties[k];
+            simProps[k] = { ownerId: pr.ownerId, houses: pr.houses || 0, hotel: Boolean(pr.hotel), mortgaged: Boolean(pr.mortgaged) };
+          });
+
+          mutateSnapshotFn(simPlayers, simProps);
+
+          const simOwnsMono = (pid, gKey) => {
+            if (!gKey || gKey === 'railroad' || gKey === 'utility' || !COLOR_GROUPS[gKey]) return false;
+            return getGroupSpaces(gKey).every(s => simProps[s.index] && simProps[s.index].ownerId === pid);
+          };
+
+          const me = simPlayers[playerId];
+          if (!me) return null;
+          let netWorth = me.cash;
+          let expectedIncome = 0;
+          let monopolies = 0;
+          Object.keys(COLOR_GROUPS).forEach(gKey => {
+            if (simOwnsMono(playerId, gKey)) monopolies++;
+          });
+          BOARD_SPACES.forEach(sp => {
+            const pr = simProps[sp.index];
+            if (!pr || pr.ownerId !== playerId) return;
+            netWorth += pr.mortgaged ? (sp.mortgage || 0) : (sp.price || 0);
+            if (pr.hotel) netWorth += (sp.houseCost || 0) * 2.5;
+            else if (pr.houses > 0) netWorth += (sp.houseCost || 0) * pr.houses * 0.5;
+            if (!pr.mortgaged && Array.isArray(sp.rents)) {
+              const rent = pr.hotel ? sp.rents[5] : (pr.houses > 0 ? sp.rents[pr.houses] : (simOwnsMono(playerId, sp.group) ? sp.rents[0] * 2 : sp.rents[0]));
+              expectedIncome += rent * getSpaceLandingProbability(sp.index);
+            }
+          });
+          return {
+            cash: me.cash,
+            netWorth: Math.round(netWorth),
+            monopolies,
+            expectedIncome: Math.round(expectedIncome * 10) / 10
+          };
+        }
+
+        function analyzeMatchState(playerId) {
+          const fin = analyzeFinancialState(playerId);
+          const threats = analyzeOpponents(playerId);
+          const adaptive = computeAdaptiveProfile(playerId, fin, threats);
+          const stage = getGameStage();
+          return { fin, threats, adaptive, stage };
+        }
+
+        function evaluateProperty(playerId, spaceIdx, matchCtx = null) {
+          const p = state.players[playerId];
+          const sp = BOARD_SPACES[spaceIdx];
+          if (!p || !sp || !sp.price) {
+            return { score: 0, strategicValue: 0, maxWillingPrice: 0, shouldBuy: false, completesMonopoly: false, blocksOpponentMonopoly: false };
+          }
+          const ctx = matchCtx || analyzeMatchState(playerId);
+          const { fin, threats, adaptive } = ctx;
+          const baseCfg = adaptive.difficulty;
+          const pers = adaptive.personality;
+
+          const landingProb = getSpaceLandingProbability(spaceIdx);
+          const tierMult = GROUP_STRATEGIC_TIER[sp.group] || 1.0;
+
+          let completesMonopoly = false;
+          let blocksOpponentMonopoly = false;
+          let myOwnedInGroup = 0;
+          let groupSize = 1;
+          let unownedInGroup = 0;
+
+          if (sp.group === 'railroad') {
+            const rrSpaces = BOARD_SPACES.filter(s => s.group === 'railroad');
+            groupSize = rrSpaces.length;
+            myOwnedInGroup = rrSpaces.filter(s => s.index !== spaceIdx && state.properties[s.index].ownerId === playerId).length;
+          } else if (sp.group === 'utility') {
+            const utSpaces = BOARD_SPACES.filter(s => s.group === 'utility');
+            groupSize = utSpaces.length;
+            myOwnedInGroup = utSpaces.filter(s => s.index !== spaceIdx && state.properties[s.index].ownerId === playerId).length;
+          } else if (sp.group && COLOR_GROUPS[sp.group]) {
+            const groupSpaces = getGroupSpaces(sp.group);
+            groupSize = groupSpaces.length;
+            const others = groupSpaces.filter(s => s.index !== spaceIdx);
+            myOwnedInGroup = others.filter(s => state.properties[s.index].ownerId === playerId).length;
+            unownedInGroup = others.filter(s => state.properties[s.index].ownerId === null).length;
+            completesMonopoly = others.length > 0 && myOwnedInGroup === others.length;
+
+            const otherOwners = new Set(others.map(s => state.properties[s.index].ownerId).filter(id => id !== null && id !== playerId));
+            blocksOpponentMonopoly = !completesMonopoly && otherOwners.size === 1 && others.every(s => state.properties[s.index].ownerId !== null);
+          }
+
+          // Expected rent & development ROI
+          const baseRent = Array.isArray(sp.rents) ? sp.rents[0] : (sp.group === 'railroad' ? 25 : 28);
+          const threeHouseRent = Array.isArray(sp.rents) && sp.rents[3] ? sp.rents[3] : baseRent * 4;
+          const devPotential = sp.houseCost ? (threeHouseRent / Math.max(1, sp.price + sp.houseCost * 3)) : 0.35;
+
+          // Count opponents behind this space within 2..12 steps
+          const activeOpps = state.players.filter(pl => !pl.bankrupt && pl.id !== playerId);
+          const opponentExposure = activeOpps.reduce((acc, opp) => acc + getForwardRollProbability(opp.position, spaceIdx), 0);
+
+          let mult = tierMult * adaptive.buyMult;
+          if (completesMonopoly) {
+            mult = Math.max(mult, (baseCfg.monopolyMult || 1.35) * (pers.monopolyHuntWeight / 1.1));
+          } else if (blocksOpponentMonopoly || threats.nearMonopolySpaces.has(spaceIdx)) {
+            mult = Math.max(mult, 1.24 * (pers.monopolyHuntWeight / 1.15));
+          } else if (sp.group === 'railroad') {
+            mult = Math.max(mult, 0.95 + myOwnedInGroup * 0.24);
+          } else if (sp.group === 'utility') {
+            mult = Math.max(mult, myOwnedInGroup === 1 ? 1.18 : 0.82);
+          } else if (myOwnedInGroup > 0) {
+            mult += 0.14 * myOwnedInGroup;
+          } else if (unownedInGroup === 0 && !completesMonopoly) {
+            // Group is already split among opponents -> lower strategic value unless blocking
+            mult *= 0.86;
+          }
+
+          const strategicValue = Math.round(sp.price * mult + devPotential * 45 + landingProb * 400 + opponentExposure * 60);
+          const remainingCashAfter = p.cash - sp.price;
+          const reserveFloor = completesMonopoly
+            ? Math.min(50, Math.round(adaptive.effectiveReserve * 0.3))
+            : Math.round(adaptive.effectiveReserve * (1 - pers.riskTolerance * 0.45));
+
+          const maxWillingPrice = Math.max(
+            0,
+            Math.min(
+              p.cash - (completesMonopoly ? 25 : Math.round(adaptive.effectiveReserve * 0.4)),
+              Math.round(sp.price * (mult * (adaptive.auctionMult / Math.max(0.5, adaptive.buyMult))))
+            )
+          );
+
+          const stage = ctx.stage || getGameStage();
+          const stageMult = stage === 'early' ? 1.06 : (stage === 'late' && !completesMonopoly && !blocksOpponentMonopoly ? 0.90 : 1.0);
+          const simBefore = p.cash >= sp.price ? simulateAftermath(playerId, () => {}) : null;
+          const simAfter = p.cash >= sp.price ? simulateAftermath(playerId, (sPlayers, sProps) => {
+            sPlayers[playerId].cash -= sp.price;
+            sProps[spaceIdx].ownerId = playerId;
+          }) : null;
+          const lookAheadIncomeGain = (simBefore && simAfter) ? Math.max(0, simAfter.expectedIncome - simBefore.expectedIncome) : 0;
+          const adjustedValue = Math.round(strategicValue * stageMult + lookAheadIncomeGain * 4);
+
+          const canAffordSafely = remainingCashAfter >= reserveFloor || completesMonopoly || blocksOpponentMonopoly;
+          const shouldBuy = p.cash >= sp.price && (
+            completesMonopoly ||
+            blocksOpponentMonopoly ||
+            (canAffordSafely && adjustedValue >= sp.price * (1.02 - baseCfg.buyThreshold * 0.15)) ||
+            (remainingCashAfter >= adaptive.effectiveReserve && Math.random() < baseCfg.buyThreshold)
+          );
+          if (!shouldBuy && p.cash >= sp.price && ctx.threats.maxThreat >= 55 && remainingCashAfter < reserveFloor) {
+            const dangerOpp = ctx.threats.mostDangerousId !== null ? state.players[ctx.threats.mostDangerousId] : null;
+            if (dangerOpp) {
+              explainDecision(playerId, `${p.name}: I am preserving cash because ${dangerOpp.name} owns developed properties.`, 'warning');
+            }
+          }
+
+          return {
+            score: strategicValue,
+            strategicValue,
+            maxWillingPrice,
+            shouldBuy,
+            completesMonopoly,
+            blocksOpponentMonopoly,
+            remainingCashAfter,
+            reserveFloor,
+            landingProb,
+            devPotential
+          };
+        }
+
+        function evaluateAuctionBid(playerId, m) {
+          const p = state.players[playerId];
+          const sp = BOARD_SPACES[m.spaceIdx];
+          const minBid = (m.highestBid || 0) + 1;
+          if (!p || p.bankrupt || !sp || m.highestBidderId === playerId || p.cash < minBid) {
+            return { action: 'pass', amount: 0 };
+          }
+          const ctx = analyzeMatchState(playerId);
+          const evalRes = evaluateProperty(playerId, m.spaceIdx, ctx);
+          const pendingLiability = (state.pendingDebt && state.pendingDebt.debtorId === playerId) ? (state.pendingDebt.amount || 0) : 0;
+          const safetyReserve = evalRes.completesMonopoly ? 40 : Math.floor(ctx.adaptive.effectiveReserve * 0.5);
+          const maxSafeCash = Math.max(0, p.cash - pendingLiability - safetyReserve);
+          const ceiling = Math.min(evalRes.maxWillingPrice, maxSafeCash, p.cash);
+
+          // Strategic denial bonus when an opponent bidder is 1 property away from completing this group
+          const denialBonus = evalRes.blocksOpponentMonopoly ? Math.round(sp.price * 0.14) : 0;
+          const finalCeiling = Math.min(maxSafeCash, p.cash, ceiling + denialBonus);
+
+          if (minBid <= finalCeiling) {
+            const step = minBid + Math.min(15, Math.max(0, Math.floor((finalCeiling - minBid) * 0.35)));
+            const amount = Math.min(finalCeiling, Math.max(minBid, step));
+            return { action: 'bid', amount, evalRes };
+          }
+          if ((m.highestBid || 0) >= sp.price * 0.65) {
+            explainDecision(playerId, `${p.name}: My maximum sensible bid (${fmtMoney(finalCeiling)}) has been reached. I am passing.`, 'info');
+          }
+          return { action: 'pass', amount: 0, evalRes };
+        }
+
+        function shouldLeaveJail(playerId) {
+          const p = state.players[playerId];
+          if (!p || !p.inJail) return { leave: false, method: 'roll' };
+          const ctx = analyzeMatchState(playerId);
+          const unownedLeft = BOARD_SPACES.filter(s => state.properties[s.index] && state.properties[s.index].ownerId === null).length;
+
+          // Late game when opponent monopolies are heavily built: safer to stay in Jail and collect rent!
+          if (unownedLeft <= 3 && ctx.fin.expectedRentExposure > 45 && p.jailTurns < 2) {
+            explainDecision(playerId, `${p.name}: Staying in Jail to avoid heavy opponent rent exposure.`, 'info');
+            return { leave: false, method: 'roll' };
+          }
+          if (p.goojfCards.length > 0 && (unownedLeft > 4 || p.jailTurns >= 2)) {
+            return { leave: true, method: 'card' };
+          }
+          if (p.cash >= 50 + ctx.adaptive.effectiveReserve && unownedLeft > 4) {
+            return { leave: true, method: 'pay' };
+          }
+          return { leave: false, method: 'roll' };
+        }
+
+        function evaluateTrade(playerId, tradeRecord) {
+          const fromP = state.players[tradeRecord.fromId];
+          const toP = state.players[tradeRecord.toId];
+          if (!fromP || !toP || !toP.isAI || toP.bankrupt || fromP.bankrupt) {
+            return { accept: false, reason: 'Invalid trade participants.' };
+          }
+          const ctx = analyzeMatchState(playerId);
+          const { adaptive } = ctx;
+
+          const propStrategicVal = (idx, forPlayerId) => {
+            const sp = BOARD_SPACES[idx];
+            const prop = state.properties[idx];
+            const base = prop.mortgaged ? Math.round(sp.price * 0.55) : sp.price;
+            const tier = GROUP_STRATEGIC_TIER[sp.group] || 1.0;
+            const rentBonus = sp.rents ? Math.round(sp.rents[sp.rents.length - 1] * 0.08) : 0;
+            let val = Math.round(base * tier) + rentBonus;
+            if (sp.group && sp.group !== 'railroad' && sp.group !== 'utility') {
+              const ownCount = getGroupSpaces(sp.group).filter(s => state.properties[s.index].ownerId === forPlayerId).length;
+              if (ownCount >= COLOR_GROUPS[sp.group].size - 1) val += Math.round(sp.price * 0.55);
+            }
+            return val;
+          };
+
+          let aiReceives = tradeRecord.offerCash + tradeRecord.offerGoojf * 50 +
+            tradeRecord.offerProps.reduce((s, i) => s + propStrategicVal(i, toP.id), 0);
+          let aiGives = tradeRecord.requestCash + tradeRecord.requestGoojf * 50 +
+            tradeRecord.requestProps.reduce((s, i) => s + propStrategicVal(i, toP.id), 0);
+
+          let aiCompletesMonopoly = false;
+          tradeRecord.offerProps.forEach(idx => {
+            const sp = BOARD_SPACES[idx];
+            if (sp.group && sp.group !== 'railroad' && sp.group !== 'utility') {
+              const ownCount = getGroupSpaces(sp.group).filter(s => state.properties[s.index].ownerId === toP.id).length;
+              if (ownCount >= COLOR_GROUPS[sp.group].size - 1) aiCompletesMonopoly = true;
+            }
+          });
+
+          let penalty = 0;
+          tradeRecord.requestProps.forEach(idx => {
+            const sp = BOARD_SPACES[idx];
+            if (sp.group && sp.group !== 'railroad' && sp.group !== 'utility') {
+              const oppCount = getGroupSpaces(sp.group).filter(s => state.properties[s.index].ownerId === fromP.id).length;
+              if (oppCount >= COLOR_GROUPS[sp.group].size - 1) penalty += Math.round(sp.price * 0.55);
+              if (playerOwnsMonopoly(toP.id, sp.group)) penalty += Math.round(sp.price * 0.80);
+            }
+          });
+
+          // Check if trade gives opponent a dangerous monopoly
+          let oppCompletesMonopoly = false;
+          tradeRecord.requestProps.forEach(idx => {
+            const sp = BOARD_SPACES[idx];
+            if (sp.group && sp.group !== 'railroad' && sp.group !== 'utility') {
+              const oppCount = getGroupSpaces(sp.group).filter(s => state.properties[s.index].ownerId === fromP.id).length;
+              if (oppCount >= COLOR_GROUPS[sp.group].size - 1) oppCompletesMonopoly = true;
+            }
+          });
+
+          // Isolated look-ahead simulation of post-trade state
+          const simBefore = simulateAftermath(toP.id, () => {});
+          const simAfter = simulateAftermath(toP.id, (sPlayers, sProps) => {
+            sPlayers[toP.id].cash = sPlayers[toP.id].cash - tradeRecord.requestCash + tradeRecord.offerCash;
+            sPlayers[fromP.id].cash = sPlayers[fromP.id].cash - tradeRecord.offerCash + tradeRecord.requestCash;
+            tradeRecord.offerProps.forEach(idx => { if (sProps[idx]) sProps[idx].ownerId = toP.id; });
+            tradeRecord.requestProps.forEach(idx => { if (sProps[idx]) sProps[idx].ownerId = fromP.id; });
+          });
+
+          const postCash = toP.cash - tradeRecord.requestCash + tradeRecord.offerCash;
+          const cashSafe = postCash >= adaptive.effectiveReserve || aiCompletesMonopoly;
+          const neededValue = Math.round((aiGives + penalty) * adaptive.tradeMargin);
+          const accept = cashSafe && aiReceives >= neededValue && (aiReceives > 0 || aiGives === 0);
+
+          let rejectReason = '';
+          let counterOffer = null;
+          if (!accept) {
+            if (oppCompletesMonopoly && !aiCompletesMonopoly) {
+              rejectReason = `I rejected the offer because it would give ${fromP.name} a monopoly.`;
+            } else if (!cashSafe) {
+              rejectReason = `I rejected the offer to protect my emergency cash reserve.`;
+            } else {
+              rejectReason = `I rejected the offer because the long-term strategic value is unfavorable.`;
+            }
+            // Generate a fair counteroffer if AI is not losing a monopoly and gap is negotiable
+            const givesOwnMono = tradeRecord.requestProps.some(idx => {
+              const sp = BOARD_SPACES[idx];
+              return sp.group && sp.group !== 'railroad' && sp.group !== 'utility' && playerOwnsMonopoly(toP.id, sp.group);
+            });
+            if (!givesOwnMono && tradeRecord.requestProps.length === 1 && aiReceives > 0 && aiReceives >= neededValue * 0.65) {
+              const extraCash = Math.max(25, Math.ceil((neededValue - aiReceives) / 10) * 10);
+              if (fromP.cash >= tradeRecord.offerCash + extraCash) {
+                counterOffer = {
+                  requestSpaceIdx: tradeRecord.requestProps[0],
+                  offerCash: tradeRecord.offerCash + extraCash
+                };
+              }
+            }
+          }
+
+          return {
+            accept,
+            aiReceives,
+            aiGives: aiGives + penalty,
+            postCash,
+            aiCompletesMonopoly,
+            oppCompletesMonopoly,
+            rejectReason,
+            counterOffer,
+            simDeltaNetWorth: (simBefore && simAfter) ? (simAfter.netWorth - simBefore.netWorth) : 0
+          };
+        }
+
+        function chooseBestManagementAction(playerId) {
+          const p = state.players[playerId];
+          const ctx = analyzeMatchState(playerId);
+          const { adaptive } = ctx;
+
+          // 1. Prioritize building houses/hotels on highest-ROI monopolies first (up to 3-house sweet spot, then hotel)
+          const monos = getPlayerMonopolies(playerId).slice().sort((a, b) => (GROUP_STRATEGIC_TIER[b] || 1) - (GROUP_STRATEGIC_TIER[a] || 1));
+          const buildReserve = Math.max(80, Math.round(adaptive.effectiveReserve / Math.max(0.7, adaptive.buildMult)));
+          for (const gKey of monos) {
+            const spaces = getGroupSpaces(gKey);
+            for (const sp of spaces) {
+              const check = canBuildOn(playerId, sp.index);
+              if (check.ok && p.cash >= check.cost + buildReserve) {
+                return { type: 'build', spaceIdx: sp.index };
+              }
+            }
+          }
+
+          // 2. Unmortgage highest-ROI mortgaged properties when cash comfortably exceeds reserve
+          const mortgaged = BOARD_SPACES
+            .filter(sp => state.properties[sp.index] && state.properties[sp.index].ownerId === playerId && state.properties[sp.index].mortgaged)
+            .sort((a, b) => (GROUP_STRATEGIC_TIER[b.group] || 1) - (GROUP_STRATEGIC_TIER[a.group] || 1));
+          for (const sp of mortgaged) {
+            const check = canUnmortgage(playerId, sp.index);
+            if (check.ok && p.cash >= check.cost + adaptive.effectiveReserve) {
+              return { type: 'unmortgage', spaceIdx: sp.index };
+            }
+          }
+
+          // 3. Strategic Trade Proposal (Ruthless Negotiator / Adaptive / Master Strategist seek 1-away monopolies)
+          const tradeProb = Math.min(0.85, adaptive.difficulty.tradeChance * adaptive.tradeFreq);
+          if (!state.aiTradedThisTurn && p.cash >= adaptive.effectiveReserve + 200 && Math.random() < tradeProb) {
+            const colorKeys = ['orange', 'red', 'lightblue', 'yellow', 'pink', 'green', 'brown', 'darkblue'];
+            for (const gKey of colorKeys) {
+              const spaces = getGroupSpaces(gKey);
+              const myOwned = spaces.filter(s => state.properties[s.index].ownerId === playerId);
+              const missing = spaces.filter(s => state.properties[s.index].ownerId !== playerId);
+              if (missing.length === 1 && myOwned.length === spaces.length - 1) {
+                const targetSp = missing[0];
+                const targetOwnerId = state.properties[targetSp.index].ownerId;
+                if (targetOwnerId !== null && targetOwnerId !== playerId && !state.players[targetOwnerId].bankrupt && !groupHasAnyBuildings(gKey)) {
+                  // Check if AI owns a non-monopoly property the target owner needs or values (for AI-to-AI swap)
+                  const swapCandidate = BOARD_SPACES.find(s => {
+                    const pr = state.properties[s.index];
+                    if (!pr || pr.ownerId !== playerId || pr.houses > 0 || pr.hotel) return false;
+                    if (s.group && s.group !== 'railroad' && s.group !== 'utility' && playerOwnsMonopoly(playerId, s.group)) return false;
+                    return s.price <= targetSp.price * 1.15;
+                  });
+                  const maxOffer = Math.min(p.cash - Math.round(adaptive.effectiveReserve * 0.75), Math.round(targetSp.price * (1.25 + (adaptive.personality.monopolyHuntWeight - 1) * 0.5)));
+                  if (state.players[targetOwnerId].isAI && swapCandidate && p.cash >= adaptive.effectiveReserve + 80) {
+                    const cashTopUp = Math.max(0, Math.min(p.cash - adaptive.effectiveReserve, targetSp.price - swapCandidate.price + 40));
+                    return { type: 'propose_trade', targetOwnerId, targetSp, offerCash: cashTopUp, offerProps: [swapCandidate.index] };
+                  }
+                  if (maxOffer >= targetSp.price) {
+                    return { type: 'propose_trade', targetOwnerId, targetSp, offerCash: maxOffer, offerProps: [] };
+                  }
+                }
+              }
+            }
+          }
+
+          return null;
+        }
+
+        function chooseBestDebtLiquidation(playerId) {
+          // Mortgage lowest-value non-monopoly properties first, preserving monopolies and high-traffic groups
+          const unmortgaged = BOARD_SPACES
+            .filter(sp => state.properties[sp.index] && state.properties[sp.index].ownerId === playerId && !state.properties[sp.index].mortgaged)
+            .map(sp => {
+              const isMono = sp.group && sp.group !== 'railroad' && sp.group !== 'utility' && playerOwnsMonopoly(playerId, sp.group);
+              const keepScore = (isMono ? 1000 : 0) + (GROUP_STRATEGIC_TIER[sp.group] || 1) * 100 + (sp.price || 0) * 0.1;
+              return { sp, keepScore };
+            })
+            .sort((a, b) => a.keepScore - b.keepScore);
+
+          for (const item of unmortgaged) {
+            const check = canMortgage(playerId, item.sp.index);
+            if (check.ok) return { type: 'mortgage', spaceIdx: item.sp.index };
+          }
+
+          // Sell buildings from lowest-ROI monopolies first
+          const built = BOARD_SPACES
+            .filter(sp => sp.type === 'property' && state.properties[sp.index].ownerId === playerId && (state.properties[sp.index].houses > 0 || state.properties[sp.index].hotel))
+            .sort((a, b) => (GROUP_STRATEGIC_TIER[a.group] || 1) - (GROUP_STRATEGIC_TIER[b.group] || 1));
+
+          for (const sp of built) {
+            const check = canSellBuilding(playerId, sp.index);
+            if (check.ok) return { type: 'sell_building', spaceIdx: sp.index };
+          }
+
+          return { type: 'bankrupt' };
+        }
+
+        return {
+          PERSONALITIES: AI_PERSONALITIES,
+          getPersonalityProfile,
+          getBaseDifficultyConfig,
+          getSpaceLandingProbability,
+          analyzeFinancialState,
+          analyzeOpponents,
+          computeAdaptiveProfile,
+          getGameStage,
+          simulateAftermath,
+          explainDecision,
+          analyzeMatchState,
+          evaluateProperty,
+          evaluateAuctionBid,
+          shouldLeaveJail,
+          evaluateTrade,
+          chooseBestManagementAction,
+          chooseBestDebtLiquidation
+        };
+      })();
+
+      function getAIConfig(playerId = null) {
+        if (playerId !== null && state && state.players && state.players[playerId]) {
+          const ctx = GrandmasterAI.analyzeMatchState(playerId);
+          return {
+            ...ctx.adaptive.difficulty,
+            reserve: ctx.adaptive.effectiveReserve,
+            tradeMargin: ctx.adaptive.tradeMargin,
+            personality: ctx.adaptive.personality.id,
+            posture: ctx.adaptive.posture
+          };
+        }
+        return GrandmasterAI.getBaseDifficultyConfig();
       }
 
       function scheduleAutoTurnAdvance() {
@@ -5967,8 +6856,6 @@
         if (!cur || cur.bankrupt) return;
 
         if (isOnlineMode()) {
-          // In online multiplayer, NEVER advance turns locally!
-          // Only the authoritative active player may send 'end_turn' to the server.
           const turnInfo = getAuthoritativeTurnInfo();
           if (!turnInfo.isMyTurn || !turnInfo.connectionReady || onlineState.busy) return;
           if (state.hasRolledThisTurn && !state.canRollAgain && (!state.pendingCardQueue || state.pendingCardQueue.length === 0)) {
@@ -5989,21 +6876,18 @@
           return;
         }
 
-        // If Speed Die Mr. Monopoly second move is pending and current landing resolved, execute it before advancing!
         if (state.pendingMrMonopolyMove && state.hasRolledThisTurn) {
           executeMrMonopolySecondMove(cur.id);
           return;
         }
 
-        // Only advance automatically once current player has rolled and has no doubles extra turn or queued card actions pending
         if (state.hasRolledThisTurn && !state.canRollAgain && (!state.pendingCardQueue || state.pendingCardQueue.length === 0)) {
-          // For AI, let AI finish any post-roll management steps first via scheduleAIStep()
           if (cur.isAI) return;
           const expectedSeq = state.turnSequenceId || 0;
           autoTurnTimerId = setTimeout(() => {
             if (isOnlineMode()) return;
             if (!state || state.paused || state.phase !== 'playing') return;
-            if ((state.turnSequenceId || 0) !== expectedSeq) return; // Guard against double advancement
+            if ((state.turnSequenceId || 0) !== expectedSeq) return;
             if (state.activeModal || state.pendingDebt || uiState.diceAnimating || uiState.movingToken) return;
             if (state.pendingCardQueue && state.pendingCardQueue.length > 0) return;
             if (state.hasRolledThisTurn && !state.canRollAgain) {
@@ -6022,7 +6906,6 @@
         if (isOnlineMode()) return;
         if (!state || state.paused || state.phase !== 'playing' || uiState.diceAnimating || uiState.movingToken) return;
 
-        // 1. Check if an AI player has a pending trade (e.g. after save/reload) and evaluate privately
         if (state.pendingTrade && state.pendingTrade.status === 'pending') {
           const toP = state.players[state.pendingTrade.toId];
           if (toP && toP.isAI && !toP.bankrupt) {
@@ -6031,7 +6914,6 @@
           }
         }
 
-        // 2. Check if activeModal belongs to an AI player
         if (state.activeModal) {
           const m = state.activeModal;
           if (m.type === 'buy' && state.players[m.playerId].isAI) {
@@ -6050,7 +6932,6 @@
               aiTimerId = setTimeout(() => {
                 aiDecideAuctionBid(bidderId, m, { auctionId: expectedAuctionId, decisionSeq: expectedSeq });
               }, delayMs);
-              // Strict bounded watchdog fallback (1.8s) so no AI can ever freeze the auction
               aiAuctionWatchdogId = setTimeout(() => {
                 const curM = state && state.activeModal;
                 if (!curM || curM.type !== 'auction') return;
@@ -6070,25 +6951,23 @@
             aiTimerId = setTimeout(() => {
               const sp = BOARD_SPACES[m.spaceIdx];
               const p = state.players[m.newOwnerId];
-              const cfg = getAIConfig();
+              const cfg = getAIConfig(m.newOwnerId);
               const fullCost = (sp.mortgage + Math.ceil(sp.mortgage / 10));
               resolveMortgageTransfer(p.cash >= fullCost + cfg.reserve);
             }, 750);
             return;
           }
           if (m.type === 'ai_trade_offer') {
-            return; // Waiting for Human to accept/reject AI's trade offer
+            return;
           }
           return;
         }
 
-        // 3. Check if pendingDebt belongs to an AI player
         if (state.pendingDebt && state.players[state.pendingDebt.debtorId].isAI) {
           aiTimerId = setTimeout(() => aiResolveDebt(state.pendingDebt.debtorId), 750);
           return;
         }
 
-        // 4. Current Player Turn (ONLY if current player is AI!)
         const cur = getActivePlayer();
         if (!cur || cur.bankrupt || !cur.isAI) return;
 
@@ -6099,16 +6978,14 @@
         if (!state || state.paused || state.phase !== 'playing') return;
         const p = state.players[playerId];
         if (!p || p.bankrupt || !p.isAI) return;
-        const cfg = getAIConfig();
 
-        // Step A: If in Jail and hasn't rolled yet
         if (p.inJail && !state.hasRolledThisTurn) {
-          if (p.goojfCards.length > 0) {
+          const jailDecision = GrandmasterAI.shouldLeaveJail(playerId);
+          if (jailDecision.leave && jailDecision.method === 'card') {
             useGoojfCardNow({ authToken: AI_TRADE_AUTH_TOKEN });
             return;
           }
-          const unownedLeft = BOARD_SPACES.filter(s => state.properties[s.index] && state.properties[s.index].ownerId === null).length;
-          if (p.cash >= 50 + cfg.reserve && unownedLeft > 4) {
+          if (jailDecision.leave && jailDecision.method === 'pay') {
             payJailFineNow({ authToken: AI_TRADE_AUTH_TOKEN });
             return;
           }
@@ -6116,125 +6993,80 @@
           return;
         }
 
-        // Step B: If hasn't rolled or can roll again (doubles), roll dice
         if (!state.hasRolledThisTurn || state.canRollAgain) {
           handleRollDice({ authToken: AI_TRADE_AUTH_TOKEN });
           return;
         }
 
-        // Step C: Post-roll smart management (unmortgage, build houses/hotels, optional trade)
         if (aiDoManagementStep(playerId)) {
-          return; // Performed one management action; next scheduled step will continue
+          return;
         }
 
-        // Step D: End turn cleanly
         handleEndTurn({ authToken: AI_TRADE_AUTH_TOKEN });
       }
 
       function aiDoManagementStep(playerId) {
-        if ((state.aiActionCount || 0) >= 12) return false; // Hard guard against infinite AI loops
+        if ((state.aiActionCount || 0) >= 12) return false;
         state.aiActionCount = (state.aiActionCount || 0) + 1;
         const p = state.players[playerId];
-        const cfg = getAIConfig();
+        const act = GrandmasterAI.chooseBestManagementAction(playerId);
+        if (!act) return false;
 
-        // 1. Unmortgage any mortgaged property if cash comfortably allows
-        const mortgaged = BOARD_SPACES.filter(sp => state.properties[sp.index] && state.properties[sp.index].ownerId === playerId && state.properties[sp.index].mortgaged);
-        for (const sp of mortgaged) {
-          const check = canUnmortgage(playerId, sp.index);
-          if (check.ok && p.cash >= check.cost + cfg.reserve) {
-            executeUnmortgage(playerId, sp.index, { authToken: AI_TRADE_AUTH_TOKEN });
+        if (act.type === 'build') {
+          executeBuild(playerId, act.spaceIdx, { authToken: AI_TRADE_AUTH_TOKEN });
+          return true;
+        }
+        if (act.type === 'unmortgage') {
+          executeUnmortgage(playerId, act.spaceIdx, { authToken: AI_TRADE_AUTH_TOKEN });
+          return true;
+        }
+        if (act.type === 'propose_trade') {
+          const targetOwner = state.players[act.targetOwnerId];
+          state.aiTradedThisTurn = true;
+          if (targetOwner.isAI) {
+            proposeTrade({
+              fromId: playerId,
+              toId: act.targetOwnerId,
+              offerCash: act.offerCash,
+              requestCash: 0,
+              offerProps: Array.isArray(act.offerProps) ? act.offerProps : [],
+              requestProps: [act.targetSp.index],
+              offerGoojf: 0,
+              requestGoojf: 0
+            }, { authToken: AI_TRADE_AUTH_TOKEN });
             return true;
           }
+          state.activeModal = {
+            type: 'ai_trade_offer',
+            fromId: playerId,
+            toId: act.targetOwnerId,
+            offerCash: act.offerCash,
+            requestSpaceIdx: act.targetSp.index
+          };
+          logEvent({
+            playerId,
+            action: 'Trade Offered (AI)',
+            category: 'trade',
+            subject: act.targetSp.name,
+            amount: act.offerCash,
+            otherPlayerId: act.targetOwnerId,
+            details: `${p.name} offered ${fmtMoney(act.offerCash)} to ${targetOwner.name} for ${act.targetSp.name}.`
+          });
+          render();
+          return true;
         }
-
-        // 2. Build houses/hotels evenly on completed monopolies (prioritize higher-ROI groups)
-        const monos = getPlayerMonopolies(playerId);
-        for (const gKey of monos) {
-          const spaces = getGroupSpaces(gKey);
-          for (const sp of spaces) {
-            const check = canBuildOn(playerId, sp.index);
-            if (check.ok && p.cash >= check.cost + cfg.reserve) {
-              executeBuild(playerId, sp.index, { authToken: AI_TRADE_AUTH_TOKEN });
-              return true;
-            }
-          }
-        }
-
-        // 3. Occasionally propose a strategic trade to a Human player if AI is 1 property shy of a monopoly
-        if (Math.random() < cfg.tradeChance && p.cash >= cfg.reserve + 250 && !state.aiTradedThisTurn) {
-          const colorKeys = ['orange', 'red', 'lightblue', 'pink', 'yellow', 'green', 'brown', 'darkblue'];
-          for (const gKey of colorKeys) {
-            const spaces = getGroupSpaces(gKey);
-            const myOwned = spaces.filter(s => state.properties[s.index].ownerId === playerId);
-            const missing = spaces.filter(s => state.properties[s.index].ownerId !== playerId);
-            if (missing.length === 1 && myOwned.length === spaces.length - 1) {
-              const targetSp = missing[0];
-              const targetOwnerId = state.properties[targetSp.index].ownerId;
-              if (targetOwnerId !== null && targetOwnerId !== playerId && !state.players[targetOwnerId].bankrupt && !groupHasAnyBuildings(gKey)) {
-                const targetOwner = state.players[targetOwnerId];
-                // AI-to-AI private automatic trade (zero human UI or controls)
-                if (targetOwner.isAI) {
-                  const offerPrice = Math.min(p.cash - cfg.reserve, Math.round(targetSp.price * 1.35));
-                  if (offerPrice >= targetSp.price) {
-                    state.aiTradedThisTurn = true;
-                    proposeTrade({
-                      fromId: playerId,
-                      toId: targetOwnerId,
-                      offerCash: offerPrice,
-                      requestCash: 0,
-                      offerProps: [],
-                      requestProps: [targetSp.index],
-                      offerGoojf: 0,
-                      requestGoojf: 0
-                    }, { authToken: AI_TRADE_AUTH_TOKEN });
-                    return true;
-                  }
-                } else {
-                const offerPrice = Math.min(p.cash - cfg.reserve, Math.round(targetSp.price * 1.35));
-                if (offerPrice >= targetSp.price) {
-                  state.aiTradedThisTurn = true;
-                  state.activeModal = {
-                    type: 'ai_trade_offer',
-                    fromId: playerId,
-                    toId: targetOwnerId,
-                    offerCash: offerPrice,
-                    requestSpaceIdx: targetSp.index
-                  };
-                  logEvent({
-                    playerId,
-                    action: 'Trade Offered (AI)',
-                    category: 'trade',
-                    subject: targetSp.name,
-                    amount: offerPrice,
-                    otherPlayerId: targetOwnerId,
-                    details: `${p.name} offered ${fmtMoney(offerPrice)} to ${state.players[targetOwnerId].name} for ${targetSp.name}.`
-                  });
-                  render();
-                  return true;
-                }
-                }
-              }
-            }
-          }
-        }
-
         return false;
       }
 
       function aiDecideBuy(playerId, spaceIdx) {
         const p = state.players[playerId];
         const sp = BOARD_SPACES[spaceIdx];
-        const cfg = getAIConfig();
-        if (p.cash < sp.price) {
+        if (!p || !sp || p.cash < sp.price) {
           declineCurrentProperty({ authToken: AI_TRADE_AUTH_TOKEN });
           return;
         }
-        const completesMonopoly = sp.group && sp.group !== 'railroad' && sp.group !== 'utility' &&
-          getGroupSpaces(sp.group).filter(s => s.index !== spaceIdx).every(s => state.properties[s.index].ownerId === playerId);
-        const blocksOpponent = sp.group && sp.group !== 'railroad' && sp.group !== 'utility' &&
-          getGroupSpaces(sp.group).filter(s => s.index !== spaceIdx && state.properties[s.index].ownerId !== null && state.properties[s.index].ownerId !== playerId).length >= (COLOR_GROUPS[sp.group].size - 1);
-
-        if (completesMonopoly || blocksOpponent || p.cash - sp.price >= cfg.reserve * 0.45 || Math.random() < cfg.buyThreshold) {
+        const evalRes = GrandmasterAI.evaluateProperty(playerId, spaceIdx);
+        if (evalRes.shouldBuy) {
           buyCurrentProperty({ authToken: AI_TRADE_AUTH_TOKEN });
         } else {
           declineCurrentProperty({ authToken: AI_TRADE_AUTH_TOKEN });
@@ -6250,56 +7082,9 @@
         if (curM.activeBidders[curM.turnBidderIdx] !== playerId) return { ok: false, reason: 'Not this AI bidder turn.' };
 
         try {
-          const p = state.players[playerId];
-          const sp = BOARD_SPACES[curM.spaceIdx];
-          const cfg = getAIConfig();
-          const minBid = (curM.highestBid || 0) + 1;
-
-          // Immediate pass if bankrupt, already highest bidder, or cannot afford minimum legal bid
-          if (!p || p.bankrupt || !sp || curM.highestBidderId === playerId || p.cash < minBid) {
-            return passAuctionTurn({ authToken: AI_TRADE_AUTH_TOKEN });
-          }
-
-          // Strategic valuation considering monopoly completion, blocking opponents, railroads/utilities & cash reserve
-          let mult = cfg.auctionMult || 1.05;
-          let completesMonopoly = false;
-          let blocksOpponentMonopoly = false;
-
-          if (sp.group === 'railroad') {
-            const ownedRRs = BOARD_SPACES.filter(s => s.group === 'railroad' && state.properties[s.index].ownerId === playerId).length;
-            mult = Math.max(mult, 0.95 + ownedRRs * 0.25);
-          } else if (sp.group === 'utility') {
-            const ownedUtils = BOARD_SPACES.filter(s => s.group === 'utility' && state.properties[s.index].ownerId === playerId).length;
-            mult = Math.max(mult, ownedUtils === 1 ? 1.25 : 0.85);
-          } else if (sp.group) {
-            const groupSpaces = getGroupSpaces(sp.group);
-            const otherSpaces = groupSpaces.filter(s => s.index !== curM.spaceIdx);
-            const myOwnedInGroup = otherSpaces.filter(s => state.properties[s.index].ownerId === playerId).length;
-            completesMonopoly = otherSpaces.length > 0 && myOwnedInGroup === otherSpaces.length;
-
-            // Check if another active player owns all other properties in this color group
-            const otherOwners = new Set(otherSpaces.map(s => state.properties[s.index].ownerId).filter(id => id !== null && id !== playerId));
-            if (!completesMonopoly && otherOwners.size === 1 && otherSpaces.every(s => state.properties[s.index].ownerId !== null)) {
-              blocksOpponentMonopoly = true;
-            }
-
-            if (completesMonopoly) mult = Math.max(mult, cfg.monopolyMult || 1.55);
-            else if (blocksOpponentMonopoly) mult = Math.max(mult, 1.25);
-            else if (myOwnedInGroup > 0) mult = Math.max(mult, 1.15);
-          }
-
-          const baseRent = Array.isArray(sp.rent) ? sp.rent[0] : (sp.rent || 0);
-          const rentBonus = baseRent >= 24 ? 15 : 0;
-          const maxVal = Math.round(sp.price * mult) + rentBonus;
-          const pendingLiability = (state.pendingDebt && state.pendingDebt.debtorId === playerId) ? (state.pendingDebt.amount || 0) : 0;
-          const safetyReserve = completesMonopoly ? 40 : Math.floor((cfg.reserve || 150) * 0.5);
-          const maxSafeCash = Math.max(0, p.cash - pendingLiability - safetyReserve);
-          const ceiling = Math.min(maxVal, maxSafeCash, p.cash);
-
-          if (minBid <= ceiling) {
-            const step = minBid + Math.min(15, Math.max(0, Math.floor((ceiling - minBid) * 0.35)));
-            const bidAmt = Math.min(ceiling, Math.max(minBid, step));
-            const res = placeAuctionBid(bidAmt, { authToken: AI_TRADE_AUTH_TOKEN });
+          const decision = GrandmasterAI.evaluateAuctionBid(playerId, curM);
+          if (decision.action === 'bid' && decision.amount > (curM.highestBid || 0)) {
+            const res = placeAuctionBid(decision.amount, { authToken: AI_TRADE_AUTH_TOKEN });
             if (!res || res.ok === false) {
               return passAuctionTurn({ authToken: AI_TRADE_AUTH_TOKEN });
             }
@@ -6321,27 +7106,17 @@
           return;
         }
 
-        // 1. Try mortgaging unimproved non-monopoly properties first, then monopoly ones
-        const owned = BOARD_SPACES.filter(sp => state.properties[sp.index] && state.properties[sp.index].ownerId === playerId && !state.properties[sp.index].mortgaged);
-        for (const sp of owned) {
-          const check = canMortgage(playerId, sp.index);
-          if (check.ok) {
-            executeMortgage(playerId, sp.index, { authToken: AI_TRADE_AUTH_TOKEN });
-            return;
-          }
+        const act = GrandmasterAI.chooseBestDebtLiquidation(playerId);
+        if (act.type === 'mortgage') {
+          const sp = BOARD_SPACES[act.spaceIdx];
+          if (sp) GrandmasterAI.explainDecision(playerId, `${p.name}: Mortgaging ${sp.name} to raise funds and protect my monopolies.`, 'warning');
+          executeMortgage(playerId, act.spaceIdx, { authToken: AI_TRADE_AUTH_TOKEN });
+          return;
         }
-
-        // 2. Try selling houses/hotels evenly
-        const built = BOARD_SPACES.filter(sp => sp.type === 'property' && state.properties[sp.index].ownerId === playerId && (state.properties[sp.index].houses > 0 || state.properties[sp.index].hotel));
-        for (const sp of built) {
-          const check = canSellBuilding(playerId, sp.index);
-          if (check.ok) {
-            executeSellBuilding(playerId, sp.index, { authToken: AI_TRADE_AUTH_TOKEN });
-            return;
-          }
+        if (act.type === 'sell_building') {
+          executeSellBuilding(playerId, act.spaceIdx, { authToken: AI_TRADE_AUTH_TOKEN });
+          return;
         }
-
-        // 3. No more liquid assets available -> declare bankruptcy
         declareBankruptcy({ authToken: AI_TRADE_AUTH_TOKEN });
       }
 
@@ -6350,56 +7125,31 @@
           ? state.pendingTrade
           : state.pendingTrade;
         if (!pt || pt.status !== 'pending') return { ok: false, reason: 'No pending trade for AI.' };
-        const fromP = state.players[pt.fromId];
         const toP = state.players[pt.toId];
-        if (!fromP || !toP || !toP.isAI || toP.bankrupt || fromP.bankrupt) {
+        if (!toP || !toP.isAI || toP.bankrupt) {
           return { ok: false, reason: 'Invalid AI trade recipient.' };
         }
-        const cfg = getAIConfig();
-
-        const propValue = (idx) => {
-          const sp = BOARD_SPACES[idx];
-          const prop = state.properties[idx];
-          const base = prop.mortgaged ? Math.round(sp.price * 0.55) : sp.price;
-          const rentBonus = sp.rents ? Math.round(sp.rents[sp.rents.length - 1] * 0.08) : 0;
-          return base + rentBonus;
-        };
-
-        let aiReceives = pt.offerCash + pt.offerGoojf * 50 + pt.offerProps.reduce((s, i) => s + propValue(i), 0);
-        let aiGives = pt.requestCash + pt.requestGoojf * 50 + pt.requestProps.reduce((s, i) => s + propValue(i), 0);
-
-        // Bonus if receiving properties completes an AI monopoly
-        let aiCompletesMonopoly = false;
-        pt.offerProps.forEach(idx => {
-          const sp = BOARD_SPACES[idx];
-          if (sp.group && sp.group !== 'railroad' && sp.group !== 'utility') {
-            const ownCount = getGroupSpaces(sp.group).filter(s => state.properties[s.index].ownerId === toP.id).length;
-            if (ownCount >= COLOR_GROUPS[sp.group].size - 1) {
-              aiReceives += Math.round(sp.price * 0.45);
-              aiCompletesMonopoly = true;
-            }
-          }
-        });
-
-        // Penalize giving away a property that completes the opponent's monopoly or breaks AI's own monopoly
-        let penalty = 0;
-        pt.requestProps.forEach(idx => {
-          const sp = BOARD_SPACES[idx];
-          if (sp.group && sp.group !== 'railroad' && sp.group !== 'utility') {
-            const oppCount = getGroupSpaces(sp.group).filter(s => state.properties[s.index].ownerId === fromP.id).length;
-            if (oppCount >= COLOR_GROUPS[sp.group].size - 1) penalty += Math.round(sp.price * 0.45);
-            if (playerOwnsMonopoly(toP.id, sp.group)) penalty += Math.round(sp.price * 0.65);
-          }
-        });
-
-        // Protect AI cash reserve unless completing a monopoly
-        const postCash = toP.cash - pt.requestCash + pt.offerCash;
-        const cashSafe = postCash >= cfg.reserve || aiCompletesMonopoly;
-
-        if (cashSafe && aiReceives >= (aiGives + penalty) * cfg.tradeMargin && (aiReceives > 0 || aiGives === 0)) {
+        const evalRes = GrandmasterAI.evaluateTrade(pt.toId, pt);
+        if (evalRes.accept) {
           return acceptTrade({ tradeId: pt.id, responderId: toP.id, authToken: AI_TRADE_AUTH_TOKEN });
         } else {
-          return rejectTrade({ tradeId: pt.id, responderId: toP.id, authToken: AI_TRADE_AUTH_TOKEN });
+          if (evalRes.rejectReason) {
+            GrandmasterAI.explainDecision(toP.id, `${toP.name}: ${evalRes.rejectReason}`, 'info');
+          }
+          const rej = rejectTrade({ tradeId: pt.id, responderId: toP.id, authToken: AI_TRADE_AUTH_TOKEN });
+          const fromP = state.players[pt.fromId];
+          if (evalRes.counterOffer && fromP && !fromP.isAI && !state.activeModal && !state.aiTradedThisTurn) {
+            state.aiTradedThisTurn = true;
+            state.activeModal = {
+              type: 'ai_trade_offer',
+              fromId: toP.id,
+              toId: fromP.id,
+              offerCash: evalRes.counterOffer.offerCash,
+              requestSpaceIdx: evalRes.counterOffer.requestSpaceIdx
+            };
+            render();
+          }
+          return rej;
         }
       }
 
@@ -6591,6 +7341,7 @@
                       <option value="easy" ${uiState.setupDifficulty === 'easy' ? 'selected' : ''}>Easy AI – Beginner Friendly</option>
                       <option value="medium" ${uiState.setupDifficulty === 'medium' ? 'selected' : ''}>Medium AI – Balanced Strategy</option>
                       <option value="hard" ${uiState.setupDifficulty === 'hard' ? 'selected' : ''}>Hard AI – Advanced Strategy</option>
+                      <option value="grandmaster" ${uiState.setupDifficulty === 'grandmaster' ? 'selected' : ''}>Grandmaster AI – Adaptive Personalities</option>
                     </select>
                   </div>
                   <div class="space-y-1.5">
@@ -6918,9 +7669,10 @@
         const humanCanRoll = isOnlineMode() ? turnInfo.canRoll : (canRoll && !p.isAI);
         const humanCanUseJailAction = isOnlineMode() ? (turnInfo.isMyTurn && turnInfo.connectionReady && !state.paused && !state.hasRolledThisTurn && !onlineState.busy) : (!state.paused && !p.isAI);
 
+        const rollBtnDiceSvg = `<svg style="width:clamp(12px,2.2cqi,18px);height:clamp(12px,2.2cqi,18px);flex-shrink:0;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="#ffffff"/><circle cx="8" cy="8" r="1.6" fill="#059669"/><circle cx="16" cy="8" r="1.6" fill="#059669"/><circle cx="12" cy="12" r="1.6" fill="#059669"/><circle cx="8" cy="16" r="1.6" fill="#059669"/><circle cx="16" cy="16" r="1.6" fill="#059669"/></svg>`;
         const centerHtml = `
           <div class="board-center">
-            <!-- UPPER SIDE: Classic Title + Chance Deck Indicator -->
+            <!-- UPPER SIDE: Clean Brand Card + Chance Deck Pill -->
             <div class="center-top-row">
               <div class="center-logo-box">
                 <img src="${getGameLogoSrc()}" alt="Reven Monopoly" class="center-logo-img" />
@@ -6930,60 +7682,60 @@
                 </div>
               </div>
 
-              <div class="center-deck-pill bg-orange-50/95 border border-orange-300">
+              <div class="center-deck-pill bg-orange-50 border border-orange-200">
                 <div class="center-deck-icon">${getBoardIconSVG('chance', 22)}</div>
                 <div class="text-left">
-                  <div class="center-deck-title text-orange-900">Chance</div>
+                  <div class="center-deck-title text-orange-800">Chance</div>
                   <div class="center-deck-sub text-orange-700">${state.chanceDeck.length} cards</div>
                 </div>
               </div>
             </div>
 
-            <!-- MIDDLE: Ludo-Style Turn & Animated Dice Hub -->
+            <!-- MIDDLE: Minimalist Player Turn & Dice Hub -->
             <div class="center-hub-card">
               <div class="center-turn-header">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span style="width:clamp(14px, 3cqi, 24px); height:clamp(14px, 3cqi, 24px); display:inline-flex; flex-shrink:0;">${renderTokenSVG(p.color.hex, 24)}</span>
+                  <span style="width:clamp(16px, 3.2cqi, 26px); height:clamp(16px, 3.2cqi, 26px); display:inline-flex; flex-shrink:0;">${renderTokenSVG(p.color.hex, 26)}</span>
                   <div class="min-w-0 text-left">
                     <div class="center-player-name truncate">
-                      ${escapeHtml(p.name)}'s Turn
-                      <span class="ml-1 px-1 py-0.2 rounded text-[7px] sm:text-[9px] font-bold uppercase ${p.isAI ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${p.isAI ? 'AI' : 'Human'}</span>
+                      ${escapeHtml(p.name)}&rsquo;s Turn
+                      ${p.isAI ? '<span class="ml-1 px-1.5 py-0.5 rounded-full text-[7px] sm:text-[9px] font-bold uppercase bg-emerald-100 text-emerald-800">AI</span>' : ''}
                     </div>
                     <div class="center-turn-meta">Turn ${state.turnNumber} • Round ${state.roundNumber}</div>
                   </div>
                 </div>
                 <div class="flex items-center gap-1 flex-shrink-0">
                   ${state.canRollAgain ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[8px] sm:text-[10px] font-black uppercase">Doubles!</span>' : ''}
-                  <span class="center-cash-pill">${fmtMoney(p.cash)}</span>
+                  <span class="center-cash-pill"><span aria-hidden="true">💰</span>${fmtMoney(p.cash)}</span>
                 </div>
               </div>
 
-              <!-- Ludo-Style Animated Dice Display (+ Optional Speed Die) -->
-              <div class="center-dice-row ${humanCanRoll ? 'dice-clickable' : ''}" ${humanCanRoll ? 'data-action="roll-dice" title="Click to Roll Dice"' : ''}>
-                ${renderDie(shownDice[0])}
-                <span class="font-black text-slate-400" style="font-size:clamp(10px, 2cqi, 16px);">+</span>
-                ${renderDie(shownDice[1])}
-                ${isAdvRuleOn('speedDie') && !p.inJail ? `
-                  <span class="font-black text-amber-500" style="font-size:clamp(10px, 2cqi, 16px);">+</span>
-                  <div class="speed-die-face ${uiState.diceAnimating ? 'rolling' : ''}" title="Speed Die">
-                    <span style="font-size:clamp(9px, 2.2cqi, 17px);">${(uiState.diceAnimating ? uiState.displaySpeedDie : (state.lastSpeedDie || '1')) === 'MR_MONOPOLY' ? '🎩' : ((uiState.diceAnimating ? uiState.displaySpeedDie : (state.lastSpeedDie || '1')) === 'BUS' ? '🚌' : (uiState.diceAnimating ? uiState.displaySpeedDie : (state.lastSpeedDie || '1')))}</span>
-                    <span style="font-size:clamp(4.5px, 0.85cqi, 7px); text-transform:uppercase; margin-top:1px;">Speed</span>
+              <!-- Animated Dice Display (+ Optional Speed Die) -->
+              <div class="center-dice-box">
+                <div class="center-dice-row ${humanCanRoll ? 'dice-clickable' : ''}" ${humanCanRoll ? 'data-action="roll-dice" title="Click to Roll Dice"' : ''}>
+                  ${renderDie(shownDice[0])}
+                  ${renderDie(shownDice[1])}
+                  ${isAdvRuleOn('speedDie') && !p.inJail ? `
+                    <div class="speed-die-face ${uiState.diceAnimating ? 'rolling' : ''}" title="Speed Die">
+                      <span style="font-size:clamp(9px, 2.2cqi, 17px);">${(uiState.diceAnimating ? uiState.displaySpeedDie : (state.lastSpeedDie || '1')) === 'MR_MONOPOLY' ? '🎩' : ((uiState.diceAnimating ? uiState.displaySpeedDie : (state.lastSpeedDie || '1')) === 'BUS' ? '🚌' : (uiState.diceAnimating ? uiState.displaySpeedDie : (state.lastSpeedDie || '1')))}</span>
+                      <span style="font-size:clamp(4.5px, 0.85cqi, 7px); text-transform:uppercase; margin-top:1px;">Speed</span>
+                    </div>
+                  ` : ''}
+                  <div class="center-total-box">
+                    <div class="center-total-label">${uiState.diceAnimating ? 'Rolling' : 'Result'}</div>
+                    <div class="center-total-num">${uiState.diceAnimating ? '...' : state.lastDiceTotal}</div>
                   </div>
-                ` : ''}
-                <div class="center-total-box">
-                  <div class="center-total-label">${uiState.diceAnimating ? 'Rolling' : 'Result'}</div>
-                  <div class="center-total-num">${uiState.diceAnimating ? '...' : state.lastDiceTotal}</div>
                 </div>
               </div>
 
               ${isAdvRuleOn('advancedJail') && p.inJail ? `
-                <div class="w-full px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-center" style="font-size:clamp(7px, 1.2cqi, 10px);">
+                <div class="w-full px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-center" style="font-size:clamp(7px, 1.2cqi, 10px);">
                   <strong class="text-amber-900">Jail Strategy (Attempt ${p.jailTurns + 1} of 3):</strong>
                   <span class="text-amber-800">You may still collect rent, trade, mortgage & bid in auctions while in Jail.</span>
                 </div>
               ` : ''}
 
-              <!-- Latest Activity Notification -->
+              <!-- Latest Activity Notification Pill -->
               <div class="center-status-box">
                 <p class="center-status-text">${escapeHtml(state.statusMessage)}</p>
               </div>
@@ -7028,8 +7780,9 @@
                     ` : ''}
                   ` : ''}
 
-                  <button data-action="roll-dice" ${!humanCanRoll ? 'disabled' : ''} ${!humanCanRoll && turnInfo.reason ? `title="${escapeHtml(turnInfo.reason)}"` : ''} class="center-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
-                    ${(isOnlineMode() && onlineState.busy) ? 'Syncing...' : (p.inJail ? 'Roll Doubles' : (state.canRollAgain ? 'Roll Again' : 'Roll Dice'))}
+                  <button data-action="roll-dice" ${!humanCanRoll ? 'disabled' : ''} ${!humanCanRoll && turnInfo.reason ? `title="${escapeHtml(turnInfo.reason)}"` : ''} class="center-btn center-btn-primary flex-1 inline-flex items-center justify-center gap-1.5">
+                    ${rollBtnDiceSvg}
+                    <span>${(isOnlineMode() && onlineState.busy) ? 'Syncing...' : (p.inJail ? 'Roll Doubles' : (state.canRollAgain ? 'Roll Again' : 'Roll Dice'))}</span>
                   </button>
 
                   ${state.hasRolledThisTurn && !state.canRollAgain && !state.activeModal && !state.pendingDebt ? (
@@ -7053,18 +7806,18 @@
               `}
             </div>
 
-            <!-- LOWER SIDE: Community Chest Deck Indicator + Bank Inventory -->
+            <!-- LOWER SIDE: Community Chest Deck Pill + Bank Inventory Pill -->
             <div class="center-top-row">
-              <div class="center-deck-pill bg-sky-50/95 border border-sky-300">
+              <div class="center-deck-pill bg-white border border-slate-200">
                 <div class="center-deck-icon">${getBoardIconSVG('chest', 22)}</div>
                 <div class="text-left">
-                  <div class="center-deck-title text-sky-900">Community Chest</div>
-                  <div class="center-deck-sub text-sky-700">${state.chestDeck.length} cards</div>
+                  <div class="center-deck-title text-slate-900">Community Chest</div>
+                  <div class="center-deck-sub text-slate-500">${state.chestDeck.length} cards</div>
                 </div>
               </div>
 
-              <div class="center-bank-bar" style="width:auto; gap:1.4cqi;">
-                <span>Bank: <strong class="text-emerald-700">∞</strong></span>
+              <div class="center-bank-bar" style="width:auto; gap:1.3cqi;">
+                <span class="inline-flex items-center gap-1"><span aria-hidden="true">🏛️</span> Bank: <strong class="text-emerald-700">∞</strong></span>
                 <span class="inline-flex items-center gap-0.5"><span class="bldg-icon-wrap">${getBoardIconSVG('house', 12)}</span> <strong>${isAdvRuleOn('buildingShortage') ? `${state.bank.houses}/32` : '∞'}</strong></span>
                 <span class="inline-flex items-center gap-0.5"><span class="bldg-icon-wrap">${getBoardIconSVG('hotel', 12)}</span> <strong>${isAdvRuleOn('buildingShortage') ? `${state.bank.hotels}/12` : '∞'}</strong></span>
               </div>
@@ -8176,6 +8929,7 @@
                     <option value="easy" ${state.settings.aiDifficulty === 'easy' ? 'selected' : ''}>Easy AI</option>
                     <option value="medium" ${(state.settings.aiDifficulty || 'medium') === 'medium' ? 'selected' : ''}>Medium AI</option>
                     <option value="hard" ${state.settings.aiDifficulty === 'hard' ? 'selected' : ''}>Hard AI</option>
+                    <option value="grandmaster" ${state.settings.aiDifficulty === 'grandmaster' ? 'selected' : ''}>Grandmaster AI</option>
                   </select>
                 </div>
 
@@ -9966,8 +10720,9 @@
         if (uiState.boardZoomed && uiState.activeTab === 'board') {
           root.innerHTML = `
             <div id="board-zoom-overlay" class="board-zoom-overlay">
-              <button id="btn-exit-board-zoom" type="button" data-action="toggle-board-zoom" class="board-zoom-exit-btn px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black shadow-lg cursor-pointer inline-flex items-center gap-1.5 border border-white/20">
-                <span aria-hidden="true">↩</span><span>Exit Zoom</span>
+              <button id="btn-exit-board-zoom" type="button" data-action="toggle-board-zoom" class="board-zoom-exit-btn px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-lg cursor-pointer inline-flex items-center gap-2 border border-slate-700/60">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                <span>Exit Zoom</span>
               </button>
               <div class="flex justify-center w-full">${renderBoard()}</div>
             </div>
@@ -10649,7 +11404,7 @@
         resolveLanding, drawCard, executeDrawnCard,
         initTradeDraft, validateTradeOffer, proposeTrade, acceptTrade, rejectTrade,
         advanceToNextPlayer, saveGameToStorage, loadGameFromStorage,
-        aiDecideBuy, aiDecideAuctionBid, aiResolveDebt, aiEvaluateTradeOffer,
+        AI_PERSONALITIES, GrandmasterAI, getAIConfig, aiDecideBuy, aiDecideAuctionBid, aiResolveDebt, aiEvaluateTradeOffer,
         startTurnSelectionRound, evaluateTurnSelectionRanks,
         processPendingCardQueue, handleRollDice, handleEndTurn, scheduleAutoTurnAdvance, validateBoardTextFit,
         DEFAULT_ADVANCED_RULES, ADVANCED_RULES_CATALOG, SPEED_DIE_FACES, isAdvRuleOn,
