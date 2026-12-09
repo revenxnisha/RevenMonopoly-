@@ -1644,7 +1644,7 @@
       }
 
       function getAuthoritativeOnlineSeatId() {
-        if (!isOnlineMode()) return null;
+        if (!onlineState.active || !onlineState.gameId || !onlineState.playerToken) return null;
         if (onlineState.room && Object.prototype.hasOwnProperty.call(onlineState.room, 'mySeatId')) {
           return (onlineState.room.mySeatId !== null && onlineState.room.mySeatId !== undefined)
             ? onlineState.room.mySeatId
@@ -7745,7 +7745,7 @@
                   ` : (isOnlineTS && !isMyOnlineRoll ? `
                     <div class="text-xs font-bold text-amber-700 animate-pulse">⏳ Waiting for ${escapeHtml(activeEntry.name)} to roll...</div>
                   ` : `
-                    <button data-action="turn-sel-roll" ${(ts.rolling || (isOnlineTS && onlineState.busy)) ? 'disabled' : ''} class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm disabled:opacity-40 cursor-pointer">
+                    <button type="button" data-action="turn-sel-roll" ${(ts.rolling || (isOnlineTS && onlineState.busy)) ? 'disabled' : ''} class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md disabled:opacity-40 cursor-pointer">
                       ${(ts.rolling || (isOnlineTS && onlineState.busy)) ? 'Rolling...' : `Roll Dice (${escapeHtml(activeEntry.name)})`}
                     </button>
                   `)}
@@ -7827,7 +7827,7 @@
                     ${isOnlineTS ? 'Leave Room' : 'Back'}
                   </button>
                   ${(!isOnlineTS || isOnlineHost) ? `
-                    <button data-action="turn-sel-start" ${(isOnlineTS && onlineState.busy) ? 'disabled' : ''} class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-md disabled:opacity-50 cursor-pointer">
+                    <button type="button" data-action="turn-sel-start" ${(isOnlineTS && onlineState.busy) ? 'disabled' : ''} class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-md disabled:opacity-50 cursor-pointer">
                       ${(isOnlineTS && onlineState.busy) ? 'Starting...' : 'START GAME'}
                     </button>
                   ` : `
