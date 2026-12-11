@@ -180,6 +180,128 @@
       color: var(--text-muted);
     }
 
+    /* Update 2.25: Minimalist Header Three-Dot Utility Menu */
+    .utility-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .utility-menu-trigger {
+      width: 34px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border-ui);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .utility-menu-trigger:hover {
+      background: var(--bg-subtle);
+    }
+    .utility-menu-trigger[aria-expanded="true"] {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    html[data-theme="dark"] .utility-menu-trigger[aria-expanded="true"] {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+    @keyframes utilityMenuIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .utility-menu-panel {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 320px;
+      max-height: min(76vh, 620px);
+      overflow-y: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.08);
+      padding: 12px;
+      z-index: 60;
+      animation: utilityMenuIn 0.16s ease-out;
+    }
+    html[data-theme="dark"] .utility-menu-panel {
+      background: #0a0a0a !important;
+      color: #ffffff !important;
+      border-color: #3f3f46 !important;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.72) !important;
+    }
+    .utility-menu-section {
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .utility-menu-section:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+    html[data-theme="dark"] .utility-menu-section {
+      border-bottom-color: #27272a;
+    }
+    .utility-menu-section-title {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+    html[data-theme="dark"] .utility-menu-section-title {
+      color: #a1a1aa;
+    }
+    .utility-menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 36px;
+      padding: 5px 6px;
+      border-radius: 10px;
+    }
+    .utility-menu-row:hover {
+      background: #f8fafc;
+    }
+    html[data-theme="dark"] .utility-menu-row:hover {
+      background: #18181b;
+    }
+    .utility-menu-mobile-backdrop {
+      display: none;
+    }
+    @media (max-width: 640px) {
+      .utility-menu-mobile-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(2px);
+        z-index: 55;
+      }
+      .utility-menu-panel {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        top: auto;
+        width: auto;
+        max-height: 78vh;
+        border-radius: 20px;
+        padding: 14px;
+        z-index: 60;
+      }
+    }
+
     /* Home Screen Side-by-Side Primary Action Row (Zero Text Clipping) */
     .home-primary-actions-row {
       display: flex;
@@ -2327,6 +2449,134 @@
         `;
       }
 
+      function renderUtilityMenuPanel() {
+        if (!uiState.utilityMenuOpen || !state) return '';
+        const currCode = getActiveCurrencyCode();
+        const isOnline = isOnlineMode();
+        const achList = Array.isArray(ACHIEVEMENTS_CATALOG) ? ACHIEVEMENTS_CATALOG : [];
+        const achUnlocked = typeof loadAchievementsStore === 'function'
+          ? Object.keys((loadAchievementsStore() || {}).unlocked || {}).length
+          : 0;
+        const savePillText = uiState.saveStatus === 'saving'
+          ? 'Saving...'
+          : uiState.saveStatus === 'saved'
+            ? '✓ Saved'
+            : uiState.saveStatus === 'failed'
+              ? '⚠ Save failed'
+              : 'Auto-save ready';
+        const savePillCls = uiState.saveStatus === 'saving'
+          ? 'bg-amber-50 text-amber-700 border-amber-200'
+          : uiState.saveStatus === 'saved'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : uiState.saveStatus === 'failed'
+              ? 'bg-red-50 text-red-700 border-red-200'
+              : 'bg-slate-100 text-slate-600 border-slate-200';
+
+        return `
+          <div class="utility-menu-mobile-backdrop" data-action="close-utility-menu" aria-hidden="true"></div>
+          <div id="utility-menu-panel" class="utility-menu-panel" role="menu" aria-label="Game Utility Menu">
+            <div class="flex items-center justify-between px-1 pb-2 border-b border-slate-100">
+              <span class="text-xs font-black tracking-tight text-slate-900">Game Controls & Menu</span>
+              <button type="button" data-action="close-utility-menu" aria-label="Close menu" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer inline-flex items-center justify-center">✕</button>
+            </div>
+
+            <!-- 1. Appearance and Display -->
+            <div class="utility-menu-section">
+              <div class="utility-menu-section-title">Appearance and Display</div>
+              <div class="utility-menu-row">
+                <span class="text-xs font-bold">🎨 Property Style</span>
+                <button type="button" data-action="toggle-cosmetic-style" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${uiState.cosmeticStyle === 'premium' ? 'bg-amber-600 text-white' : 'bg-slate-200 text-slate-800'}">
+                  ${uiState.cosmeticStyle === 'premium' ? '✨ Premium' : 'Classic'}
+                </button>
+              </div>
+              <div class="utility-menu-row">
+                <span class="text-xs font-bold">🎞️ Animations</span>
+                <button type="button" data-action="toggle-animations" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${state.settings.animations ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-700'}">
+                  ${state.settings.animations ? 'ON' : 'OFF'}
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Currency and Language -->
+            <div class="utility-menu-section">
+              <div class="utility-menu-section-title">Currency and Language</div>
+              <div class="utility-menu-row">
+                <label for="menu-currency-select" class="text-xs font-bold">💱 ${t('currency')}</label>
+                <select id="menu-currency-select" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold max-w-[165px]">
+                  ${Object.values(CURRENCY_MODES).map(m => `<option value="${m.code}" ${currCode === m.code ? 'selected' : ''}>${m.label}</option>`).join('')}
+                </select>
+              </div>
+              <div class="utility-menu-row">
+                <label for="menu-language-select" class="text-xs font-bold">🌐 ${t('language')}</label>
+                <select id="menu-language-select" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold max-w-[165px]">
+                  ${LANGUAGE_MODES.map(m => `<option value="${m.code}" ${uiState.language === m.code ? 'selected' : ''}>${m.label}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <!-- 3. Game Preferences -->
+            <div class="utility-menu-section">
+              <div class="utility-menu-section-title">Game Preferences</div>
+              <div class="utility-menu-row">
+                <span class="text-xs font-bold">🎉 Celebrations</span>
+                <button type="button" data-action="toggle-confetti" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${uiState.confettiEnabled ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'}">
+                  ${uiState.confettiEnabled ? 'ON' : 'OFF'}
+                </button>
+              </div>
+              <div class="utility-menu-row">
+                <span class="text-xs font-bold">${state.settings.sound ? '🔊' : '🔇'} Sound Effects</span>
+                <button type="button" data-action="toggle-sound" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${state.settings.sound ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-700'}">
+                  ${state.settings.sound ? 'ON' : 'OFF'}
+                </button>
+              </div>
+              <div class="utility-menu-row">
+                <span class="text-xs font-bold">🎓 Tutorial Mode</span>
+                <button type="button" data-action="toggle-tutorial" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${uiState.tutorialMode ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'}">
+                  ${uiState.tutorialMode ? 'ON' : 'OFF'}
+                </button>
+              </div>
+              ${!isOnline ? `
+                <div class="utility-menu-row">
+                  <label for="menu-difficulty-select" class="text-xs font-bold">🤖 AI Difficulty</label>
+                  <select id="menu-difficulty-select" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold">
+                    <option value="easy" ${state.settings.aiDifficulty === 'easy' ? 'selected' : ''}>Easy AI</option>
+                    <option value="medium" ${(state.settings.aiDifficulty || 'medium') === 'medium' ? 'selected' : ''}>Medium AI</option>
+                    <option value="hard" ${state.settings.aiDifficulty === 'hard' ? 'selected' : ''}>Hard AI</option>
+                    <option value="grandmaster" ${state.settings.aiDifficulty === 'grandmaster' ? 'selected' : ''}>Grandmaster AI</option>
+                  </select>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- 4. Game Management -->
+            <div class="utility-menu-section">
+              <div class="utility-menu-section-title flex items-center justify-between">
+                <span>Game Management</span>
+                <span id="save-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${savePillCls}">${savePillText}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 pt-1">
+                <button type="button" data-action="save-game" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer text-left">💾 Save Game</button>
+                <button type="button" data-action="open-saved-games-ingame" class="px-2.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold cursor-pointer text-left">📂 Saved Games</button>
+                <button type="button" data-action="open-achievements" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold cursor-pointer text-left">🏆 Achievements (${achUnlocked}/${achList.length || 10})</button>
+                <button type="button" data-action="open-stats" class="px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-bold cursor-pointer text-left">📊 Match Stats</button>
+                <button type="button" data-action="open-settings" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer text-left">⚙️ ${t('settings')}</button>
+                <button type="button" data-action="restart-same" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer text-left">🔄 Restart Match</button>
+                <button type="button" data-action="exit-home" class="col-span-2 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-extrabold cursor-pointer text-center">🏠 Save & Return Home</button>
+              </div>
+            </div>
+
+            <!-- 5. Help and Rules -->
+            <div class="utility-menu-section">
+              <div class="utility-menu-section-title">Help and Rules</div>
+              <button type="button" data-action="open-rules" class="w-full px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer flex items-center justify-between">
+                <span>📖 Official Classic ${t('rules')}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
       const FULL_PHRASE_MAP = {"MONOPOLY": {"hi": "मोनोपॉली", "ur": "مونوپولی", "es": "MONOPOLY", "fr": "MONOPOLY"}, "Classic Edition": {"hi": "क्लासिक एडिशन", "ur": "کلاسک ایڈیشن", "es": "Edición Clásica", "fr": "Édition Classique"}, "Classic Edition • 2–4 Players • Human & AI": {"hi": "क्लासिक एडिशन • 2–4 खिलाड़ी • मानव और AI", "ur": "کلاسک ایڈیشن • 2–4 کھلاڑی • انسان اور AI", "es": "Edición Clásica • 2–4 Jugadores • Humano e IA", "fr": "Édition Classique • 2–4 Joueurs • Humain & IA"}, "Board": {"hi": "बोर्ड", "ur": "بورڈ", "es": "Tablero", "fr": "Plateau"}, "Properties": {"hi": "प्रॉपर्टीज़", "ur": "جائیدادیں", "es": "Propiedades", "fr": "Propriétés"}, "Trade": {"hi": "ट्रेड", "ur": "تجارت", "es": "Intercambio", "fr": "Échange"}, "History": {"hi": "इतिहास", "ur": "تاریخ", "es": "Historial", "fr": "Historique"}, "Rules": {"hi": "नियम", "ur": "قواعد", "es": "Reglas", "fr": "Règles"}, "Settings": {"hi": "सेटिंग्स", "ur": "ترتیبات", "es": "Ajustes", "fr": "Paramètres"}, "Paused": {"hi": "रुका हुआ", "ur": "روکا گیا", "es": "Pausado", "fr": "En pause"}, "Current": {"hi": "वर्तमान", "ur": "موجودہ", "es": "Turno", "fr": "Tour"}, "Classic Cream": {"hi": "क्लासिक क्रीम", "ur": "کلاسک کریم", "es": "Crema Clásico", "fr": "Crème Classique"}, "Ocean Breeze": {"hi": "ओशन ब्रीज़", "ur": "اوشن بریز", "es": "Brisa Marina", "fr": "Brise Océane"}, "Pastel Rose": {"hi": "पेस्टल रोज़", "ur": "پیسٹل روز", "es": "Rosa Pastel", "fr": "Rose Pastel"}, "Royal Ivory": {"hi": "रॉयल आइवरी", "ur": "رائل آئیوری", "es": "Marfil Real", "fr": "Ivoire Royal"}, "Midnight Slate": {"hi": "मिडनाइट स्लेट", "ur": "مڈنائٹ سلیٹ", "es": "Pizarra Nocturna", "fr": "Ardoise Nuit"}, "Cream": {"hi": "क्रीम", "ur": "کریم", "es": "Crema", "fr": "Crème"}, "Ocean": {"hi": "ओशन", "ur": "اوشن", "es": "Océano", "fr": "Océan"}, "Rose": {"hi": "रोज़", "ur": "روز", "es": "Rosa", "fr": "Rose"}, "Royal": {"hi": "रॉयल", "ur": "رائل", "es": "Real", "fr": "Royal"}, "Midnight": {"hi": "मिडनाइट", "ur": "مڈنائٹ", "es": "Noche", "fr": "Nuit"},
 "Lavender Mist": {"hi": "लैवेंडर मिस्ट", "ur": "لیوینڈر مسٹ", "es": "Niebla Lavanda", "fr": "Brume Lavande"},
 "Emerald Garden": {"hi": "एमराल्ड गार्डन", "ur": "ایمرالڈ گارڈن", "es": "Jardín Esmeralda", "fr": "Jardin Émeraude"},
@@ -3032,6 +3282,7 @@
         autoZoomedMatchKey: null,
         victoryCelebratedKey: null,
         inspectSpace: null,
+        utilityMenuOpen: false,
         showSettings: false,
         showRules: false,
         showSavedGames: false,
@@ -3854,6 +4105,7 @@
         uiState.activeTab = 'board';
         uiState.boardZoomed = true;
         uiState.autoZoomedMatchKey = loaded.gameId || entry.saveId || 'resumed';
+        uiState.utilityMenuOpen = false;
         uiState.showSettings = false;
         uiState.inspectSpace = null;
         uiState.saveStatus = 'saved';
@@ -9012,7 +9264,7 @@
                 <div class="center-deck-icon">${getBoardIconSVG('chance', 22)}</div>
                 <div class="text-left">
                   <div class="center-deck-title text-orange-800">Chance</div>
-                  <div class="center-deck-sub text-orange-700">${state.chanceDeck.length} cards</div>
+                  <div class="center-deck-sub text-orange-700">${Array.isArray(state.chanceDeck) ? state.chanceDeck.length : (state.chanceDeckCount ?? 0)} cards</div>
                 </div>
               </div>
             </div>
@@ -9138,7 +9390,7 @@
                 <div class="center-deck-icon">${getBoardIconSVG('chest', 22)}</div>
                 <div class="text-left">
                   <div class="center-deck-title text-slate-900">Community Chest</div>
-                  <div class="center-deck-sub text-slate-500">${state.chestDeck.length} cards</div>
+                  <div class="center-deck-sub text-slate-500">${Array.isArray(state.chestDeck) ? state.chestDeck.length : (state.chestDeckCount ?? 0)} cards</div>
                 </div>
               </div>
 
@@ -10995,6 +11247,22 @@
             attemptOnlineReconnect();
           }
         });
+        document.addEventListener('click', (e) => {
+          if (!uiState || !uiState.utilityMenuOpen) return;
+          const wrap = e.target && typeof e.target.closest === 'function'
+            ? e.target.closest('.utility-menu-wrap')
+            : null;
+          if (!wrap) {
+            uiState.utilityMenuOpen = false;
+            render();
+          }
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e && e.key === 'Escape' && uiState && uiState.utilityMenuOpen) {
+            uiState.utilityMenuOpen = false;
+            render();
+          }
+        });
       }
 
       async function createOnlineGame() {
@@ -12517,30 +12785,26 @@
                   `).join('')}
                 </nav>
 
-                <!-- Quick Controls -->
-                <div class="flex flex-wrap items-center gap-1.5">
-                  ${renderQuickToggleButtons()}
-                  ${uiState.activeTab === 'board' ? `
-                    <button id="btn-toggle-board-zoom" type="button" data-action="toggle-board-zoom" title="Focus Mode: Zoom Board" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-black cursor-pointer inline-flex items-center gap-1 transition">
-                      <span aria-hidden="true">🔍</span><span>Zoom Board</span>
+                <!-- Permanent Header Controls (Theme, Zoom Board, Pause/Resume) + Single Three-Dot Menu -->
+                <div id="game-header-controls" class="flex flex-wrap items-center gap-1.5">
+                  <div class="theme-segmented-toggle" role="group" aria-label="Theme Mode">
+                    <button type="button" data-set-theme="light" aria-pressed="${normalizeThemeId(uiState.theme) === 'light'}" class="theme-seg-btn ${normalizeThemeId(uiState.theme) === 'light' ? 'active-light' : 'inactive'}">☀️ LIGHT</button>
+                    <button type="button" data-set-theme="dark" aria-pressed="${normalizeThemeId(uiState.theme) === 'dark'}" class="theme-seg-btn ${normalizeThemeId(uiState.theme) === 'dark' ? 'active-dark' : 'inactive'}">🌙 DARK</button>
+                  </div>
+                  <button id="btn-toggle-board-zoom" type="button" data-action="toggle-board-zoom" title="Focus Mode: Zoom Board" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-black cursor-pointer inline-flex items-center gap-1 transition">
+                    <span aria-hidden="true">🔍</span><span>Zoom Board</span>
+                  </button>
+                  <button id="btn-toggle-pause" type="button" data-action="toggle-pause" ${state.phase !== 'playing' ? 'disabled' : ''} title="${state.paused ? 'Resume Game' : 'Pause Game'}" class="px-2.5 py-1.5 rounded-lg border text-xs font-bold cursor-pointer inline-flex items-center gap-1 transition ${state.phase !== 'playing' ? 'opacity-50 pointer-events-none border-slate-200 bg-slate-100 text-slate-400' : state.paused ? 'border-amber-400 bg-amber-100 text-amber-900 hover:bg-amber-200' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">
+                    <span>${state.paused ? '▶️ Resume' : '⏸️ Pause'}</span>
+                  </button>
+                  <div class="utility-menu-wrap">
+                    <button id="btn-utility-menu" type="button" data-action="toggle-utility-menu" aria-haspopup="true" aria-expanded="${uiState.utilityMenuOpen ? 'true' : 'false'}" aria-label="More game options" title="More options" class="utility-menu-trigger">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/>
+                      </svg>
                     </button>
-                  ` : ''}
-                  ${state.phase === 'playing' ? `
-                    <button type="button" data-action="toggle-pause" title="${state.paused ? 'Resume Game' : 'Pause Game'}" class="px-2.5 py-1.5 rounded-lg border text-xs font-bold cursor-pointer inline-flex items-center gap-1 transition ${state.paused ? 'border-amber-400 bg-amber-100 text-amber-900 hover:bg-amber-200' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">
-                      <span>${state.paused ? '▶️ Resume' : '⏸️ Pause'}</span>
-                    </button>
-                  ` : ''}
-                  <button data-action="toggle-sound" title="Toggle Sound" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
-                    ${state.settings.sound ? '🔊' : '🔇'}
-                  </button>
-                  <button data-action="open-rules" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
-                    ${t('rules')}
-                  </button>
-                  <span id="save-status-pill" class="${uiState.saveStatus === 'saving' ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200' : uiState.saveStatus === 'saved' ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200' : uiState.saveStatus === 'failed' ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200' : 'hidden'}">${uiState.saveStatus === 'saving' ? 'Saving...' : uiState.saveStatus === 'saved' ? '✓ Saved' : uiState.saveStatus === 'failed' ? '⚠ Save failed' : ''}</span>
-                  <button data-action="exit-home" title="Save & Return Home" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">🏠 Home</button>
-                  <button data-action="open-settings" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
-                    ${t('settings')}
-                  </button>
+                    ${renderUtilityMenuPanel()}
+                  </div>
                 </div>
               </div>
             </header>
@@ -12925,9 +13189,21 @@
           'transfer-keep-mortgaged': () => resolveMortgageTransfer(false),
           'tab-properties': () => { uiState.activeTab = 'properties'; render(); },
           'tab-history': () => { uiState.activeTab = 'history'; render(); },
-          'open-settings': () => { uiState.showSettings = true; render(); },
+          'toggle-utility-menu': () => { uiState.utilityMenuOpen = !uiState.utilityMenuOpen; render(); },
+          'close-utility-menu': () => { uiState.utilityMenuOpen = false; render(); },
+          'open-saved-games-ingame': () => {
+            uiState.utilityMenuOpen = false;
+            if (!isOnlineMode() && state) saveGameToStorage(true);
+            state = null;
+            uiState.showSavedGames = true;
+            uiState.viewingSavedGame = null;
+            uiState.confirmDeleteSave = null;
+            render();
+            refreshOnlineSavedGamesMetadata();
+          },
+          'open-settings': () => { uiState.utilityMenuOpen = false; uiState.showSettings = true; render(); },
           'close-settings': () => { uiState.showSettings = false; render(); },
-          'open-rules': () => { uiState.showRules = true; render(); },
+          'open-rules': () => { uiState.utilityMenuOpen = false; uiState.showRules = true; render(); },
           'close-rules': () => { uiState.showRules = false; render(); },
           'close-inspect': () => { uiState.inspectSpace = null; render(); },
           'toggle-sound': () => { state.settings.sound = !state.settings.sound; saveGameToStorage(true); render(); },
@@ -12939,12 +13215,12 @@
           'toggle-confetti': () => { toggleConfetti(); },
           'toggle-tutorial': () => { toggleTutorialMode(); },
           'toggle-animations': () => { state.settings.animations = !state.settings.animations; saveGameToStorage(true); render(); },
-          'toggle-pause': () => { togglePauseGame(); },
-          'toggle-board-zoom': () => { toggleBoardZoom(); },
+          'toggle-pause': () => { uiState.utilityMenuOpen = false; togglePauseGame(); },
+          'toggle-board-zoom': () => { uiState.utilityMenuOpen = false; toggleBoardZoom(); },
           'toggle-cosmetic-style': () => { toggleCosmeticStyle(); },
-          'open-achievements': () => { uiState.showAchievements = true; render(); },
+          'open-achievements': () => { uiState.utilityMenuOpen = false; uiState.showAchievements = true; render(); },
           'close-achievements': () => { uiState.showAchievements = false; render(); },
-          'open-stats': () => { uiState.showStatsModal = true; render(); },
+          'open-stats': () => { uiState.utilityMenuOpen = false; uiState.showStatsModal = true; render(); },
           'close-stats': () => { uiState.showStatsModal = false; render(); },
           'clear-local-stats': () => { clearLocalStatsAndHistory(); render(); },
           'online-rematch-toggle': () => {
@@ -13129,6 +13405,37 @@
           setCur.addEventListener('change', e => {
             const nextCode = e.target.value;
             uiState.pendingCurrencySwitch = nextCode === state.settings.currency ? null : nextCode;
+            render();
+          });
+        }
+
+        // Three-dot utility menu selectors
+        const menuCur = document.getElementById('menu-currency-select');
+        if (menuCur) {
+          menuCur.addEventListener('change', e => {
+            const nextCode = e.target.value;
+            if (CURRENCY_MODES[nextCode] && state && state.settings) {
+              state.settings.currency = nextCode;
+              uiState.setupCurrency = nextCode;
+              saveUIPrefs();
+              saveGameToStorage(true);
+              showToast(`${t('currencySwitched')} ${CURRENCY_MODES[nextCode].label}`, 'info');
+              render();
+            }
+          });
+        }
+        const menuLang = document.getElementById('menu-language-select');
+        if (menuLang) {
+          menuLang.addEventListener('change', e => {
+            setLanguage(e.target.value, false);
+          });
+        }
+        const menuDiff = document.getElementById('menu-difficulty-select');
+        if (menuDiff) {
+          menuDiff.addEventListener('change', e => {
+            state.settings.aiDifficulty = e.target.value;
+            saveGameToStorage(true);
+            showToast(`AI Difficulty set to ${e.target.value.toUpperCase()}.`, 'info');
             render();
           });
         }
