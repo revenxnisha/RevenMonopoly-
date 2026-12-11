@@ -1349,6 +1349,180 @@
         border-radius: 12px;
       }
     }
+
+    /* === Update 2.21 Premium Platform Styles === */
+    @keyframes diceRollSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      35% { transform: rotate(12deg) scale(1.08); }
+      70% { transform: rotate(-10deg) scale(0.96); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .die-face.rolling {
+      animation: diceRollSpin 0.28s ease-in-out infinite;
+    }
+    .dice-doubles-glow .die-face {
+      box-shadow: 0 0 0 2px #f59e0b, 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .die-face.rolling, .speed-die-face.rolling, .animate-pulse, .animate-bounce {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    .board-cosmetic-premium .board-cell:not(.cell-mortgaged) {
+      box-shadow: inset 0 0 0 1px rgba(180, 142, 62, 0.32);
+    }
+    .board-cosmetic-premium .board-cell:not(.cell-mortgaged) .cell-color-bar {
+      box-shadow: inset 0 -1px 0 rgba(255,255,255,0.45), 0 1px 2px rgba(0,0,0,0.18);
+    }
+    .board-cosmetic-premium .board-cell:not(.cell-mortgaged) .cell-name {
+      letter-spacing: 0.015em;
+    }
+    .achievement-toast-stack {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 310px;
+    }
+    .achievement-toast-pill {
+      pointer-events: auto;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      border: 1px solid #f59e0b;
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .reaction-float-stack {
+      position: fixed;
+      bottom: 74px;
+      left: 16px;
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .reaction-float-pill {
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+    }
+    .online-social-dock {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 48;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: calc(100vw - 28px);
+    }
+    .chat-drawer-card {
+      width: 310px;
+      max-width: calc(100vw - 28px);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+    }
+    html.theme-dark .chat-drawer-card {
+      background: #111827;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    html.theme-dark .empire-card {
+      background: #111827 !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+
+    /* Update 2.22: Animated Birthday Wish Banner (Home Screen Only) */
+    .birthday-banner-shell {
+      width: 100%;
+      max-width: 42rem;
+      margin-bottom: 0.75rem;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .birthday-banner-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      padding: 10px 14px;
+      background: linear-gradient(120deg, #db2777 0%, #9333ea 52%, #f43f5e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      box-shadow: 0 10px 25px -8px rgba(219, 39, 119, 0.42), 0 4px 12px -4px rgba(147, 51, 234, 0.3);
+      color: #ffffff;
+    }
+    .birthday-marquee-viewport {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+    }
+    .birthday-marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.015em;
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.55), 0 1px 3px rgba(88, 28, 135, 0.45);
+      will-change: transform;
+      animation: birthdayScrollLTR 18s linear infinite;
+    }
+    @keyframes birthdayScrollLTR {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(0%); }
+    }
+    .birthday-sparkle {
+      position: absolute;
+      font-size: 11px;
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 1;
+      animation: birthdaySparkleSoft 3.2s ease-in-out infinite;
+    }
+    .birthday-sparkle.left { left: 10px; top: 6px; }
+    .birthday-sparkle.right { right: 10px; bottom: 5px; animation-delay: 1.6s; }
+    @keyframes birthdaySparkleSoft {
+      0%, 100% { opacity: 0.35; transform: scale(0.92); }
+      50% { opacity: 0.78; transform: scale(1.08); }
+    }
+    @media (max-width: 640px) {
+      .birthday-banner-card { padding: 9px 10px; border-radius: 14px; }
+      .birthday-marquee-track { font-size: 0.84rem; animation-duration: 16s; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .birthday-marquee-track {
+        animation: none !important;
+        transform: none !important;
+        padding-left: 0 !important;
+        white-space: normal !important;
+        display: block !important;
+        text-align: center;
+        line-height: 1.35;
+      }
+      .birthday-sparkle {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1644,6 +1818,7 @@
       }
 
       function getAuthoritativeOnlineSeatId() {
+        if (onlineState.isSpectator) return null;
         if (!onlineState.active || !onlineState.gameId || !onlineState.playerToken) return null;
         if (onlineState.room && Object.prototype.hasOwnProperty.call(onlineState.room, 'mySeatId')) {
           return (onlineState.room.mySeatId !== null && onlineState.room.mySeatId !== undefined)
@@ -1671,6 +1846,7 @@
         if (state.paused) reason = 'Game is paused.';
         else if (state.phase !== 'playing') reason = 'Game has already ended.';
         else if (isOnline && !connectionReady) reason = 'Reconnecting to game server. Please wait a moment...';
+        else if (isOnline && onlineState.isSpectator) reason = 'Spectator mode is read-only.';
         else if (isOnline && (!onlineState.playerToken || mySeatId === null || !myPlayer)) reason = 'Player session is still syncing.';
         else if (myPlayer && myPlayer.bankrupt) reason = 'Eliminated players cannot act.';
         else if (!isMyTurn) reason = activePlayer ? `Waiting for ${activePlayer.name}'s turn.` : 'Not your turn.';
@@ -2462,6 +2638,328 @@
       let diceAnimTimerId = null;
       let turnSelTimerId = null;
 
+
+      /* =========================================================================
+         UPDATE 2.21: GAME MODES, ACHIEVEMENTS, STATS, SPECIAL EVENTS & SOCIAL
+      ========================================================================= */
+      const ACHIEVEMENTS_STORAGE_KEY = 'monopoly_achievements_v1';
+      const STATS_STORAGE_KEY = 'monopoly_stats_v1';
+
+      const GAME_MODES_CATALOG = [
+        { id: 'classic',      name: 'Classic Mode',      badge: 'Official',  startingCash: 1500, roundLimit: 0,  desc: 'Standard Monopoly rules with M$1,500 starting cash and unlimited rounds.' },
+        { id: 'speed',        name: 'Speed Mode',        badge: 'Fast',      startingCash: 2000, roundLimit: 20, desc: 'M$2,000 starting cash, Speed Die enabled, and 20-round limit.' },
+        { id: 'championship', name: 'Championship Mode', badge: 'Ranked',    startingCash: 1500, roundLimit: 30, desc: '30-round competitive format. Highest net worth wins at round cap.' },
+        { id: 'survival',     name: 'Survival Mode',     badge: 'Hardcore',  startingCash: 1000, roundLimit: 0,  desc: 'Tight M$1,000 starting cash. Every rent and tax decision counts.' },
+        { id: 'richest',      name: 'Richest Player',    badge: '15 Rounds', startingCash: 3000, roundLimit: 15, desc: 'Start with M$3,000 and build the highest net worth within 15 rounds.' },
+        { id: 'ai_challenge', name: 'AI Challenge',      badge: 'Solo vs 3', startingCash: 1500, roundLimit: 0,  desc: '1 Human vs 3 Hard AI opponents in a high-stakes strategic match.' },
+        { id: 'practice',     name: 'Practice Mode',     badge: '1v1',       startingCash: 2500, roundLimit: 0,  desc: 'Relaxed 1v1 match with M$2,500 starting cash against 1 AI opponent.' },
+        { id: 'custom',       name: 'Custom Rules',      badge: 'Flexible',  startingCash: 1500, roundLimit: 0,  desc: 'Customize starting cash, round cap, Mystery Events, and Custom Cards.' }
+      ];
+
+      const CLIENT_CUSTOM_EVENT_CARDS = [
+        { id: 'ce_market_opp', category: 'Market Opportunity', title: 'Urban Transit Grant', text: 'Civic transit expansion boosts your portfolio. Collect M$120.', kind: 'gain', amount: 120 },
+        { id: 'ce_unexpected_exp', category: 'Unexpected Expense', title: 'Emergency Roof Repair', text: 'Storm maintenance on your properties. Pay M$25 per house and M$60 per hotel.', kind: 'per_building', houseCost: 25, hotelCost: 60 },
+        { id: 'ce_prop_maint', category: 'Property Maintenance', title: 'Green Energy Retrofit', text: 'Upgrade your buildings for efficiency. Pay M$75.', kind: 'pay', amount: 75 },
+        { id: 'ce_tax_change', category: 'Tax Change', title: 'Municipal Tax Rebate', text: 'City council approves a property rebate. Collect M$90.', kind: 'gain', amount: 90 },
+        { id: 'ce_special_bonus', category: 'Special Bonus', title: 'Tourism Festival Dividend', text: 'Record visitors boost local commerce. Collect M$150.', kind: 'gain', amount: 150 },
+        { id: 'ce_biz_opp', category: 'Business Opportunity', title: 'Commercial Co-op Payout', text: 'Each opponent pays you M$25 for shared services.', kind: 'collect_each', amount: 25 },
+        { id: 'ce_econ_event', category: 'Economic Event', title: 'Market Liquidity Adjustment', text: 'Short-term credit tightening. Pay M$60.', kind: 'pay', amount: 60 }
+      ];
+
+      const CLIENT_MYSTERY_EVENTS = [
+        { id: 'me_boom', title: 'Temporary Market Boom', text: 'Real estate demand surges! Every active player receives M$100.', kind: 'all_gain', amount: 100 },
+        { id: 'me_storm', title: 'Unexpected Property Expenses', text: 'Citywide utility inspection fee. Active players pay M$50.', kind: 'all_pay', amount: 50 },
+        { id: 'me_bonus', title: 'Bonus Income Wave', text: 'You receive a surprise municipal dividend of M$125!', kind: 'actor_gain', amount: 125 },
+        { id: 'me_tax', title: 'Special Tax Event', text: 'Temporary infrastructure levy of M$80.', kind: 'actor_pay', amount: 80 },
+        { id: 'me_downturn', title: 'Economic Downturn', text: 'Tight market conditions: players with > M$1000 pay M$75.', kind: 'wealth_tax', threshold: 1000, amount: 75 },
+        { id: 'me_invest', title: 'Temporary Investment Opportunity', text: 'Smart syndicate payout! Collect M$140.', kind: 'actor_gain', amount: 140 }
+      ];
+
+      const QUICK_REACTIONS_CATALOG = [
+        { key: 'thumbs_up', emoji: '👍', label: 'Nice!' },
+        { key: 'applause',  emoji: '👏', label: 'Applause' },
+        { key: 'surprise',  emoji: '😮', label: 'Whoa!' },
+        { key: 'laugh',     emoji: '😂', label: 'Haha' },
+        { key: 'thinking',  emoji: '🤔', label: 'Thinking' },
+        { key: 'congrats',  emoji: '🎉', label: 'Congrats!' }
+      ];
+
+      const ACHIEVEMENTS_CATALOG = [
+        { id: 'first_property',       icon: '🏠', name: 'First Property',       desc: 'Purchase your first property on the board.', target: 1 },
+        { id: 'monopoly_owner',       icon: '🎨', name: 'Monopoly Owner',       desc: 'Complete an entire color group.', target: 1 },
+        { id: 'real_estate_empire',   icon: '🏙️', name: 'Real Estate Empire',   desc: 'Own 8 or more properties in a single match.', target: 8 },
+        { id: 'auction_champion',     icon: '🔨', name: 'Auction Champion',     desc: 'Win 2 or more bank auctions.', target: 2 },
+        { id: 'millionaire',          icon: '💎', name: 'Millionaire',          desc: 'Reach M$3,000 or more in total net worth.', target: 3000 },
+        { id: 'comeback_king',        icon: '🔥', name: 'Comeback King',        desc: 'Recover to M$1,000+ cash after dropping below M$100.', target: 1 },
+        { id: 'hotel_tycoon',         icon: '🏨', name: 'Hotel Tycoon',         desc: 'Build your first hotel.', target: 1 },
+        { id: 'survivor',             icon: '🛡️', name: 'Survivor',             desc: 'Survive 15+ rounds without going bankrupt.', target: 15 },
+        { id: 'trade_master',         icon: '🤝', name: 'Trade Master',         desc: 'Complete 2 or more player trades.', target: 2 },
+        { id: 'last_player_standing', icon: '👑', name: 'Last Player Standing', desc: 'Win a completed match.', target: 1 }
+      ];
+
+      function loadAchievementsStore() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(ACHIEVEMENTS_STORAGE_KEY) || '{}');
+          return {
+            unlocked: raw && typeof raw.unlocked === 'object' && raw.unlocked ? raw.unlocked : {},
+            progress: raw && typeof raw.progress === 'object' && raw.progress ? raw.progress : {}
+          };
+        } catch (e) {
+          return { unlocked: {}, progress: {} };
+        }
+      }
+
+      function saveAchievementsStore(store) {
+        try { localStorage.setItem(ACHIEVEMENTS_STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+      }
+
+      function unlockAchievement(id, progressVal = null) {
+        const def = ACHIEVEMENTS_CATALOG.find(a => a.id === id);
+        if (!def) return false;
+        const store = loadAchievementsStore();
+        if (progressVal !== null && progressVal !== undefined) {
+          store.progress[id] = Math.max(Number(store.progress[id] || 0), Number(progressVal));
+        }
+        if (store.unlocked[id]) {
+          saveAchievementsStore(store);
+          return false;
+        }
+        store.unlocked[id] = { unlockedAt: Date.now(), name: def.name };
+        store.progress[id] = Math.max(Number(store.progress[id] || 0), def.target);
+        saveAchievementsStore(store);
+        if (typeof uiState !== 'undefined') {
+          if (!Array.isArray(uiState.achievementQueue)) uiState.achievementQueue = [];
+          uiState.achievementQueue.push({ id: def.id, icon: def.icon, name: def.name, desc: def.desc, at: Date.now() });
+          if (uiState.achievementQueue.length > 4) uiState.achievementQueue.shift();
+        }
+        return true;
+      }
+
+      function updateAchievementProgress(id, val) {
+        const def = ACHIEVEMENTS_CATALOG.find(a => a.id === id);
+        if (!def) return;
+        const store = loadAchievementsStore();
+        store.progress[id] = Math.max(Number(store.progress[id] || 0), Number(val || 0));
+        saveAchievementsStore(store);
+      }
+
+      function evaluateAchievements(gameState) {
+        if (!gameState || !Array.isArray(gameState.players)) return [];
+        if (onlineState.isSpectator) return [];
+        const targetPlayers = isOnlineMode()
+          ? gameState.players.filter(p => p.id === getAuthoritativeOnlineSeatId())
+          : gameState.players.filter(p => !p.isAI);
+        if (targetPlayers.length === 0) return [];
+
+        const newlyUnlocked = [];
+        const tryUnlock = (id, cond, progressVal) => {
+          updateAchievementProgress(id, progressVal);
+          if (cond && unlockAchievement(id, progressVal)) newlyUnlocked.push(id);
+        };
+
+        targetPlayers.forEach(p => {
+          const fin = calculatePlayerFinancials(p.id, gameState);
+          if (p.cash < 100 && !p.bankrupt) p._wasLowCash = true;
+          const completedGroups = Object.keys(COLOR_GROUPS).filter(g => {
+            const grpSpaces = BOARD_SPACES.filter(s => s.group === g && s.type === 'property');
+            return grpSpaces.length > 0 && grpSpaces.every(s => gameState.properties[s.index]?.ownerId === p.id);
+          }).length;
+
+          tryUnlock('first_property', fin.propCount >= 1, fin.propCount);
+          tryUnlock('monopoly_owner', completedGroups >= 1, completedGroups);
+          tryUnlock('real_estate_empire', fin.propCount >= 8, fin.propCount);
+          tryUnlock('auction_champion', (p.stats?.auctionsWon || 0) >= 2, p.stats?.auctionsWon || 0);
+          tryUnlock('millionaire', fin.netWorth >= 3000, fin.netWorth);
+          tryUnlock('comeback_king', Boolean(p._wasLowCash && p.cash >= 1000 && !p.bankrupt), (p._wasLowCash && p.cash >= 1000) ? 1 : 0);
+          tryUnlock('hotel_tycoon', fin.hotelsCount >= 1, fin.hotelsCount);
+          tryUnlock('survivor', !p.bankrupt && (gameState.roundNumber || 1) >= 15, p.bankrupt ? 0 : (gameState.roundNumber || 1));
+          tryUnlock('trade_master', (p.stats?.tradesCompleted || 0) >= 2, p.stats?.tradesCompleted || 0);
+          if (gameState.phase === 'ended' && gameState.winnerId === p.id) {
+            tryUnlock('last_player_standing', true, 1);
+          }
+        });
+        return newlyUnlocked;
+      }
+
+      function defaultStatsBucket() {
+        return {
+          matchesPlayed: 0, wins: 0, losses: 0,
+          highestNetWorth: 0, totalRentCollected: 0, totalRentPaid: 0,
+          propertiesBought: 0, hotelsBuilt: 0, tradesCompleted: 0, auctionsWon: 0
+        };
+      }
+
+      function loadStatsStore() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STATS_STORAGE_KEY) || '{}');
+          return {
+            offline: { ...defaultStatsBucket(), ...(raw.offline || {}) },
+            online: { ...defaultStatsBucket(), ...(raw.online || {}) },
+            history: Array.isArray(raw.history) ? raw.history : [],
+            recordedKeys: Array.isArray(raw.recordedKeys) ? raw.recordedKeys : []
+          };
+        } catch (e) {
+          return { offline: defaultStatsBucket(), online: defaultStatsBucket(), history: [], recordedKeys: [] };
+        }
+      }
+
+      function saveStatsStore(store) {
+        try { localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+      }
+
+      function clearLocalStatsAndHistory() {
+        const fresh = { offline: defaultStatsBucket(), online: defaultStatsBucket(), history: [], recordedKeys: [] };
+        saveStatsStore(fresh);
+        showToast('Local statistics and match history cleared.', 'info');
+      }
+
+      function recordMatchStatsAndHistory(gameState) {
+        if (!gameState || gameState.phase !== 'ended' || gameState.winnerId === null || gameState.winnerId === undefined) return false;
+        if (onlineState.isSpectator) return false;
+        const online = isOnlineMode();
+        const matchKey = online
+          ? `online_${onlineState.gameId}_${onlineState.room?.matchNumber || 1}`
+          : `offline_${gameState.saveId || 'local'}_${gameState.turnNumber}`;
+        const store = loadStatsStore();
+        if (store.recordedKeys.includes(matchKey)) return false;
+
+        const bucketKey = online ? 'online' : 'offline';
+        const bucket = store[bucketKey];
+        const mySeatId = online ? getAuthoritativeOnlineSeatId() : null;
+        const trackedPlayer = online
+          ? gameState.players.find(p => p.id === mySeatId)
+          : (gameState.players.find(p => !p.isAI) || gameState.players[gameState.winnerId]);
+        const winner = gameState.players[gameState.winnerId];
+        const trackedFin = trackedPlayer ? calculatePlayerFinancials(trackedPlayer.id, gameState) : { netWorth: 0, propCount: 0, hotelsCount: 0 };
+
+        bucket.matchesPlayed += 1;
+        if (trackedPlayer && winner && trackedPlayer.id === winner.id) bucket.wins += 1;
+        else bucket.losses += 1;
+        bucket.highestNetWorth = Math.max(bucket.highestNetWorth, trackedFin.netWorth || 0);
+        bucket.totalRentCollected += (trackedPlayer?.stats?.rentEarned || 0);
+        bucket.totalRentPaid += (trackedPlayer?.stats?.rentPaid || 0);
+        bucket.propertiesBought += trackedFin.propCount || 0;
+        bucket.hotelsBuilt += trackedFin.hotelsCount || 0;
+        bucket.tradesCompleted += (trackedPlayer?.stats?.tradesCompleted || 0);
+        bucket.auctionsWon += (trackedPlayer?.stats?.auctionsWon || 0);
+
+        const durationSec = gameState.startedAt ? Math.max(1, Math.round(((gameState.endedAt || Date.now()) - gameState.startedAt) / 1000)) : 0;
+        store.history.unshift({
+          id: matchKey,
+          mode: bucketKey,
+          gameMode: (gameState.roomSettings && gameState.roomSettings.gameMode) || 'classic',
+          winnerName: winner ? winner.name : 'Unknown',
+          playerWon: Boolean(trackedPlayer && winner && trackedPlayer.id === winner.id),
+          netWorth: trackedFin.netWorth || 0,
+          durationSec,
+          rounds: gameState.roundNumber || 1,
+          endedAt: gameState.endedAt || Date.now(),
+          players: gameState.players.map(pl => ({
+            name: pl.name,
+            netWorth: calculatePlayerFinancials(pl.id, gameState).netWorth,
+            bankrupt: Boolean(pl.bankrupt)
+          }))
+        });
+        if (store.history.length > 50) store.history.length = 50;
+        store.recordedKeys.unshift(matchKey);
+        if (store.recordedKeys.length > 100) store.recordedKeys.length = 100;
+        saveStatsStore(store);
+        return true;
+      }
+
+      function triggerOfflineSpecialEvent(playerId) {
+        if (!state || isOnlineMode() || state.phase !== 'playing') return null;
+        const rs = state.roomSettings || {};
+        if (!rs.mysteryEventMode && !rs.customEventCards) return null;
+        const p = state.players[playerId];
+        if (!p || p.bankrupt || p.inJail) return null;
+        if (Math.random() > 0.18) return null;
+
+        const useCustom = rs.customEventCards && (!rs.mysteryEventMode || Math.random() < 0.5);
+        const pool = useCustom ? CLIENT_CUSTOM_EVENT_CARDS : CLIENT_MYSTERY_EVENTS;
+        const ev = pool[Math.floor(Math.random() * pool.length)];
+        if (!ev) return null;
+
+        if (ev.kind === 'gain' || ev.kind === 'actor_gain') {
+          p.cash += ev.amount;
+        } else if (ev.kind === 'pay' || ev.kind === 'actor_pay') {
+          p.cash = Math.max(0, p.cash - ev.amount);
+        } else if (ev.kind === 'all_gain') {
+          state.players.filter(pl => !pl.bankrupt).forEach(pl => { pl.cash += ev.amount; });
+        } else if (ev.kind === 'all_pay') {
+          state.players.filter(pl => !pl.bankrupt).forEach(pl => { pl.cash = Math.max(0, pl.cash - ev.amount); });
+        } else if (ev.kind === 'wealth_tax') {
+          state.players.filter(pl => !pl.bankrupt && pl.cash > ev.threshold).forEach(pl => { pl.cash = Math.max(0, pl.cash - ev.amount); });
+        } else if (ev.kind === 'collect_each') {
+          state.players.filter(pl => !pl.bankrupt && pl.id !== p.id).forEach(pl => {
+            const paid = Math.min(pl.cash, ev.amount);
+            pl.cash -= paid;
+            p.cash += paid;
+          });
+        } else if (ev.kind === 'per_building') {
+          let houses = 0, hotels = 0;
+          Object.values(state.properties).forEach(pr => {
+            if (pr.ownerId === p.id) {
+              if (pr.hotel) hotels += 1;
+              else houses += pr.houses || 0;
+            }
+          });
+          const due = houses * ev.houseCost + hotels * ev.hotelCost;
+          p.cash = Math.max(0, p.cash - due);
+        }
+
+        const eventObj = {
+          id: `${ev.id}_${state.turnNumber}`,
+          source: useCustom ? 'Custom Event Card' : 'Mystery Event',
+          title: ev.title,
+          text: ev.text,
+          playerId: p.id,
+          playerName: p.name
+        };
+        state.lastSpecialEvent = eventObj;
+        logEvent({
+          playerId: p.id,
+          action: eventObj.source,
+          category: 'card',
+          subject: ev.title,
+          details: `${eventObj.source}: ${ev.title} — ${ev.text}`
+        });
+        showToast(`${eventObj.source}: ${ev.title}`, 'info');
+        return eventObj;
+      }
+
+      function applySetupGameMode(modeId) {
+        const mode = GAME_MODES_CATALOG.find(m => m.id === modeId) || GAME_MODES_CATALOG[0];
+        uiState.setupGameMode = mode.id;
+        uiState.setupStartingCash = mode.startingCash;
+        uiState.setupRoundLimit = mode.roundLimit;
+        if (mode.id === 'speed') {
+          uiState.setupAdvancedRules.speedDie = true;
+        } else if (mode.id === 'classic' || mode.id === 'championship') {
+          uiState.setupAdvancedRules.speedDie = false;
+        }
+        if (mode.id === 'ai_challenge') {
+          uiState.setupPlayerCount = 4;
+          uiState.setupTypes = ['human', 'ai', 'ai', 'ai'];
+          uiState.setupNames = ['Player 1', 'Alex AI', 'Robert AI', 'Sarah AI'];
+          uiState.setupDifficulty = 'hard';
+        } else if (mode.id === 'practice') {
+          uiState.setupPlayerCount = 2;
+          uiState.setupTypes = ['human', 'ai', 'ai', 'ai'];
+          uiState.setupNames = ['Player 1', 'Alex AI', 'Robert AI', 'Sarah AI'];
+          uiState.setupDifficulty = 'easy';
+        }
+      }
+
+      function toggleCosmeticStyle() {
+        uiState.cosmeticStyle = uiState.cosmeticStyle === 'premium' ? 'classic' : 'premium';
+        const prefs = loadUIPrefs();
+        prefs.cosmeticStyle = uiState.cosmeticStyle;
+        try { localStorage.setItem(UI_PREFS_STORAGE_KEY, JSON.stringify(prefs)); } catch (e) {}
+        showToast(`Board style switched to ${uiState.cosmeticStyle === 'premium' ? 'Premium Estate' : 'Classic'}.`, 'info');
+        render();
+      }
+
       let uiState = {
         activeTab: 'board', // 'board' | 'properties' | 'trade' | 'history'
         boardZoomed: false,
@@ -2498,7 +2996,21 @@
         lastConfettiCount: 0,
         setupCurrency: (loadUIPrefs().currency && CURRENCY_MODES[loadUIPrefs().currency] ? loadUIPrefs().currency : 'M$'),
         pendingCurrencySwitch: null,
-        turnSelection: null // { players: [...], currentIdx, rolling, tieRound, tiedIndices, finalOrder, status }
+        turnSelection: null, // { players: [...], currentIdx, rolling, tieRound, tiedIndices, finalOrder, status }
+        showAchievements: false,
+        showStatsModal: false,
+        achievementQueue: [],
+        empirePlayerId: null,
+        cosmeticStyle: (loadUIPrefs().cosmeticStyle === 'premium' ? 'premium' : 'classic'),
+        setupGameMode: 'classic',
+        setupStartingCash: 1500,
+        setupRoundLimit: 0,
+        setupMysteryEventMode: false,
+        setupCustomEventCards: false,
+        chatOpen: false,
+        chatInput: '',
+        lastSeenChatCount: 0,
+        lastSpecialEventId: null
       };
 
       function getActiveCurrencyCode(currencyOverride) {
@@ -3409,7 +3921,16 @@
          5. PURE GAME ENGINE (RULES, BANKING, RENT, AUCTIONS, TRADES, HISTORY)
       ========================================================================= */
 
-      function createNewGameState(playerConfigs, currency = '₹', aiDifficulty = 'medium', turnOrderNote = '', advancedRules = null) {
+      function createNewGameState(playerConfigs, currency = '₹', aiDifficulty = 'medium', turnOrderNote = '', advancedRules = null, roomSettings = null) {
+        const rs = {
+          startingCash: 1500,
+          roundLimit: 0,
+          gameMode: 'classic',
+          mysteryEventMode: false,
+          customEventCards: false,
+          ...(roomSettings || {})
+        };
+        const initCash = Number(rs.startingCash) || 1500;
         const players = playerConfigs.map((cfg, idx) => {
           const isObj = typeof cfg === 'object' && cfg !== null;
           const rawName = isObj ? cfg.name : cfg;
@@ -3427,7 +3948,7 @@
             isAI,
             aiPersonality,
             color,
-            cash: 1500,
+            cash: initCash,
             position: 0,
             inJail: false,
             jailTurns: 0,
@@ -3476,6 +3997,11 @@
           pendingTrade: null,
           tradeSeq: 0,
           advancedRules: { ...DEFAULT_ADVANCED_RULES, ...(advancedRules || {}) },
+          roomSettings: rs,
+          roundLimit: Number(rs.roundLimit) || 0,
+          startedAt: Date.now(),
+          endedAt: null,
+          lastSpecialEvent: null,
           bank: {
             houses: 32,
             hotels: 12
@@ -3516,10 +4042,10 @@
             playerId: p.id,
             action: 'Initial Money Received',
             category: 'system',
-            amount: 1500,
+            amount: initCash,
             prevBalance: 0,
-            newBalance: 1500,
-            details: `${p.name} joined as ${p.color.name} with ${fmtMoney(1500, currency)} starting cash at GO.`
+            newBalance: initCash,
+            details: `${p.name} joined as ${p.color.name} with ${fmtMoney(initCash, currency)} starting cash at GO.`
           });
         });
 
@@ -5770,6 +6296,30 @@
         if (nextIdx <= prevIdx) {
           state.roundNumber++;
         }
+        if (state.roundLimit > 0 && state.roundNumber > state.roundLimit && state.phase === 'playing') {
+          const ranked = state.players
+            .filter(pl => !pl.bankrupt)
+            .map(pl => ({ player: pl, nw: calculatePlayerFinancials(pl.id).netWorth }))
+            .sort((a, b) => b.nw - a.nw);
+          if (ranked.length > 0) {
+            state.phase = 'ended';
+            state.winnerId = ranked[0].player.id;
+            state.endedAt = Date.now();
+            state.endedReason = 'round_limit';
+            state.statusMessage = `Round limit (${state.roundLimit}) reached! ${ranked[0].player.name} wins with ${fmtMoney(ranked[0].nw)} net worth!`;
+            logEvent({
+              playerId: ranked[0].player.id,
+              action: 'Round Limit Victory',
+              category: 'system',
+              details: state.statusMessage
+            });
+            evaluateAchievements(state);
+            recordMatchStatsAndHistory(state);
+            return;
+          }
+        }
+        evaluateAchievements(state);
+        triggerOfflineSpecialEvent(nextIdx);
         state.turnNumber++;
         state.turnSequenceId = (state.turnSequenceId || 0) + 1;
         state.currentPlayerIndex = nextIdx;
@@ -5981,7 +6531,13 @@
         }));
         const orderSummary = ts.finalOrder.map((e, i) => `#${i + 1} ${e.name} (${e.total}${e.tieTotal ? `, TB ${e.tieTotal}` : ''})`).join(', ');
         uiState.turnSelection = null;
-        state = createNewGameState(orderedConfigs, uiState.setupCurrency, uiState.setupDifficulty, `Dice Turn Order: ${orderSummary}`, { ...uiState.setupAdvancedRules });
+        state = createNewGameState(orderedConfigs, uiState.setupCurrency, uiState.setupDifficulty, `Dice Turn Order: ${orderSummary}`, { ...uiState.setupAdvancedRules }, {
+          startingCash: uiState.setupStartingCash || 1500,
+          roundLimit: uiState.setupRoundLimit || 0,
+          gameMode: uiState.setupGameMode || 'classic',
+          mysteryEventMode: Boolean(uiState.setupMysteryEventMode),
+          customEventCards: Boolean(uiState.setupCustomEventCards)
+        });
         uiState.activeTab = 'board';
         saveGameToStorage(true);
         SoundFX.buy();
@@ -7547,10 +8103,345 @@
         return `<div class="die-face ${uiState.diceAnimating ? 'rolling' : ''}">${cells}</div>`;
       }
 
+
+      function renderEmpireDashboardView() {
+        const players = state.players || [];
+        const selectedId = (uiState.empirePlayerId !== null && players[uiState.empirePlayerId])
+          ? uiState.empirePlayerId
+          : (isOnlineMode() && getAuthoritativeOnlineSeatId() !== null ? getAuthoritativeOnlineSeatId() : state.currentPlayerIndex);
+        const p = players[selectedId] || players[0];
+        const fin = calculatePlayerFinancials(p.id);
+        const startCash = Number(state.roomSettings?.startingCash || 1500);
+        const netGainLoss = fin.netWorth - startCash;
+        const completedGroups = Object.keys(COLOR_GROUPS).filter(g => {
+          const grp = BOARD_SPACES.filter(s => s.group === g && s.type === 'property');
+          return grp.length > 0 && grp.every(s => state.properties[s.index]?.ownerId === p.id);
+        });
+        const totalAssets = Math.max(1, fin.cash + fin.propertyValue + fin.buildingValue);
+        const cashPct = Math.round((Math.max(0, fin.cash) / totalAssets) * 100);
+        const propPct = Math.round((fin.propertyValue / totalAssets) * 100);
+        const bldPct = Math.max(0, 100 - cashPct - propPct);
+        const maxNetWorth = Math.max(1, ...players.map(pl => Math.max(1, calculatePlayerFinancials(pl.id).netWorth)));
+
+        return `
+          <div class="space-y-4">
+            <div class="empire-card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-black text-slate-900">📊 Property Empire Dashboard</h2>
+                <p class="text-xs text-slate-500">Real-time financial analytics, asset breakdown &amp; color-group portfolio.</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${players.map(pl => `
+                  <button data-empire-player="${pl.id}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer transition ${pl.id === p.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                    ${escapeHtml(pl.name)} ${pl.bankrupt ? '(Out)' : ''}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="empire-card bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+                <div class="text-[10px] font-black uppercase tracking-wider text-emerald-700">Total Net Worth</div>
+                <div class="text-xl font-black text-emerald-950 mt-0.5">${fmtMoney(fin.netWorth)}</div>
+                <div class="text-[11px] font-bold ${netGainLoss >= 0 ? 'text-emerald-700' : 'text-red-600'} mt-0.5">${netGainLoss >= 0 ? '+' : ''}${fmtMoney(netGainLoss)} vs start</div>
+              </div>
+              <div class="empire-card bg-sky-50 border border-sky-200 rounded-2xl p-3.5">
+                <div class="text-[10px] font-black uppercase tracking-wider text-sky-700">Available Cash</div>
+                <div class="text-xl font-black text-sky-950 mt-0.5">${fmtMoney(fin.cash)}</div>
+                <div class="text-[11px] text-sky-700 font-semibold mt-0.5">Liquid funds</div>
+              </div>
+              <div class="empire-card bg-white border border-slate-200 rounded-2xl p-3.5">
+                <div class="text-[10px] font-black uppercase tracking-wider text-slate-500">Property + Building Value</div>
+                <div class="text-xl font-black text-slate-900 mt-0.5">${fmtMoney(fin.propertyValue + fin.buildingValue)}</div>
+                <div class="text-[11px] text-slate-500 font-semibold mt-0.5">Props ${fmtMoney(fin.propertyValue)} • Bldgs ${fmtMoney(fin.buildingValue)}</div>
+              </div>
+              <div class="empire-card bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+                <div class="text-[10px] font-black uppercase tracking-wider text-amber-700">Mortgage Liabilities</div>
+                <div class="text-xl font-black text-amber-950 mt-0.5">${fmtMoney(fin.mortgageLiabilities)}</div>
+                <div class="text-[11px] text-amber-800 font-semibold mt-0.5">${fin.mortgagedCount} mortgaged</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="empire-card bg-white border border-slate-200 rounded-xl p-3">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Rent Collected</div>
+                <div class="text-base font-black text-emerald-700">${fmtMoney(p.stats?.rentEarned || 0)}</div>
+              </div>
+              <div class="empire-card bg-white border border-slate-200 rounded-xl p-3">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Rent Paid</div>
+                <div class="text-base font-black text-red-600">${fmtMoney(p.stats?.rentPaid || 0)}</div>
+              </div>
+              <div class="empire-card bg-white border border-slate-200 rounded-xl p-3">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Properties / Monopolies</div>
+                <div class="text-base font-black text-slate-900">${fin.propCount} Owned • ${completedGroups.length} Sets</div>
+              </div>
+              <div class="empire-card bg-white border border-slate-200 rounded-xl p-3">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Houses / Hotels</div>
+                <div class="text-base font-black text-slate-900">${fin.housesCount} 🏠 / ${fin.hotelsCount} 🏨</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="empire-card bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-black uppercase tracking-wider text-slate-700">Asset Composition (${escapeHtml(p.name)})</div>
+                <div class="w-full h-4 rounded-full overflow-hidden flex bg-slate-100">
+                  <div style="width:${cashPct}%; background:#0284c7;"></div>
+                  <div style="width:${propPct}%; background:#16a34a;"></div>
+                  <div style="width:${bldPct}%; background:#d97706;"></div>
+                </div>
+                <div class="flex flex-wrap gap-3 text-[11px] font-bold">
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>Cash (${cashPct}%)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Properties (${propPct}%)</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>Buildings (${bldPct}%)</span>
+                </div>
+              </div>
+
+              <div class="empire-card bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5">
+                <div class="text-xs font-black uppercase tracking-wider text-slate-700">Net Worth Leaderboard</div>
+                ${players.map(pl => {
+                  const plFin = calculatePlayerFinancials(pl.id);
+                  const w = Math.max(4, Math.round((Math.max(0, plFin.netWorth) / maxNetWorth) * 100));
+                  return `
+                    <div class="space-y-1">
+                      <div class="flex justify-between text-[11px] font-bold">
+                        <span>${escapeHtml(pl.name)} ${pl.bankrupt ? '(Bankrupt)' : ''}</span>
+                        <span>${fmtMoney(plFin.netWorth)}</span>
+                      </div>
+                      <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div class="h-full rounded-full" style="width:${w}%; background:${pl.color.hex};"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="empire-card bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+              <div class="text-xs font-black uppercase tracking-wider text-slate-700">Portfolio by Color Group</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                ${Object.entries(COLOR_GROUPS).map(([gKey, gInfo]) => {
+                  const grpSpaces = BOARD_SPACES.filter(s => s.group === gKey);
+                  const ownedSpaces = grpSpaces.filter(s => state.properties[s.index]?.ownerId === p.id);
+                  const isMono = grpSpaces.length > 0 && ownedSpaces.length === grpSpaces.length && gKey !== 'railroad' && gKey !== 'utility';
+                  const grpHouses = ownedSpaces.reduce((acc, s) => acc + (state.properties[s.index]?.houses || 0), 0);
+                  const grpHotels = ownedSpaces.reduce((acc, s) => acc + (state.properties[s.index]?.hotel ? 1 : 0), 0);
+                  const grpMort = ownedSpaces.reduce((acc, s) => acc + (state.properties[s.index]?.mortgaged ? 1 : 0), 0);
+                  return `
+                    <div class="p-3 rounded-xl border ${ownedSpaces.length > 0 ? 'border-slate-300 bg-slate-50/70' : 'border-slate-200 opacity-60'}">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="w-3 h-3 rounded-full" style="background:${gInfo.hex};"></span>
+                          <span class="text-xs font-black text-slate-800">${escapeHtml(gInfo.name)}</span>
+                        </div>
+                        <span class="text-[10px] font-black px-1.5 py-0.5 rounded ${isMono ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+                          ${ownedSpaces.length}/${grpSpaces.length}${isMono ? ' • SET' : ''}
+                        </span>
+                      </div>
+                      ${ownedSpaces.length > 0 ? `
+                        <div class="text-[10px] text-slate-600 mt-1.5 font-semibold">${ownedSpaces.map(s => escapeHtml(s.name)).join(', ')}</div>
+                        <div class="text-[10px] text-slate-500 mt-1">Houses: ${grpHouses} • Hotels: ${grpHotels}${grpMort ? ` • Mortgaged: ${grpMort}` : ''}</div>
+                      ` : '<div class="text-[10px] text-slate-400 mt-1">No properties owned</div>'}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAchievementsModal() {
+        const store = loadAchievementsStore();
+        const unlockedCount = Object.keys(store.unlocked).length;
+        return `
+          <div class="modal-backdrop" data-close-backdrop="achievements">
+            <div class="modal-card max-w-2xl p-5 sm:p-6 space-y-4 max-h-[88vh] overflow-y-auto">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="text-lg font-black text-slate-900">🏆 Achievements &amp; Milestones</h3>
+                  <p class="text-xs text-slate-500">${unlockedCount} of ${ACHIEVEMENTS_CATALOG.length} unlocked • Saved persistently on this device</p>
+                </div>
+                <button data-action="close-achievements" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${ACHIEVEMENTS_CATALOG.map(a => {
+                  const unlocked = Boolean(store.unlocked[a.id]);
+                  const prog = Math.min(a.target, Number(store.progress[a.id] || 0));
+                  const pct = Math.min(100, Math.round((prog / a.target) * 100));
+                  return `
+                    <div class="p-3 rounded-xl border ${unlocked ? 'border-amber-300 bg-amber-50/70' : 'border-slate-200 bg-slate-50/70 opacity-85'}">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="text-xl">${a.icon}</span>
+                          <div>
+                            <div class="text-xs font-black text-slate-900">${escapeHtml(a.name)}</div>
+                            <div class="text-[10px] text-slate-600">${escapeHtml(a.desc)}</div>
+                          </div>
+                        </div>
+                        <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                          ${unlocked ? 'Unlocked' : 'Locked'}
+                        </span>
+                      </div>
+                      <div class="mt-2">
+                        <div class="flex justify-between text-[10px] font-bold text-slate-500 mb-0.5">
+                          <span>Progress</span>
+                          <span>${prog} / ${a.target}</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                          <div class="h-full rounded-full ${unlocked ? 'bg-amber-500' : 'bg-indigo-500'}" style="width:${pct}%;"></div>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderStatsHistoryModal() {
+        const store = loadStatsStore();
+        return `
+          <div class="modal-backdrop" data-close-backdrop="stats">
+            <div class="modal-card max-w-2xl p-5 sm:p-6 space-y-4 max-h-[88vh] overflow-y-auto">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="text-lg font-black text-slate-900">📈 Statistics &amp; Match History</h3>
+                  <p class="text-xs text-slate-500">Offline and Online records are tracked separately on this device.</p>
+                </div>
+                <button data-action="close-stats" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${[
+                  { title: '💻 Offline Statistics', b: store.offline, cls: 'bg-slate-50 border-slate-200' },
+                  { title: '🌐 Online Statistics',  b: store.online,  cls: 'bg-indigo-50/50 border-indigo-200' }
+                ].map(sec => `
+                  <div class="p-3.5 rounded-xl border ${sec.cls} space-y-1.5 text-xs">
+                    <div class="font-black text-slate-900">${sec.title}</div>
+                    <div class="flex justify-between"><span class="text-slate-600">Matches / Wins / Losses</span><strong>${sec.b.matchesPlayed} / ${sec.b.wins} / ${sec.b.losses}</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-600">Highest Net Worth</span><strong>${fmtMoney(sec.b.highestNetWorth)}</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-600">Rent Collected / Paid</span><strong>${fmtMoney(sec.b.totalRentCollected)} / ${fmtMoney(sec.b.totalRentPaid)}</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-600">Properties / Hotels</span><strong>${sec.b.propertiesBought} / ${sec.b.hotelsBuilt}</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-600">Trades / Auctions Won</span><strong>${sec.b.tradesCompleted} / ${sec.b.auctionsWon}</strong></div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <div class="text-xs font-black uppercase tracking-wider text-slate-700">Recent Match History (${store.history.length})</div>
+                  <button data-action="clear-local-stats" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold cursor-pointer">Clear Local History</button>
+                </div>
+                ${store.history.length === 0 ? `
+                  <div class="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-xl border border-slate-200">No completed matches recorded yet.</div>
+                ` : `
+                  <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    ${store.history.map(h => `
+                      <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div>
+                          <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${h.mode === 'online' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700'}">${h.mode}</span>
+                          <strong class="ml-1 text-slate-900">Winner: ${escapeHtml(h.winnerName)}</strong>
+                          <span class="text-slate-500 ml-1">(${escapeHtml(h.gameMode || 'classic')} • ${h.rounds} rounds • ${h.durationSec}s)</span>
+                        </div>
+                        <div class="text-[11px] font-bold text-emerald-700">Net Worth: ${fmtMoney(h.netWorth)}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAchievementToastStack() {
+        const q = (uiState.achievementQueue || []).filter(item => (Date.now() - item.at) < 8000);
+        if (q.length === 0) return '';
+        return `
+          <div class="achievement-toast-stack" aria-live="polite">
+            ${q.map(a => `
+              <div class="achievement-toast-pill">
+                <span class="text-2xl">${a.icon}</span>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[10px] font-black uppercase tracking-wider text-amber-400">Achievement Unlocked!</div>
+                  <div class="text-xs font-black truncate">${escapeHtml(a.name)}</div>
+                  <div class="text-[10px] text-slate-300 truncate">${escapeHtml(a.desc)}</div>
+                </div>
+                <button data-dismiss-ach="${escapeHtml(a.id)}" class="text-xs text-slate-400 hover:text-white cursor-pointer">✕</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderOnlineSocialOverlay() {
+        if (!onlineState.active || !onlineState.room) return '';
+        const room = onlineState.room;
+        const rs = room.roomSettings || {};
+        const allowChat = rs.allowChat !== false;
+        const allowRx = rs.allowReactions !== false;
+        if (!allowChat && !allowRx) return '';
+        const msgs = Array.isArray(room.chatMessages) ? room.chatMessages : [];
+        const reactions = Array.isArray(room.reactions) ? room.reactions : [];
+        const unread = uiState.chatOpen ? 0 : Math.max(0, msgs.length - (uiState.lastSeenChatCount || 0));
+
+        return `
+          ${allowRx && reactions.length > 0 ? `
+            <div class="reaction-float-stack" aria-live="polite">
+              ${reactions.slice(-4).map(r => `
+                <div class="reaction-float-pill">${r.emoji} <span>${escapeHtml(r.senderName)}: ${escapeHtml(r.label)}</span></div>
+              `).join('')}
+            </div>
+          ` : ''}
+          <div class="online-social-dock">
+            ${uiState.chatOpen && allowChat ? `
+              <div class="chat-drawer-card">
+                <div class="px-3 py-2 bg-indigo-600 text-white flex items-center justify-between text-xs font-black">
+                  <span>💬 Room Chat (${msgs.length})</span>
+                  <button id="btn-close-chat" type="button" class="cursor-pointer opacity-90 hover:opacity-100">✕</button>
+                </div>
+                <div id="online-chat-list" class="p-2.5 space-y-1.5 max-h-52 overflow-y-auto text-xs">
+                  ${msgs.length === 0 ? '<div class="text-center text-slate-400 py-4">No messages yet. Say hello!</div>' : msgs.map(m => `
+                    <div class="p-1.5 rounded-lg bg-slate-50 border border-slate-100">
+                      <span class="font-black" style="color:${escapeHtml(m.senderColor || '#334155')};">${escapeHtml(m.senderName)}:</span>
+                      <span class="text-slate-700 ml-1">${escapeHtml(m.text)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+                <form id="online-chat-form" class="p-2 border-t border-slate-200 flex gap-1.5">
+                  <input id="inp-online-chat" type="text" maxlength="240" value="${escapeHtml(uiState.chatInput || '')}" placeholder="Message room..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                  <button type="submit" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-black cursor-pointer">Send</button>
+                </form>
+              </div>
+            ` : ''}
+            <div class="flex items-center gap-1.5 flex-wrap justify-end">
+              ${allowRx ? QUICK_REACTIONS_CATALOG.map(rx => `
+                <button data-send-reaction="${rx.key}" title="${rx.label}" type="button" class="px-2 py-1.5 rounded-full bg-white border border-slate-200 shadow-md text-sm hover:scale-110 transition cursor-pointer">${rx.emoji}</button>
+              `).join('') : ''}
+              ${allowChat ? `
+                <button id="btn-toggle-chat" type="button" class="px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-lg cursor-pointer">
+                  💬 Chat${unread > 0 ? ` (${unread})` : ''}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
       function renderSetupScreen() {
         const saved = loadGameFromStorage();
         return `
           <div class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 setup-screen-bg">
+            <div id="home-birthday-banner" class="birthday-banner-shell" role="region" aria-label="Birthday Greeting">
+              <div class="birthday-banner-card">
+                <span class="birthday-sparkle left" aria-hidden="true">✨</span>
+                <span class="birthday-sparkle right" aria-hidden="true">✨</span>
+                <div class="birthday-marquee-viewport">
+                  <span class="birthday-marquee-track">Happiest Birthday AYAN, Allah Bless you with lots of happiness and prosperity 💗</span>
+                </div>
+              </div>
+            </div>
             <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-2xl w-full p-5 sm:p-8">
               <div id="home-top-bar" class="flex items-center justify-between gap-2 mb-2.5">
                 <img id="home-top-logo" src="${getGameLogoSrc()}" alt="Reven Monopoly" class="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-xl shadow-sm border border-slate-200 bg-white shrink-0" />
@@ -7572,6 +8463,14 @@
                 <button id="btn-open-saved-games" type="button" class="rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black shadow-sm cursor-pointer transition">
                   <span aria-hidden="true">💾</span><span>Saved Games</span>
                   <span class="px-1.5 py-0.5 rounded-full bg-white/25 text-[11px] font-black shrink-0">${getAllUnifiedSavedGames().length}</span>
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
+                <button id="btn-open-achievements" type="button" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-black cursor-pointer">
+                  🏆 Achievements (${Object.keys(loadAchievementsStore().unlocked).length}/${ACHIEVEMENTS_CATALOG.length})
+                </button>
+                <button id="btn-open-stats" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-xs font-black cursor-pointer">
+                  📈 Stats &amp; Match History
                 </button>
               </div>
               <div class="text-center mb-5">
@@ -7645,6 +8544,44 @@
                     <select id="setup-currency" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm font-semibold text-slate-800">
                       ${Object.values(CURRENCY_MODES).map(m => `<option value="${m.code}" ${uiState.setupCurrency === m.code ? 'selected' : ''}>${m.label} (${fmtMoney(1500, m.code)})</option>`).join('')}
                     </select>
+                  </div>
+                </div>
+
+                <!-- 8 Special Game Modes Selector -->
+                <div class="border border-slate-200 rounded-xl bg-slate-50/70 p-4 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900">Game Mode</h3>
+                    <span class="text-[11px] font-bold text-indigo-700">Starting Cash: ${fmtMoney(uiState.setupStartingCash || 1500)}${uiState.setupRoundLimit ? ` • ${uiState.setupRoundLimit} Rounds` : ''}</span>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    ${GAME_MODES_CATALOG.map(m => `
+                      <button type="button" data-setup-mode="${m.id}" class="p-2 rounded-xl border text-left transition cursor-pointer ${uiState.setupGameMode === m.id ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'}">
+                        <div class="text-[11px] font-black leading-tight">${escapeHtml(m.name)}</div>
+                        <div class="text-[9px] opacity-80 mt-0.5">${escapeHtml(m.badge)}</div>
+                      </button>
+                    `).join('')}
+                  </div>
+                  <p class="text-[11px] text-slate-500">${escapeHtml((GAME_MODES_CATALOG.find(m => m.id === uiState.setupGameMode) || GAME_MODES_CATALOG[0]).desc)}</p>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                    <div>
+                      <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Starting Cash</label>
+                      <select id="setup-starting-cash" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold">
+                        ${[500, 1000, 1500, 2000, 3000, 5000].map(c => `<option value="${c}" ${Number(uiState.setupStartingCash) === c ? 'selected' : ''}>${fmtMoney(c)}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Round Limit</label>
+                      <select id="setup-round-limit" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold">
+                        <option value="0" ${Number(uiState.setupRoundLimit) === 0 ? 'selected' : ''}>Unlimited</option>
+                        ${[10, 15, 20, 30].map(r => `<option value="${r}" ${Number(uiState.setupRoundLimit) === r ? 'selected' : ''}>${r} Rounds</option>`).join('')}
+                      </select>
+                    </div>
+                    <button type="button" id="btn-setup-mystery" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer ${uiState.setupMysteryEventMode ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-slate-700 border-slate-200'}">
+                      Mystery Events: ${uiState.setupMysteryEventMode ? 'ON' : 'OFF'}
+                    </button>
+                    <button type="button" id="btn-setup-custom-cards" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer ${uiState.setupCustomEventCards ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-slate-700 border-slate-200'}">
+                      Custom Cards: ${uiState.setupCustomEventCards ? 'ON' : 'OFF'}
+                    </button>
                   </div>
                 </div>
 
@@ -8008,7 +8945,7 @@
 
               <!-- Animated Dice Display (+ Optional Speed Die) -->
               <div class="center-dice-box">
-                <div class="center-dice-row ${humanCanRoll ? 'dice-clickable' : ''}" ${humanCanRoll ? 'data-action="roll-dice" title="Click to Roll Dice"' : ''}>
+                <div class="center-dice-row ${humanCanRoll ? 'dice-clickable' : ''} ${(shownDice[0] === shownDice[1] && state.hasRolledThisTurn) ? 'dice-doubles-glow' : ''}" ${humanCanRoll ? 'data-action="roll-dice" title="Click to Roll Dice"' : ''}>
                   ${renderDie(shownDice[0])}
                   ${renderDie(shownDice[1])}
                   ${isAdvRuleOn('speedDie') && !p.inJail ? `
@@ -8121,7 +9058,8 @@
           </div>
         `;
 
-        return `<div class="board-viewport"><div class="monopoly-board">${cellsHtml}${centerHtml}</div></div>`;
+        const cosmeticCls = uiState.cosmeticStyle === 'premium' ? 'board-cosmetic-premium' : '';
+        return `<div class="board-viewport"><div class="monopoly-board ${cosmeticCls}">${cellsHtml}${centerHtml}</div></div>`;
       }
 
       function renderPlayerDashboard() {
@@ -9213,6 +10151,13 @@
                 </div>
 
                 <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                  <span class="font-bold text-slate-800">Cosmetic Property Style</span>
+                  <button data-action="toggle-cosmetic-style" class="px-3 py-1 rounded-lg text-xs font-bold ${uiState.cosmeticStyle === 'premium' ? 'bg-amber-600 text-white' : 'bg-slate-200 text-slate-800'} cursor-pointer">
+                    ${uiState.cosmeticStyle === 'premium' ? '✨ Premium Estate' : 'Classic'}
+                  </button>
+                </div>
+
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
                   <span class="font-bold text-slate-800">Animations</span>
                   <button data-action="toggle-animations" class="px-3 py-1 rounded-lg text-xs font-bold ${state.settings.animations ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-700'} cursor-pointer">
                     ${state.settings.animations ? 'ON' : 'OFF'}
@@ -9297,59 +10242,90 @@
       function renderWinnerModal() {
         const w = state.players[state.winnerId];
         const fin = calculatePlayerFinancials(w.id);
+        const standings = [...state.players].map(pl => ({
+          player: pl,
+          fin: calculatePlayerFinancials(pl.id)
+        })).sort((a, b) => b.fin.netWorth - a.fin.netWorth);
+        const durationSec = state.startedAt ? Math.max(1, Math.round(((state.endedAt || Date.now()) - state.startedAt) / 1000)) : 0;
+        const mins = Math.floor(durationSec / 60);
+        const secs = durationSec % 60;
+        const durLabel = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+        const online = isOnlineMode();
+        const room = onlineState.room;
+        const mySeatId = online ? getAuthoritativeOnlineSeatId() : null;
+        const isHost = Boolean(online && room && mySeatId !== null && mySeatId === room.hostSeatId);
+        const readySeats = (online && room && Array.isArray(room.rematchReadySeats)) ? room.rematchReadySeats : [];
+        const amReady = mySeatId !== null && readySeats.includes(mySeatId);
+        const totalReadyWithHost = new Set([...readySeats, ...(room ? [room.hostSeatId] : [])]).size;
+
         return `
           <div class="modal-backdrop">
-            <div class="modal-card max-w-xl overflow-hidden">
+            <div class="modal-card max-w-2xl overflow-y-auto max-h-[92vh]">
               <div class="p-6 text-center text-white" style="background: linear-gradient(135deg, ${w.color.hex} 0%, #0f766e 100%);">
                 <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-2">
                   ${renderTokenSVG(w.color.hex, 42)}
                 </div>
-                <div class="text-xs font-extrabold uppercase tracking-widest opacity-90">Match Complete • Champion</div>
+                <div class="text-xs font-extrabold uppercase tracking-widest opacity-90">👑 Victory Celebration • Round ${state.roundNumber} • ${durLabel}</div>
                 <h2 class="text-3xl font-black mt-1">${escapeHtml(w.name)} Wins!</h2>
-                <div class="text-sm font-semibold opacity-95 mt-1">Final Net Worth: ${fmtMoney(fin.netWorth)}</div>
+                <div class="text-sm font-semibold opacity-95 mt-1">Final Net Worth: ${fmtMoney(fin.netWorth)} • Cash: ${fmtMoney(fin.cash)}</div>
               </div>
 
-              <div class="p-6 space-y-5">
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
-                  <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                    <div class="text-[10px] font-bold uppercase text-emerald-700">Final Cash</div>
-                    <div class="text-lg font-black text-emerald-900">${fmtMoney(fin.cash)}</div>
+              <div class="p-5 sm:p-6 space-y-4">
+                <div class="border border-slate-200 rounded-xl p-3.5 space-y-2">
+                  <div class="text-xs font-black uppercase tracking-wider text-slate-700">Final Standings</div>
+                  ${standings.map((st, idx) => `
+                    <div class="flex items-center justify-between text-xs p-2 rounded-lg ${idx === 0 ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50'}">
+                      <div class="flex items-center gap-2">
+                        <span class="font-black text-slate-500">#${idx + 1}</span>
+                        ${renderTokenSVG(st.player.color.hex, 16)}
+                        <strong class="text-slate-900">${escapeHtml(st.player.name)}</strong>
+                        ${st.player.bankrupt ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-black">BANKRUPT</span>' : ''}
+                      </div>
+                      <div class="font-black text-slate-800">${fmtMoney(st.fin.netWorth)} <span class="text-[10px] font-semibold text-slate-500">(Cash ${fmtMoney(st.fin.cash)})</span></div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-center">
+                  <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <div class="text-[10px] font-bold uppercase text-emerald-700">Winner Cash</div>
+                    <div class="text-base font-black text-emerald-900">${fmtMoney(fin.cash)}</div>
                   </div>
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                     <div class="text-[10px] font-bold uppercase text-slate-500">Property Value</div>
-                    <div class="text-lg font-black text-slate-900">${fmtMoney(fin.propertyValue)}</div>
+                    <div class="text-base font-black text-slate-900">${fmtMoney(fin.propertyValue)}</div>
                   </div>
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                     <div class="text-[10px] font-bold uppercase text-slate-500">Building Value</div>
-                    <div class="text-lg font-black text-slate-900">${fmtMoney(fin.buildingValue)}</div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
-                    <div class="text-[10px] font-bold uppercase text-amber-700">Mortgage Liabilities</div>
-                    <div class="text-lg font-black text-amber-900">${fmtMoney(fin.mortgageLiabilities)}</div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div class="text-[10px] font-bold uppercase text-slate-500">Properties Owned</div>
-                    <div class="text-lg font-black text-slate-900">${fin.propCount}</div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div class="text-[10px] font-bold uppercase text-slate-500">Houses / Hotels</div>
-                    <div class="text-lg font-black text-slate-900">${fin.housesCount} / ${fin.hotelsCount}</div>
+                    <div class="text-base font-black text-slate-900">${fmtMoney(fin.buildingValue)}</div>
                   </div>
                 </div>
 
-                <div class="border border-slate-200 rounded-xl p-4 text-xs grid grid-cols-2 gap-y-2 gap-x-4">
-                  <div class="flex justify-between"><span class="text-slate-500">Total Rent Earned</span><strong class="text-emerald-700">${fmtMoney(w.stats.rentEarned)}</strong></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Total Rent Paid</span><strong class="text-red-600">${fmtMoney(w.stats.rentPaid)}</strong></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Auctions Won</span><strong>${w.stats.auctionsWon}</strong></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Trades Completed</span><strong>${w.stats.tradesCompleted}</strong></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Mortgage Transactions</span><strong>${w.stats.mortgageTransactions}</strong></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Bankruptcies Caused</span><strong>${w.stats.bankruptciesCaused}</strong></div>
-                </div>
+                ${online && !onlineState.isSpectator ? `
+                  <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2.5">
+                    <div class="flex items-center justify-between text-xs font-black text-indigo-900">
+                      <span>🔁 Online Rematch (${readySeats.length} ready)</span>
+                      <span>Match #${room.matchNumber || 1}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      <button data-action="online-rematch-toggle" class="px-3.5 py-2 rounded-xl text-xs font-black cursor-pointer ${amReady ? 'bg-emerald-600 text-white' : 'bg-white border border-indigo-300 text-indigo-900'}">
+                        ${amReady ? '✓ Ready for Rematch' : '🙋 Ready for Rematch'}
+                      </button>
+                      ${isHost ? `
+                        <button data-action="online-start-rematch" ${(totalReadyWithHost < 2 || onlineState.busy) ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black disabled:opacity-50 cursor-pointer">
+                          🚀 Start Rematch
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                ` : ''}
 
-                <div class="flex flex-wrap items-center justify-center gap-2.5">
-                  <button data-action="export-csv" class="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer">Export History CSV</button>
-                  <button data-action="export-json" class="px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold cursor-pointer">Export History JSON</button>
-                  <button data-action="new-game" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">Start New Match</button>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  ${!online ? `<button data-action="restart-same" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black cursor-pointer">🔁 Play Rematch</button>` : ''}
+                  <button data-action="open-stats" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold cursor-pointer">📈 Match History</button>
+                  <button data-action="open-achievements" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold cursor-pointer">🏆 Achievements</button>
+                  <button data-action="export-csv" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer">Export CSV</button>
+                  <button data-action="new-game" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">Return Home</button>
                 </div>
               </div>
             </div>
@@ -9399,11 +10375,16 @@
         // Join form draft
         joinGameIdInput: '',
         joinPlayerName: '',
-        joinSeatId: ''
+        joinSeatId: '',
+        // Spectator & Social (Update 2.21)
+        isSpectator: false,
+        spectatorToken: null,
+        spectatorId: null,
+        joinSpectatorName: ''
       };
 
       function isOnlineMode() {
-        return Boolean(onlineState.active && onlineState.screen === 'playing' && onlineState.gameId && onlineState.playerToken);
+        return Boolean(onlineState.active && onlineState.screen === 'playing' && onlineState.gameId && (onlineState.playerToken || onlineState.isSpectator));
       }
 
       function saveOnlineSession(gameId, seatId, playerToken, playerName) {
@@ -9591,7 +10572,13 @@
         onlineState.room = room;
         onlineState.gameId = room.gameId;
         onlineState.lastVersion = room.version;
+        if (room.isSpectator) {
+          onlineState.isSpectator = true;
+          onlineState.seatId = null;
+          onlineState.spectatorId = room.spectatorId || onlineState.spectatorId;
+        }
         if (room.mySeatId !== null && room.mySeatId !== undefined) {
+          onlineState.isSpectator = false;
           onlineState.seatId = room.mySeatId;
           if (onlineState.playerToken) {
             const mySeatObj = Array.isArray(room.seats) ? room.seats.find(s => s.seatId === room.mySeatId) : null;
@@ -9658,7 +10645,19 @@
             uiState.displayDice = [nextState.lastDice[0] || 1, nextState.lastDice[1] || 1];
           }
           state = nextState;
+          if (nextState && nextState.lastSpecialEvent && nextState.lastSpecialEvent.id && nextState.lastSpecialEvent.id !== uiState.lastSpecialEventId) {
+            uiState.lastSpecialEventId = nextState.lastSpecialEvent.id;
+            showToast(`${nextState.lastSpecialEvent.source || 'Event'}: ${nextState.lastSpecialEvent.title}`, 'info');
+          }
+          evaluateAchievements(nextState);
+          if (nextState && nextState.phase === 'ended') {
+            recordMatchStatsAndHistory(nextState);
+          }
           notifyOnlineTurnAndTradeChanges(nextState);
+        } else if (onlineState.isSpectator && onlineState.spectatorToken) {
+          onlineState.active = true;
+          onlineState.screen = 'lobby';
+          state = null;
         } else if (onlineState.playerToken && room.mySeatId !== null && room.mySeatId !== undefined) {
           onlineState.active = true;
           onlineState.screen = 'lobby';
@@ -9758,7 +10757,7 @@
         onlineState.pollInFlight = true;
         try {
           const params = { gameId: onlineState.gameId };
-          if (onlineState.playerToken) params.playerToken = onlineState.playerToken;
+          if (onlineState.playerToken || onlineState.spectatorToken) params.playerToken = onlineState.playerToken || onlineState.spectatorToken;
           if (!forceFull && onlineState.lastVersion !== null) params.sinceVersion = String(onlineState.lastVersion);
           const { status, data } = await onlineApiFetch('GET', params);
           if (status === 200 && data.ok) {
@@ -10108,6 +11107,189 @@
         }
       }
 
+
+      async function updateOnlineRoomSettings(settingsPatch = {}, maxPlayers = null) {
+        if (!onlineState.gameId || !onlineState.playerToken) return;
+        onlineState.busy = true;
+        render();
+        try {
+          const res = await fetch(ONLINE_API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              op: 'update_settings',
+              gameId: onlineState.gameId,
+              playerToken: onlineState.playerToken,
+              settings: settingsPatch,
+              maxPlayers
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not update room settings');
+          applyServerRoomSnapshot(data.room);
+          showToast('Room settings updated.', 'success');
+        } catch (err) {
+          showToast(err.message || 'Could not update room settings', 'error');
+        } finally {
+          onlineState.busy = false;
+          render();
+        }
+      }
+
+      async function joinOnlineSpectator(gameIdInput, spectatorNameInput) {
+        const gid = String(gameIdInput || onlineState.gameId || '').trim();
+        if (!gid) return;
+        onlineState.busy = true;
+        onlineState.errorMsg = '';
+        render();
+        try {
+          const res = await fetch(ONLINE_API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              op: 'join_spectator',
+              gameId: gid,
+              spectatorName: String(spectatorNameInput || onlineState.joinSpectatorName || 'Spectator').trim()
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not join as spectator');
+          onlineState.active = true;
+          onlineState.gameId = gid;
+          onlineState.seatId = null;
+          onlineState.playerToken = null;
+          onlineState.isSpectator = true;
+          onlineState.spectatorToken = data.spectatorToken;
+          onlineState.spectatorId = data.spectatorId;
+          onlineState.lastVersion = null;
+          applyServerRoomSnapshot(data.room);
+          startOnlineTimers();
+          showToast('Joined room in Spectator Mode (read-only).', 'info');
+        } catch (err) {
+          onlineState.errorMsg = err.message || 'Could not join as spectator';
+          render();
+        } finally {
+          onlineState.busy = false;
+          render();
+        }
+      }
+
+      async function leaveOnlineSpectator() {
+        try {
+          if (onlineState.gameId && onlineState.spectatorToken) {
+            await fetch(ONLINE_API_ENDPOINT, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                op: 'leave_spectator',
+                gameId: onlineState.gameId,
+                spectatorToken: onlineState.spectatorToken
+              })
+            });
+          }
+        } catch (e) {}
+        onlineState.isSpectator = false;
+        onlineState.spectatorToken = null;
+        onlineState.spectatorId = null;
+        leaveOnlineRoom();
+      }
+
+      async function sendOnlineChat(text) {
+        const token = onlineState.playerToken || onlineState.spectatorToken;
+        if (!onlineState.gameId || !token) return;
+        const clean = String(text || '').trim();
+        if (!clean) return;
+        try {
+          const res = await fetch(ONLINE_API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              op: 'send_chat',
+              gameId: onlineState.gameId,
+              playerToken: token,
+              text: clean
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Message failed');
+          uiState.chatInput = '';
+          applyServerRoomSnapshot(data.room);
+        } catch (err) {
+          showToast(err.message || 'Chat error', 'warning');
+        }
+      }
+
+      async function sendOnlineReaction(reactionKey) {
+        const token = onlineState.playerToken || onlineState.spectatorToken;
+        if (!onlineState.gameId || !token) return;
+        try {
+          const res = await fetch(ONLINE_API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              op: 'send_reaction',
+              gameId: onlineState.gameId,
+              playerToken: token,
+              reaction: reactionKey
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Reaction failed');
+          applyServerRoomSnapshot(data.room);
+        } catch (err) {
+          showToast(err.message || 'Reaction error', 'warning');
+        }
+      }
+
+      async function requestOnlineRematch(ready = true) {
+        if (!onlineState.gameId || !onlineState.playerToken) return;
+        try {
+          const res = await fetch(ONLINE_API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              op: 'request_rematch',
+              gameId: onlineState.gameId,
+              playerToken: onlineState.playerToken,
+              ready
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Rematch request failed');
+          applyServerRoomSnapshot(data.room);
+        } catch (err) {
+          showToast(err.message || 'Rematch error', 'warning');
+        }
+      }
+
+      async function startOnlineRematch() {
+        if (!onlineState.gameId || !onlineState.playerToken) return;
+        onlineState.busy = true;
+        render();
+        try {
+          const res = await fetch(ONLINE_API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              op: 'start_rematch',
+              gameId: onlineState.gameId,
+              playerToken: onlineState.playerToken
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not start rematch');
+          onlineState.lastAnimatedMoveId = null;
+          uiState.lastSpecialEventId = null;
+          applyServerRoomSnapshot(data.room);
+          showToast('Rematch started!', 'success');
+        } catch (err) {
+          showToast(err.message || 'Could not start rematch', 'error');
+        } finally {
+          onlineState.busy = false;
+          render();
+        }
+      }
+
       async function leaveOnlineRoom() {
         stopOnlineTimers();
         if (onlineState.gameId && onlineState.playerToken) {
@@ -10267,7 +11449,7 @@
 
                 ${isStarted ? `
                   <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 text-center">
-                    This game has already started. Only existing players reconnecting from their browser session can rejoin.
+                    This game has already started. Existing players can rejoin from their browser session, or you can watch live as a spectator.
                   </div>
                 ` : openSeats.length === 0 ? `
                   <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-sm font-black text-red-700 text-center">GAME FULL (4/4 Players Joined)</div>
@@ -10282,6 +11464,17 @@
                     </button>
                   </div>
                 `}
+                ${(!room.roomSettings || room.roomSettings.allowSpectators !== false) ? `
+                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="text-xs font-black text-slate-800">👁️ Watch as Spectator (Read-Only)</div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                      <input id="inp-spectator-name" type="text" maxlength="28" value="${escapeHtml(onlineState.joinSpectatorName)}" placeholder="Spectator name (optional)" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white" />
+                      <button id="btn-join-spectator" ${onlineState.busy ? 'disabled' : ''} class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-black cursor-pointer">
+                        Join as Spectator
+                      </button>
+                    </div>
+                  </div>
+                ` : ''}
               `}
             </div>
           </div>
@@ -10352,6 +11545,64 @@
                 }).join('')}
               </div>
 
+              <!-- Host Room Settings & Active Rules Summary -->
+              ${(() => {
+                const rs = room.roomSettings || { startingCash: 1500, turnTimerSec: 0, allowSpectators: true, allowChat: true, allowReactions: true, mysteryEventMode: false, customEventCards: false, gameMode: 'classic', roundLimit: 0 };
+                return `
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <div class="text-xs font-black uppercase tracking-wider text-slate-800">${isHost ? '⚙️ Host Room Settings' : '📋 Active Match Rules'}</div>
+                      <span class="text-[10px] font-bold text-slate-500">Mode: ${escapeHtml(rs.gameMode || 'classic')}</span>
+                    </div>
+                    ${isHost ? `
+                      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                        <div>
+                          <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Starting Cash</label>
+                          <select id="sel-room-starting-cash" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold">
+                            ${[500, 1000, 1500, 2000, 3000, 5000].map(c => `<option value="${c}" ${Number(rs.startingCash) === c ? 'selected' : ''}>${fmtMoney(c)}</option>`).join('')}
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Turn Timer</label>
+                          <select id="sel-room-turn-timer" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold">
+                            <option value="0" ${Number(rs.turnTimerSec) === 0 ? 'selected' : ''}>No Limit</option>
+                            ${[30, 60, 90, 120].map(sec => `<option value="${sec}" ${Number(rs.turnTimerSec) === sec ? 'selected' : ''}>${sec}s</option>`).join('')}
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Round Limit</label>
+                          <select id="sel-room-round-limit" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold">
+                            <option value="0" ${Number(rs.roundLimit) === 0 ? 'selected' : ''}>Unlimited</option>
+                            ${[10, 15, 20, 30].map(r => `<option value="${r}" ${Number(rs.roundLimit) === r ? 'selected' : ''}>${r} Rounds</option>`).join('')}
+                          </select>
+                        </div>
+                      </div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${[
+                          { k: 'allowSpectators', label: 'Spectators' },
+                          { k: 'allowChat', label: 'Chat' },
+                          { k: 'allowReactions', label: 'Reactions' },
+                          { k: 'mysteryEventMode', label: 'Mystery Events' },
+                          { k: 'customEventCards', label: 'Custom Cards' }
+                        ].map(t => `
+                          <button type="button" data-room-setting-toggle="${t.k}" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${rs[t.k] ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300'}">
+                            ${t.label}: ${rs[t.k] ? 'ON' : 'OFF'}
+                          </button>
+                        `).join('')}
+                      </div>
+                    ` : `
+                      <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                        <span class="px-2 py-0.5 rounded bg-white border border-slate-200">Cash: ${fmtMoney(rs.startingCash)}</span>
+                        <span class="px-2 py-0.5 rounded bg-white border border-slate-200">Timer: ${rs.turnTimerSec ? `${rs.turnTimerSec}s` : 'Unlimited'}</span>
+                        <span class="px-2 py-0.5 rounded bg-white border border-slate-200">Rounds: ${rs.roundLimit || 'Unlimited'}</span>
+                        <span class="px-2 py-0.5 rounded bg-white border border-slate-200">Mystery: ${rs.mysteryEventMode ? 'ON' : 'OFF'}</span>
+                        <span class="px-2 py-0.5 rounded bg-white border border-slate-200">Custom Cards: ${rs.customEventCards ? 'ON' : 'OFF'}</span>
+                      </div>
+                    `}
+                  </div>
+                `;
+              })()}
+
               <!-- Host Start Controls -->
               <div class="pt-2">
                 ${isHost ? `
@@ -10392,7 +11643,10 @@
                 <span class="px-2 py-0.5 rounded bg-white/95 text-[11px]">${statusDot}</span>
                 <span class="font-black">🌐 ${escapeHtml(room.gameName)}</span>
                 <span class="font-mono text-[11px] bg-indigo-900 px-1.5 py-0.5 rounded">ID: ${escapeHtml(room.gameId)}</span>
-                ${mySeat ? `<span class="text-indigo-200">You: <strong class="text-white">${escapeHtml(mySeat.name)}</strong></span>` : ''}
+                ${onlineState.isSpectator
+                  ? `<span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-black">👁️ SPECTATOR MODE</span>`
+                  : (mySeat ? `<span class="text-indigo-200">You: <strong class="text-white">${escapeHtml(mySeat.name)}</strong></span>` : '')}
+                ${room.spectatorsCount ? `<span class="px-2 py-0.5 rounded bg-indigo-900 text-indigo-200 font-bold">👁️ ${room.spectatorsCount}</span>` : ''}
                 <span class="px-2 py-0.5 rounded font-black ${isMyTurn ? 'bg-emerald-500 text-white' : 'bg-indigo-800 text-indigo-100'}">
                   ${isMyTurn ? '🎲 YOUR TURN' : `⏳ Waiting for ${escapeHtml(curPlayer ? curPlayer.name : '')}`}
                 </span>
@@ -10406,7 +11660,9 @@
                   </span>
                 `).join('')}
                 <button id="btn-ingame-copy-invite" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 font-bold text-[11px]">📋 Invite</button>
-                <button id="btn-ingame-leave-online" class="px-2 py-0.5 rounded bg-red-600/90 hover:bg-red-600 font-bold text-[11px]">Leave</button>
+                ${onlineState.isSpectator
+                  ? `<button id="btn-leave-spectator" class="px-2 py-0.5 rounded bg-red-600/90 hover:bg-red-600 font-bold text-[11px]">Leave Spectator Mode</button>`
+                  : `<button id="btn-ingame-leave-online" class="px-2 py-0.5 rounded bg-red-600/90 hover:bg-red-600 font-bold text-[11px]">Leave</button>`}
               </div>
             </div>
           </div>
@@ -10481,6 +11737,25 @@
 
         const startBtn = document.getElementById('btn-start-online-game');
         if (startBtn) startBtn.onclick = () => startOnlineGameNow();
+
+        const specInp = document.getElementById('inp-spectator-name');
+        if (specInp) specInp.oninput = (e) => { onlineState.joinSpectatorName = e.target.value; };
+        const specBtn = document.getElementById('btn-join-spectator');
+        if (specBtn) specBtn.onclick = () => joinOnlineSpectator(onlineState.gameId, onlineState.joinSpectatorName);
+
+        const rsc = document.getElementById('sel-room-starting-cash');
+        if (rsc) rsc.onchange = (e) => updateOnlineRoomSettings({ startingCash: Number(e.target.value) });
+        const rtt = document.getElementById('sel-room-turn-timer');
+        if (rtt) rtt.onchange = (e) => updateOnlineRoomSettings({ turnTimerSec: Number(e.target.value) });
+        const rrl = document.getElementById('sel-room-round-limit');
+        if (rrl) rrl.onchange = (e) => updateOnlineRoomSettings({ roundLimit: Number(e.target.value) });
+        document.querySelectorAll('[data-room-setting-toggle]').forEach(btn => {
+          btn.onclick = () => {
+            const k = btn.getAttribute('data-room-setting-toggle');
+            const cur = onlineState.room?.roomSettings ? Boolean(onlineState.room.roomSettings[k]) : false;
+            updateOnlineRoomSettings({ [k]: !cur });
+          };
+        });
       }
 
       window.addEventListener('beforeunload', () => {
@@ -11003,7 +12278,10 @@
           return;
         }
         if (!state) {
-          root.innerHTML = renderSetupScreen();
+          root.innerHTML = renderSetupScreen()
+            + (uiState.showAchievements ? renderAchievementsModal() : '')
+            + (uiState.showStatsModal ? renderStatsHistoryModal() : '')
+            + renderAchievementToastStack();
           localizeDOM(root);
           bindSetupListeners();
           AdSenseManager.mountPlacement('home');
@@ -11055,6 +12333,7 @@
                   ${[
                     { id: 'board', label: t('board') },
                     { id: 'properties', label: t('properties') },
+                    { id: 'empire', label: 'Empire' },
                     { id: 'trade', label: t('trade') },
                     { id: 'history', label: `${t('history')} (${state.history.length})` }
                   ].map(tab => `
@@ -11107,11 +12386,16 @@
                 </div>
               ` : ''}
               ${uiState.activeTab === 'properties' ? renderPropertyManagementView() : ''}
+              ${uiState.activeTab === 'empire' ? renderEmpireDashboardView() : ''}
               ${uiState.activeTab === 'trade' ? renderTradeView() : ''}
               ${uiState.activeTab === 'history' ? renderHistoryView() : ''}
             </main>
           </div>
           ${renderActiveModal()}
+          ${uiState.showAchievements ? renderAchievementsModal() : ''}
+          ${uiState.showStatsModal ? renderStatsHistoryModal() : ''}
+          ${renderOnlineSocialOverlay()}
+          ${renderAchievementToastStack()}
         `;
 
         localizeDOM(root);
@@ -11120,6 +12404,35 @@
         if (igCopy) igCopy.onclick = () => copyOnlineInviteLink();
         const igLeave = document.getElementById('btn-ingame-leave-online');
         if (igLeave) igLeave.onclick = () => { showToast('Left online room. Reopen the invite link anytime to reconnect.', 'info'); leaveOnlineRoom(); };
+        const spLeave = document.getElementById('btn-leave-spectator');
+        if (spLeave) spLeave.onclick = () => leaveOnlineSpectator();
+        document.querySelectorAll('[data-empire-player]').forEach(btn => {
+          btn.onclick = () => { uiState.empirePlayerId = Number(btn.getAttribute('data-empire-player')); render(); };
+        });
+        document.querySelectorAll('[data-dismiss-ach]').forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.getAttribute('data-dismiss-ach');
+            uiState.achievementQueue = (uiState.achievementQueue || []).filter(x => x.id !== id);
+            render();
+          };
+        });
+        const chatToggle = document.getElementById('btn-toggle-chat');
+        if (chatToggle) chatToggle.onclick = () => {
+          uiState.chatOpen = !uiState.chatOpen;
+          if (uiState.chatOpen && onlineState.room && Array.isArray(onlineState.room.chatMessages)) {
+            uiState.lastSeenChatCount = onlineState.room.chatMessages.length;
+          }
+          render();
+        };
+        const chatClose = document.getElementById('btn-close-chat');
+        if (chatClose) chatClose.onclick = () => { uiState.chatOpen = false; render(); };
+        const chatInp = document.getElementById('inp-online-chat');
+        if (chatInp) chatInp.oninput = (e) => { uiState.chatInput = e.target.value; };
+        const chatForm = document.getElementById('online-chat-form');
+        if (chatForm) chatForm.onsubmit = (e) => { e.preventDefault(); sendOnlineChat(uiState.chatInput); };
+        document.querySelectorAll('[data-send-reaction]').forEach(btn => {
+          btn.onclick = () => sendOnlineReaction(btn.getAttribute('data-send-reaction'));
+        });
         const actList = document.getElementById('activity-feed-list');
         if (actList) actList.scrollTop = actList.scrollHeight;
         validateBoardTextFit();
@@ -11334,6 +12647,25 @@
           });
         }
 
+        const achBtn = document.getElementById('btn-open-achievements');
+        if (achBtn) achBtn.onclick = () => { uiState.showAchievements = true; render(); };
+        const statsBtn = document.getElementById('btn-open-stats');
+        if (statsBtn) statsBtn.onclick = () => { uiState.showStatsModal = true; render(); };
+        document.querySelectorAll('[data-action="close-achievements"]').forEach(b => { b.onclick = () => { uiState.showAchievements = false; render(); }; });
+        document.querySelectorAll('[data-action="close-stats"]').forEach(b => { b.onclick = () => { uiState.showStatsModal = false; render(); }; });
+        document.querySelectorAll('[data-action="clear-local-stats"]').forEach(b => { b.onclick = () => { clearLocalStatsAndHistory(); render(); }; });
+        document.querySelectorAll('[data-setup-mode]').forEach(b => {
+          b.onclick = () => { applySetupGameMode(b.getAttribute('data-setup-mode')); render(); };
+        });
+        const scSel = document.getElementById('setup-starting-cash');
+        if (scSel) scSel.onchange = (e) => { uiState.setupStartingCash = Number(e.target.value); render(); };
+        const rlSel = document.getElementById('setup-round-limit');
+        if (rlSel) rlSel.onchange = (e) => { uiState.setupRoundLimit = Number(e.target.value); render(); };
+        const mysBtn = document.getElementById('btn-setup-mystery');
+        if (mysBtn) mysBtn.onclick = () => { uiState.setupMysteryEventMode = !uiState.setupMysteryEventMode; render(); };
+        const custBtn = document.getElementById('btn-setup-custom-cards');
+        if (custBtn) custBtn.onclick = () => { uiState.setupCustomEventCards = !uiState.setupCustomEventCards; render(); };
+
         const resumeBtn = document.querySelector('[data-action="resume-saved"]');
         if (resumeBtn) {
           resumeBtn.addEventListener('click', () => {
@@ -11435,6 +12767,18 @@
           'toggle-animations': () => { state.settings.animations = !state.settings.animations; saveGameToStorage(true); render(); },
           'toggle-pause': () => { togglePauseGame(); },
           'toggle-board-zoom': () => { toggleBoardZoom(); },
+          'toggle-cosmetic-style': () => { toggleCosmeticStyle(); },
+          'open-achievements': () => { uiState.showAchievements = true; render(); },
+          'close-achievements': () => { uiState.showAchievements = false; render(); },
+          'open-stats': () => { uiState.showStatsModal = true; render(); },
+          'close-stats': () => { uiState.showStatsModal = false; render(); },
+          'clear-local-stats': () => { clearLocalStatsAndHistory(); render(); },
+          'online-rematch-toggle': () => {
+            const mySeat = getAuthoritativeOnlineSeatId();
+            const ready = (onlineState.room?.rematchReadySeats || []).includes(mySeat);
+            requestOnlineRematch(!ready);
+          },
+          'online-start-rematch': () => { startOnlineRematch(); },
           'save-game': () => { saveGameToStorage(false); },
           'load-game': () => {
             const loaded = loadGameFromStorage();
@@ -11708,7 +13052,14 @@
         THEME_MODES, LANGUAGE_MODES, cycleTheme, setTheme, cycleCurrency, cycleLanguage, setLanguage, t, translateText, localizeDOM, FULL_PHRASE_MAP, toggleConfetti, toggleTutorialMode, launchConfetti, getCurrentTutorialTip, togglePauseGame, respondToAITradeOffer, onlineState, isOnlineMode, createOnlineGame, lookupOnlineRoomForJoin, joinOnlineGameNow, startOnlineGameNow, rollOnlineTurnSelection, confirmOnlineTurnSelection, sendOnlineAction, leaveOnlineRoom, readOfflineSavedGames, getAllUnifiedSavedGames, deleteOfflineSavedGame, resumeSavedGameRecord, exitActiveGameToHome, authorizePlayerControl, renderActiveModal, renderSetupScreen, renderSavedGamesScreen,
         getOrCreateDeviceId, getDeviceSavesStorageKey, deleteSavedGameRecord,
         pushActivityMessage, renderActivityPanel, showToast, normalizeThemeId,
-        calculatePlayerRankings, getCurrentLeader, renderLiveLeaderBanner, renderLiveRankingBar, renderCurrentTurnBanner, getContextualTurnStatus, renderMedalSVG, getNotificationQueueState, SoundFX, applyServerRoomSnapshot, animateOnlineMovement, attemptOnlineReconnect, scheduleAutoReconnect, renderTradeView, AdSenseManager, getAuthoritativeTurnInfo, getAuthoritativeOnlineSeatId, scheduleAIStep, pwaState, isPwaInstalled, installMonopolyApp, toggleBoardZoom, getGameLogoSrc, render
+        calculatePlayerRankings, getCurrentLeader, renderLiveLeaderBanner, renderLiveRankingBar, renderCurrentTurnBanner, getContextualTurnStatus, renderMedalSVG, getNotificationQueueState, SoundFX, applyServerRoomSnapshot, animateOnlineMovement, attemptOnlineReconnect, scheduleAutoReconnect, renderTradeView, AdSenseManager, getAuthoritativeTurnInfo, getAuthoritativeOnlineSeatId, scheduleAIStep, pwaState, isPwaInstalled, installMonopolyApp, toggleBoardZoom, getGameLogoSrc, render,
+        GAME_MODES_CATALOG, ACHIEVEMENTS_CATALOG, QUICK_REACTIONS_CATALOG,
+        loadAchievementsStore, evaluateAchievements, unlockAchievement,
+        loadStatsStore, recordMatchStatsAndHistory, clearLocalStatsAndHistory,
+        applySetupGameMode, toggleCosmeticStyle, triggerOfflineSpecialEvent,
+        joinOnlineSpectator, leaveOnlineSpectator, updateOnlineRoomSettings,
+        sendOnlineChat, sendOnlineReaction, requestOnlineRematch, startOnlineRematch,
+        renderEmpireDashboardView, renderAchievementsModal, renderStatsHistoryModal
       };
 
       // Initialize persistent device ID & hydrate IndexedDB offline saves
