@@ -9,6 +9,13 @@ import {
   startGame,
   rollTurnSelection,
   confirmTurnSelection,
+  updateRoomSettings,
+  joinSpectator,
+  leaveSpectator,
+  sendChatMessage,
+  sendQuickReaction,
+  requestRematch,
+  startRematch,
   applyAction,
   refreshPresence,
   findSeatByToken,
@@ -111,7 +118,8 @@ export async function handleGameApi(method, urlObj, body = {}) {
           reservedNames: body.reservedNames,
           currency: body.currency,
           maxPlayers: body.maxPlayers,
-          advancedRules: body.advancedRules
+          advancedRules: body.advancedRules,
+          roomSettings: body.roomSettings
         });
         const saved = await saveGameRecordCAS(record.gameId, record, null);
         if (!saved.ok) {
@@ -248,6 +256,76 @@ export async function handleGameApi(method, urlObj, body = {}) {
             room: sanitizeRecordForClient(res.record, body.playerToken)
           }
         };
+      }
+
+      if (op === 'update_settings') {
+        const res = await mutateWithCAS(gameId, record => {
+          const out = updateRoomSettings(record, {
+            playerToken: body.playerToken,
+            settings: body.settings || {},
+            advancedRules: body.advancedRules || null,
+            maxPlayers: body.maxPlayers
+          });
+          return { ...out, skipWrite: false };
+        });
+        return { status: 200, body: { ok: true, room: sanitizeRecordForClient(res.record, body.playerToken) } };
+      }
+
+      if (op === 'join_spectator') {
+        const res = await mutateWithCAS(gameId, record => {
+          const out = joinSpectator(record, { spectatorName: body.spectatorName });
+          return { ...out, skipWrite: false };
+        });
+        return {
+          status: 200,
+          body: {
+            ok: true,
+            gameId: res.record.gameId,
+            spectatorToken: res.spectatorToken,
+            spectatorId: res.spectatorId,
+            room: sanitizeRecordForClient(res.record, res.spectatorToken)
+          }
+        };
+      }
+
+      if (op === 'leave_spectator') {
+        const res = await mutateWithCAS(gameId, record => {
+          const out = leaveSpectator(record, { spectatorToken: body.spectatorToken || body.playerToken });
+          return { ...out, skipWrite: false };
+        });
+        return { status: 200, body: { ok: true } };
+      }
+
+      if (op === 'send_chat') {
+        const res = await mutateWithCAS(gameId, record => {
+          const out = sendChatMessage(record, { playerToken: body.playerToken, text: body.text });
+          return { ...out, skipWrite: false };
+        });
+        return { status: 200, body: { ok: true, room: sanitizeRecordForClient(res.record, body.playerToken) } };
+      }
+
+      if (op === 'send_reaction') {
+        const res = await mutateWithCAS(gameId, record => {
+          const out = sendQuickReaction(record, { playerToken: body.playerToken, reaction: body.reaction });
+          return { ...out, skipWrite: false };
+        });
+        return { status: 200, body: { ok: true, room: sanitizeRecordForClient(res.record, body.playerToken) } };
+      }
+
+      if (op === 'request_rematch') {
+        const res = await mutateWithCAS(gameId, record => {
+          const out = requestRematch(record, { playerToken: body.playerToken, ready: body.ready !== false });
+          return { ...out, skipWrite: false };
+        });
+        return { status: 200, body: { ok: true, room: sanitizeRecordForClient(res.record, body.playerToken) } };
+      }
+
+      if (op === 'start_rematch') {
+        const res = await mutateWithCAS(gameId, record => {
+          const out = startRematch(record, { playerToken: body.playerToken });
+          return { ...out, skipWrite: false };
+        });
+        return { status: 200, body: { ok: true, room: sanitizeRecordForClient(res.record, body.playerToken) } };
       }
 
       if (op === 'delete') {
