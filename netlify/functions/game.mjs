@@ -27,10 +27,72 @@ const MAX_CAS_RETRIES = 6;
 const CORS_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
   'Cache-Control': 'no-store, no-cache, must-revalidate',
+  'X-Content-Type-Options': 'nosniff',
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization'
 };
+
+const GAME_ID_PATTERN = /^[a-zA-Z0-9_-]{4,40}$/;
+const RATE_LIMIT_BUCKETS = new Map();
+
+const OP_RATE_LIMITS = {
+  create: { windowMs: 60_000, max: 20 },
+  join: { windowMs: 15_000, max: 25 },
+  join_spectator: { windowMs: 15_000, max: 25 },
+  reconnect: { windowMs: 15_000, max: 35 },
+  action: { windowMs: 10_000, max: 80 },
+  chat: { windowMs: 10_000, max: 20 },
+  reaction: { windowMs: 10_000, max: 25 }
+};
+
+export function extractClientKey(req) {
+  try {
+    const fwd = req && req.headers && typeof req.headers.get === 'function'
+      ? (req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for') || '')
+      : '';
+    const first = String(fwd).split(',')[0].trim();
+    return first || 'local';
+  } catch {
+    return 'local';
+  }
+}
+
+export function enforceApiRateLimit(clientKey, op, now = Date.now()) {
+  if (typeof process !== 'undefined' && process.env && process.env.MONOPOLY_DISABLE_RATE_LIMIT === '1') {
+    return;
+  }
+  const rule = OP_RATE_LIMITS[op];
+  if (!rule) return;
+  const bucketKey = `${clientKey}:${op}`;
+  let arr = RATE_LIMIT_BUCKETS.get(bucketKey);
+  if (!arr) {
+    arr = [];
+    RATE_LIMIT_BUCKETS.set(bucketKey, arr);
+  }
+  const cutoff = now - rule.windowMs;
+  while (arr.length > 0 && arr[0] <= cutoff) arr.shift();
+  if (arr.length >= rule.max) {
+    throw new EngineError('RATE_LIMITED', 'Too many requests. Please slow down and try again.', 429);
+  }
+  arr.push(now);
+  if (RATE_LIMIT_BUCKETS.size > 2000) {
+    const firstKey = RATE_LIMIT_BUCKETS.keys().next().value;
+    if (firstKey) RATE_LIMIT_BUCKETS.delete(firstKey);
+  }
+}
+
+export function resetApiRateLimitsForTest() {
+  RATE_LIMIT_BUCKETS.clear();
+}
+
+function assertValidGameId(gameId) {
+  const clean = typeof gameId === 'string' ? gameId.trim() : '';
+  if (!GAME_ID_PATTERN.test(clean)) {
+    throw new EngineError('INVALID_GAME_ID', 'Invalid room code format.', 400);
+  }
+  return clean;
+}
 
 function jsonResponse(status, payload) {
   return new Response(JSON.stringify(payload), {
@@ -58,21 +120,22 @@ async function mutateWithCAS(gameId, mutator) {
   throw new EngineError('CONCURRENCY_CONFLICT', 'High contention updating game state. Please retry.', 409);
 }
 
-export async function handleGameApi(method, urlObj, body = {}) {
+export async function handleGameApi(method, urlObj, body = {}, clientKey = 'local') {
   if (method === 'OPTIONS') {
     return { status: 204, body: null };
   }
 
   try {
     if (method === 'GET') {
-      const gameId = urlObj.searchParams.get('gameId') || urlObj.searchParams.get('game') || '';
+      const rawGameId = urlObj.searchParams.get('gameId') || urlObj.searchParams.get('game') || '';
       const playerToken = urlObj.searchParams.get('playerToken') || '';
       const sinceVersionRaw = urlObj.searchParams.get('sinceVersion');
       const sinceVersion = sinceVersionRaw !== null && sinceVersionRaw !== '' ? Number(sinceVersionRaw) : null;
 
-      if (!gameId) {
+      if (!rawGameId) {
         return { status: 400, body: { ok: false, code: 'MISSING_GAME_ID', error: 'gameId query parameter is required.' } };
       }
+      const gameId = assertValidGameId(rawGameId);
 
       const loaded = await loadGameRecord(gameId);
       if (!loaded) {
@@ -109,7 +172,14 @@ export async function handleGameApi(method, urlObj, body = {}) {
     }
 
     if (method === 'POST') {
-      const op = String(body.op || '').trim();
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        throw new EngineError('INVALID_BODY', 'Request body must be a JSON object.', 400);
+      }
+      const op = typeof body.op === 'string' ? body.op.trim() : '';
+      if (!op) {
+        throw new EngineError('MISSING_OP', 'Operation (op) is required.', 400);
+      }
+      enforceApiRateLimit(clientKey, op);
 
       if (op === 'create') {
         const { record, playerToken, seatId } = createRoom({
@@ -137,10 +207,11 @@ export async function handleGameApi(method, urlObj, body = {}) {
         };
       }
 
-      const gameId = String(body.gameId || '').trim();
-      if (!gameId) {
+      const rawGameId = typeof body.gameId === 'string' ? body.gameId.trim() : '';
+      if (!rawGameId) {
         throw new EngineError('MISSING_GAME_ID', 'gameId is required.', 400);
       }
+      const gameId = assertValidGameId(rawGameId);
 
       if (op === 'join') {
         const res = await mutateWithCAS(gameId, record => {
@@ -404,7 +475,7 @@ export async function handleGameApi(method, urlObj, body = {}) {
       body: {
         ok: false,
         code: 'INTERNAL_ERROR',
-        error: err && err.message ? err.message : 'Unexpected server error.'
+        error: 'Unexpected server error.'
       }
     };
   }
@@ -426,7 +497,7 @@ export default async function handler(req) {
       return jsonResponse(400, { ok: false, code: 'INVALID_JSON', error: 'Request body must be valid JSON.' });
     }
   }
-  const result = await handleGameApi(req.method, urlObj, body);
+  const result = await handleGameApi(req.method, urlObj, body, extractClientKey(req));
   if (result.status === 204) {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
