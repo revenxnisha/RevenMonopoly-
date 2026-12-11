@@ -1638,6 +1638,46 @@
       color: #f1f5f9 !important;
     }
 
+  
+    /* Adsterra Native Banner (Home Screen Only) */
+    .adsterra-home-slot {
+      width: 100%;
+      min-height: 90px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(248, 250, 252, 0.75);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      transition: min-height 0.2s ease, opacity 0.2s ease;
+    }
+    @media (min-width: 640px) {
+      .adsterra-home-slot {
+        min-height: 110px;
+      }
+    }
+    .adsterra-home-slot[data-adsterra-state="filled"] {
+      min-height: auto;
+      background: transparent;
+      border-color: transparent;
+    }
+    .adsterra-home-slot[data-adsterra-state="collapsed"] {
+      display: none !important;
+      min-height: 0 !important;
+      height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+    }
+    html[data-theme="dark"] .adsterra-home-slot {
+      background: rgba(24, 24, 27, 0.75);
+      border-color: rgba(63, 63, 70, 0.8);
+    }
+    html[data-theme="dark"] .adsterra-home-slot[data-adsterra-state="filled"] {
+      background: transparent;
+      border-color: transparent;
+    }
   </style>
 </head>
 <body>
@@ -8828,8 +8868,7 @@
                 </p>
               </div>
               ${renderTutorialCoachBanner()}
-
-
+              <div id="adsterra-home-mount" class="adsterra-home-slot mb-4" data-adsterra-state="pending" aria-label="Sponsored"></div>
 
               <form id="setup-form" class="space-y-4">
                 <div>
@@ -12419,6 +12458,113 @@
       /* =========================================================================
          GOOGLE ADSENSE MANAGER (NON-GAMEPLAY ONLY, ZERO BLANK SPACE, POLICY-SAFE)
       ========================================================================= */
+      const AdsterraHomeBanner = (() => {
+        const SCRIPT_SRC = 'https://bauval.org/21/d6cb8f170a77ea7ce9ade79cfb03d5eb';
+        const CONTAINER_ID = 'container-d6cb8f170a77ea7ce9ade79cfb03d5eb';
+        const FALLBACK_TIMEOUT_MS = 5000;
+        let scriptInjected = false;
+        let adFailedOrBlocked = false;
+        let persistentContainer = null;
+        let fallbackTimer = null;
+
+        function ensurePersistentContainer() {
+          if (persistentContainer) return persistentContainer;
+          if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+          const el = document.createElement('div');
+          el.id = CONTAINER_ID;
+          el.style.width = '100%';
+          persistentContainer = el;
+          return el;
+        }
+
+        function isHomeScreenVisible() {
+          return !state && !uiState.showSavedGames && !onlineState.screen && !uiState.turnSelection;
+        }
+
+        function updateMountState(mount) {
+          if (!mount) return;
+          if (adFailedOrBlocked) {
+            mount.setAttribute('data-adsterra-state', 'collapsed');
+            return;
+          }
+          const c = persistentContainer;
+          const hasContent = Boolean(c && (c.childElementCount > 0 || (c.innerHTML && c.innerHTML.trim().length > 0)));
+          mount.setAttribute('data-adsterra-state', hasContent ? 'filled' : 'pending');
+        }
+
+        function injectScriptOnce() {
+          if (scriptInjected || adFailedOrBlocked) return;
+          if (typeof document === 'undefined' || typeof document.createElement !== 'function') return;
+          if (typeof document.querySelector === 'function' && document.querySelector(`script[src="${SCRIPT_SRC}"]`)) {
+            scriptInjected = true;
+            return;
+          }
+          scriptInjected = true;
+          try {
+            const s = document.createElement('script');
+            s.async = true;
+            s.setAttribute('fetchpriority', 'high');
+            s.setAttribute('data-cfasync', 'false');
+            s.src = SCRIPT_SRC;
+            s.onerror = () => {
+              adFailedOrBlocked = true;
+              const m = document.getElementById('adsterra-home-mount');
+              if (m) m.setAttribute('data-adsterra-state', 'collapsed');
+            };
+            s.onload = () => {
+              const m = document.getElementById('adsterra-home-mount');
+              if (m) updateMountState(m);
+            };
+            const target = document.head || document.body || document.documentElement;
+            if (target && typeof target.appendChild === 'function') {
+              target.appendChild(s);
+            }
+          } catch (e) {
+            adFailedOrBlocked = true;
+          }
+        }
+
+        function mountHome() {
+          if (!isHomeScreenVisible()) {
+            unmount();
+            return;
+          }
+          const mount = typeof document !== 'undefined' ? document.getElementById('adsterra-home-mount') : null;
+          if (!mount) return;
+          if (adFailedOrBlocked) {
+            mount.setAttribute('data-adsterra-state', 'collapsed');
+            return;
+          }
+          const container = ensurePersistentContainer();
+          if (container && typeof mount.appendChild === 'function' && container.parentNode !== mount) {
+            mount.appendChild(container);
+          }
+          injectScriptOnce();
+          updateMountState(mount);
+
+          if (!fallbackTimer && typeof setTimeout === 'function') {
+            fallbackTimer = setTimeout(() => {
+              fallbackTimer = null;
+              const c = persistentContainer;
+              const hasContent = Boolean(c && (c.childElementCount > 0 || (c.innerHTML && c.innerHTML.trim().length > 0)));
+              if (!hasContent) {
+                adFailedOrBlocked = true;
+                const m = document.getElementById('adsterra-home-mount');
+                if (m) m.setAttribute('data-adsterra-state', 'collapsed');
+              }
+            }, FALLBACK_TIMEOUT_MS);
+          }
+        }
+
+        function unmount() {
+          if (persistentContainer && persistentContainer.parentNode && typeof persistentContainer.parentNode.removeChild === 'function') {
+            persistentContainer.parentNode.removeChild(persistentContainer);
+          }
+        }
+
+        return { mountHome, unmount };
+      })();
+
       const AdSenseManager = (() => {
         const ALLOWED_PLACEMENTS = ['home', 'lobby', 'onlineMenu', 'savedGames'];
         const UNFILLED_TIMEOUT_MS = 6000;
@@ -12685,24 +12831,28 @@
           root.innerHTML = renderSavedGamesScreen();
           bindSavedGamesListeners();
           AdSenseManager.mountPlacement('savedGames');
+          AdsterraHomeBanner.unmount();
           return;
         }
         if (!state && onlineState.screen === 'menu') {
           root.innerHTML = renderOnlineMenuScreen();
           bindOnlineScreenListeners();
           AdSenseManager.mountPlacement('onlineMenu');
+          AdsterraHomeBanner.unmount();
           return;
         }
         if (!state && onlineState.screen === 'join') {
           root.innerHTML = renderOnlineJoinScreen();
           bindOnlineScreenListeners();
           AdSenseManager.hideAllForGameplay();
+          AdsterraHomeBanner.unmount();
           return;
         }
         if (!state && onlineState.screen === 'lobby') {
           root.innerHTML = renderOnlineLobbyScreen();
           bindOnlineScreenListeners();
           AdSenseManager.mountPlacement('lobby');
+          AdsterraHomeBanner.unmount();
           return;
         }
         if (!state && uiState.turnSelection) {
@@ -12710,6 +12860,7 @@
           localizeDOM(root);
           bindTurnSelectionListeners();
           AdSenseManager.hideAllForGameplay();
+          AdsterraHomeBanner.unmount();
           return;
         }
         if (!state) {
@@ -12720,9 +12871,11 @@
           localizeDOM(root);
           bindSetupListeners();
           AdSenseManager.mountPlacement('home');
+          AdsterraHomeBanner.mountHome();
           return;
         }
         AdSenseManager.hideAllForGameplay();
+          AdsterraHomeBanner.unmount();
 
         const curP = getActivePlayer();
 
@@ -13536,7 +13689,7 @@
         THEME_MODES, LANGUAGE_MODES, cycleTheme, setTheme, cycleCurrency, cycleLanguage, setLanguage, t, translateText, localizeDOM, FULL_PHRASE_MAP, toggleConfetti, toggleTutorialMode, launchConfetti, getCurrentTutorialTip, togglePauseGame, respondToAITradeOffer, onlineState, isOnlineMode, createOnlineGame, lookupOnlineRoomForJoin, joinOnlineGameNow, startOnlineGameNow, rollOnlineTurnSelection, confirmOnlineTurnSelection, sendOnlineAction, leaveOnlineRoom, readOfflineSavedGames, getAllUnifiedSavedGames, deleteOfflineSavedGame, resumeSavedGameRecord, exitActiveGameToHome, authorizePlayerControl, renderActiveModal, renderSetupScreen, renderSavedGamesScreen,
         getOrCreateDeviceId, getDeviceSavesStorageKey, deleteSavedGameRecord,
         pushActivityMessage, renderActivityPanel, showToast, normalizeThemeId,
-        calculatePlayerRankings, getCurrentLeader, renderLiveLeaderBanner, renderLiveRankingBar, renderCurrentTurnBanner, getContextualTurnStatus, renderMedalSVG, getNotificationQueueState, SoundFX, applyServerRoomSnapshot, animateOnlineMovement, attemptOnlineReconnect, scheduleAutoReconnect, renderTradeView, AdSenseManager, getAuthoritativeTurnInfo, getAuthoritativeOnlineSeatId, scheduleAIStep, pwaState, isPwaInstalled, installMonopolyApp, toggleBoardZoom, getGameLogoSrc, render,
+        calculatePlayerRankings, getCurrentLeader, renderLiveLeaderBanner, renderLiveRankingBar, renderCurrentTurnBanner, getContextualTurnStatus, renderMedalSVG, getNotificationQueueState, SoundFX, applyServerRoomSnapshot, animateOnlineMovement, attemptOnlineReconnect, scheduleAutoReconnect, renderTradeView, AdSenseManager, AdsterraHomeBanner, getAuthoritativeTurnInfo, getAuthoritativeOnlineSeatId, scheduleAIStep, pwaState, isPwaInstalled, installMonopolyApp, toggleBoardZoom, getGameLogoSrc, render,
         GAME_MODES_CATALOG, ACHIEVEMENTS_CATALOG, QUICK_REACTIONS_CATALOG,
         loadAchievementsStore, evaluateAchievements, unlockAchievement,
         loadStatsStore, recordMatchStatsAndHistory, clearLocalStatsAndHistory,
