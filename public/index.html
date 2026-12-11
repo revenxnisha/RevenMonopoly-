@@ -1156,36 +1156,100 @@
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
     }
 
-    /* Board Focus / Zoom Mode — Plain Crisp White Outer Background */
+    /* Board Focus / Zoom Mode — Optimized Full-Board Responsive Viewport */
     .board-zoom-overlay {
       position: fixed;
       inset: 0;
       z-index: 45;
       background: #ffffff;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 10px;
-      overflow: auto;
+      padding: max(54px, calc(env(safe-area-inset-top, 0px) + 46px)) 8px max(10px, env(safe-area-inset-bottom, 0px)) 8px;
+      overflow: hidden;
+      box-sizing: border-box;
     }
     html[data-theme="dark"] .board-zoom-overlay {
-      background: #000000;
+      background: #020617;
+    }
+    .board-zoom-topbar {
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top, 0px));
+      left: max(10px, env(safe-area-inset-left, 0px));
+      right: max(10px, env(safe-area-inset-right, 0px));
+      z-index: 48;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .board-zoom-topbar > * {
+      pointer-events: auto;
+    }
+    .board-zoom-turn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(8px);
+      max-width: calc(100vw - 135px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .board-zoom-overlay .board-viewport {
-      max-width: none !important;
-      width: min(96vw, 94vh) !important;
-      height: min(96vw, 94vh) !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      width: min(calc(100vw - 16px), calc(100dvh - 68px)) !important;
+      height: min(calc(100vw - 16px), calc(100dvh - 68px)) !important;
       margin: 0 auto;
+      flex-shrink: 0;
     }
     .board-zoom-overlay .monopoly-board {
       width: 100% !important;
       height: 100% !important;
     }
     .board-zoom-exit-btn {
-      position: fixed;
-      top: 10px;
-      right: 10px;
+      position: relative;
       z-index: 48;
+      flex-shrink: 0;
+    }
+
+    /* Update 2.24: Premium Victory Celebration Animations */
+    @keyframes victoryPopIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes victoryCrownFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.06); }
+    }
+    @keyframes victorySpotlightSweep {
+      0% { transform: translateX(-65%) rotate(18deg); opacity: 0.15; }
+      50% { opacity: 0.32; }
+      100% { transform: translateX(145%) rotate(18deg); opacity: 0.15; }
+    }
+    .victory-modal-card {
+      animation: victoryPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .victory-crown-badge {
+      animation: victoryCrownFloat 2.6s ease-in-out infinite;
+    }
+    .victory-spotlight-sheen {
+      position: absolute;
+      top: -40%;
+      left: 0;
+      width: 45%;
+      height: 180%;
+      background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.36), transparent);
+      pointer-events: none;
+      animation: victorySpotlightSweep 4.2s ease-in-out infinite;
     }
 
     /* Modal Backdrop */
@@ -1452,77 +1516,6 @@
       color: #f1f5f9 !important;
     }
 
-    /* Update 2.22: Animated Birthday Wish Banner (Home Screen Only) */
-    .birthday-banner-shell {
-      width: 100%;
-      max-width: 42rem;
-      margin-bottom: 0.75rem;
-      padding-top: env(safe-area-inset-top, 0px);
-    }
-    .birthday-banner-card {
-      position: relative;
-      overflow: hidden;
-      border-radius: 16px;
-      padding: 10px 14px;
-      background: linear-gradient(120deg, #db2777 0%, #9333ea 52%, #f43f5e 100%);
-      border: 1px solid rgba(255, 255, 255, 0.38);
-      box-shadow: 0 10px 25px -8px rgba(219, 39, 119, 0.42), 0 4px 12px -4px rgba(147, 51, 234, 0.3);
-      color: #ffffff;
-    }
-    .birthday-marquee-viewport {
-      width: 100%;
-      overflow: hidden;
-      position: relative;
-      z-index: 2;
-    }
-    .birthday-marquee-track {
-      display: inline-block;
-      white-space: nowrap;
-      padding-left: 100%;
-      font-size: 0.92rem;
-      font-weight: 800;
-      letter-spacing: 0.015em;
-      color: #ffffff;
-      text-shadow: 0 0 12px rgba(255, 255, 255, 0.55), 0 1px 3px rgba(88, 28, 135, 0.45);
-      will-change: transform;
-      animation: birthdayScrollRTL 18s linear infinite;
-    }
-    @keyframes birthdayScrollRTL {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-100%); }
-    }
-    .birthday-sparkle {
-      position: absolute;
-      font-size: 11px;
-      opacity: 0.55;
-      pointer-events: none;
-      z-index: 1;
-      animation: birthdaySparkleSoft 3.2s ease-in-out infinite;
-    }
-    .birthday-sparkle.left { left: 10px; top: 6px; }
-    .birthday-sparkle.right { right: 10px; bottom: 5px; animation-delay: 1.6s; }
-    @keyframes birthdaySparkleSoft {
-      0%, 100% { opacity: 0.35; transform: scale(0.92); }
-      50% { opacity: 0.78; transform: scale(1.08); }
-    }
-    @media (max-width: 640px) {
-      .birthday-banner-card { padding: 9px 10px; border-radius: 14px; }
-      .birthday-marquee-track { font-size: 0.84rem; animation-duration: 16s; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .birthday-marquee-track {
-        animation: none !important;
-        transform: none !important;
-        padding-left: 0 !important;
-        white-space: normal !important;
-        display: block !important;
-        text-align: center;
-        line-height: 1.35;
-      }
-      .birthday-sparkle {
-        animation: none !important;
-      }
-    }
   </style>
 </head>
 <body>
@@ -1729,6 +1722,30 @@
           win()      { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.22, 'triangle', 0.11, i * 0.11)); }
         };
       })();
+
+      const _playedCoinTxIds = new Set();
+      function playCoinRewardSound(txKey, recipientPlayerId = null) {
+        if (!state || !state.settings || !state.settings.sound) return false;
+        if (isOnlineMode()) {
+          if (onlineState.isSpectator) return false;
+          const mySeat = getAuthoritativeOnlineSeatId();
+          if (mySeat === null || mySeat === undefined) return false;
+          if (recipientPlayerId !== null && recipientPlayerId !== undefined && Number(recipientPlayerId) !== Number(mySeat)) {
+            return false;
+          }
+        }
+        if (txKey) {
+          const keyStr = String(txKey);
+          if (_playedCoinTxIds.has(keyStr)) return false;
+          _playedCoinTxIds.add(keyStr);
+          if (_playedCoinTxIds.size > 400) {
+            const first = _playedCoinTxIds.values().next().value;
+            if (first !== undefined) _playedCoinTxIds.delete(first);
+          }
+        }
+        SoundFX.coin();
+        return true;
+      }
 
       /* =========================================================================
          3. PERSISTENT STORAGE & STATE MANAGEMENT
@@ -2642,7 +2659,10 @@
       /* =========================================================================
          UPDATE 2.21: GAME MODES, ACHIEVEMENTS, STATS, SPECIAL EVENTS & SOCIAL
       ========================================================================= */
-      const ACHIEVEMENTS_STORAGE_KEY = 'monopoly_achievements_v1';
+      const LEGACY_ACHIEVEMENTS_STORAGE_KEY = 'monopoly_achievements_v1';
+      function getAchievementsStorageKey(deviceId = null) {
+        return `monopoly_achievements_v2_${deviceId || getOrCreateDeviceId()}`;
+      }
       const STATS_STORAGE_KEY = 'monopoly_stats_v1';
 
       const GAME_MODES_CATALOG = [
@@ -2685,62 +2705,92 @@
       ];
 
       const ACHIEVEMENTS_CATALOG = [
-        { id: 'first_property',       icon: '🏠', name: 'First Property',       desc: 'Purchase your first property on the board.', target: 1 },
-        { id: 'monopoly_owner',       icon: '🎨', name: 'Monopoly Owner',       desc: 'Complete an entire color group.', target: 1 },
-        { id: 'real_estate_empire',   icon: '🏙️', name: 'Real Estate Empire',   desc: 'Own 8 or more properties in a single match.', target: 8 },
-        { id: 'auction_champion',     icon: '🔨', name: 'Auction Champion',     desc: 'Win 2 or more bank auctions.', target: 2 },
-        { id: 'millionaire',          icon: '💎', name: 'Millionaire',          desc: 'Reach M$3,000 or more in total net worth.', target: 3000 },
-        { id: 'comeback_king',        icon: '🔥', name: 'Comeback King',        desc: 'Recover to M$1,000+ cash after dropping below M$100.', target: 1 },
-        { id: 'hotel_tycoon',         icon: '🏨', name: 'Hotel Tycoon',         desc: 'Build your first hotel.', target: 1 },
-        { id: 'survivor',             icon: '🛡️', name: 'Survivor',             desc: 'Survive 15+ rounds without going bankrupt.', target: 15 },
-        { id: 'trade_master',         icon: '🤝', name: 'Trade Master',         desc: 'Complete 2 or more player trades.', target: 2 },
-        { id: 'last_player_standing', icon: '👑', name: 'Last Player Standing', desc: 'Win a completed match.', target: 1 }
+        { id: 'first_property',       icon: '🏠', name: 'Property Collector',   difficulty: 'Medium',    desc: 'Purchase 25 properties across completed or active matches.', target: 25 },
+        { id: 'monopoly_owner',       icon: '🎨', name: 'Monopoly Dominator',   difficulty: 'Hard',      desc: 'Complete 3 full color groups in a single match.', target: 3 },
+        { id: 'real_estate_empire',   icon: '🏙️', name: 'Real Estate Empire',   difficulty: 'Hard',      desc: 'Own 14 or more properties in a single match.', target: 14 },
+        { id: 'auction_champion',     icon: '🔨', name: 'Auction Shark',        difficulty: 'Medium',    desc: 'Win 10 bank auctions across matches.', target: 10 },
+        { id: 'millionaire',          icon: '💎', name: 'Multi-Millionaire',    difficulty: 'Very Hard', desc: 'Reach M$6,000 or more in total net worth in a single match.', target: 6000 },
+        { id: 'comeback_king',        icon: '🔥', name: 'Comeback King',        difficulty: 'Very Hard', desc: 'Recover to M$2,000+ cash after dropping below M$75 in a match.', target: 1 },
+        { id: 'hotel_tycoon',         icon: '🏨', name: 'Hotel Mogul',          difficulty: 'Hard',      desc: 'Build 12 hotels across your matches.', target: 12 },
+        { id: 'survivor',             icon: '🛡️', name: 'Iron Survivor',        difficulty: 'Hard',      desc: 'Survive 35+ rounds without going bankrupt in a match.', target: 35 },
+        { id: 'trade_master',         icon: '🤝', name: 'Master Negotiator',    difficulty: 'Medium',    desc: 'Complete 12 player trades across matches.', target: 12 },
+        { id: 'last_player_standing', icon: '👑', name: 'Grand Champion',       difficulty: 'Legendary', desc: 'Win 5 completed matches on this device.', target: 5 }
       ];
 
-      function loadAchievementsStore() {
+      function loadAchievementsStore(deviceId = null) {
+        const resolvedId = deviceId || getOrCreateDeviceId();
+        const key = getAchievementsStorageKey(resolvedId);
         try {
-          const raw = JSON.parse(localStorage.getItem(ACHIEVEMENTS_STORAGE_KEY) || '{}');
-          return {
-            unlocked: raw && typeof raw.unlocked === 'object' && raw.unlocked ? raw.unlocked : {},
-            progress: raw && typeof raw.progress === 'object' && raw.progress ? raw.progress : {}
-          };
+          const existing = localStorage.getItem(key);
+          if (existing) {
+            const raw = JSON.parse(existing);
+            return {
+              version: 2,
+              deviceId: resolvedId,
+              unlocked: raw && typeof raw.unlocked === 'object' && raw.unlocked ? raw.unlocked : {},
+              progress: raw && typeof raw.progress === 'object' && raw.progress ? raw.progress : {}
+            };
+          }
+          // Safe one-time migration from legacy v1 key without resetting earned achievements
+          const legacyRawStr = localStorage.getItem(LEGACY_ACHIEVEMENTS_STORAGE_KEY);
+          if (legacyRawStr) {
+            const legacy = JSON.parse(legacyRawStr || '{}');
+            const migrated = {
+              version: 2,
+              deviceId: resolvedId,
+              unlocked: legacy && typeof legacy.unlocked === 'object' && legacy.unlocked ? { ...legacy.unlocked } : {},
+              progress: legacy && typeof legacy.progress === 'object' && legacy.progress ? { ...legacy.progress } : {}
+            };
+            localStorage.setItem(key, JSON.stringify(migrated));
+            return migrated;
+          }
+          return { version: 2, deviceId: resolvedId, unlocked: {}, progress: {} };
         } catch (e) {
-          return { unlocked: {}, progress: {} };
+          return { version: 2, deviceId: resolvedId, unlocked: {}, progress: {} };
         }
       }
 
-      function saveAchievementsStore(store) {
-        try { localStorage.setItem(ACHIEVEMENTS_STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+      function saveAchievementsStore(store, deviceId = null) {
+        const resolvedId = deviceId || (store && store.deviceId) || getOrCreateDeviceId();
+        const payload = {
+          version: 2,
+          deviceId: resolvedId,
+          unlocked: (store && store.unlocked) || {},
+          progress: (store && store.progress) || {}
+        };
+        try { localStorage.setItem(getAchievementsStorageKey(resolvedId), JSON.stringify(payload)); } catch (e) {}
       }
 
-      function unlockAchievement(id, progressVal = null) {
+      function unlockAchievement(id, progressVal = null, deviceId = null) {
         const def = ACHIEVEMENTS_CATALOG.find(a => a.id === id);
         if (!def) return false;
-        const store = loadAchievementsStore();
+        const resolvedId = deviceId || getOrCreateDeviceId();
+        const store = loadAchievementsStore(resolvedId);
         if (progressVal !== null && progressVal !== undefined) {
           store.progress[id] = Math.max(Number(store.progress[id] || 0), Number(progressVal));
         }
         if (store.unlocked[id]) {
-          saveAchievementsStore(store);
+          saveAchievementsStore(store, resolvedId);
           return false;
         }
-        store.unlocked[id] = { unlockedAt: Date.now(), name: def.name };
+        store.unlocked[id] = { unlockedAt: Date.now(), name: def.name, deviceId: resolvedId };
         store.progress[id] = Math.max(Number(store.progress[id] || 0), def.target);
-        saveAchievementsStore(store);
+        saveAchievementsStore(store, resolvedId);
         if (typeof uiState !== 'undefined') {
           if (!Array.isArray(uiState.achievementQueue)) uiState.achievementQueue = [];
-          uiState.achievementQueue.push({ id: def.id, icon: def.icon, name: def.name, desc: def.desc, at: Date.now() });
+          uiState.achievementQueue.push({ id: def.id, icon: def.icon, name: def.name, desc: def.desc, difficulty: def.difficulty, at: Date.now() });
           if (uiState.achievementQueue.length > 4) uiState.achievementQueue.shift();
         }
         return true;
       }
 
-      function updateAchievementProgress(id, val) {
+      function updateAchievementProgress(id, val, deviceId = null) {
         const def = ACHIEVEMENTS_CATALOG.find(a => a.id === id);
         if (!def) return;
-        const store = loadAchievementsStore();
+        const resolvedId = deviceId || getOrCreateDeviceId();
+        const store = loadAchievementsStore(resolvedId);
         store.progress[id] = Math.max(Number(store.progress[id] || 0), Number(val || 0));
-        saveAchievementsStore(store);
+        saveAchievementsStore(store, resolvedId);
       }
 
       function evaluateAchievements(gameState) {
@@ -2751,6 +2801,13 @@
           : gameState.players.filter(p => !p.isAI);
         if (targetPlayers.length === 0) return [];
 
+        const statsStore = loadStatsStore();
+        const totalWins = Number(statsStore.offline.wins || 0) + Number(statsStore.online.wins || 0);
+        const totalPropsBought = Number(statsStore.offline.propertiesBought || 0) + Number(statsStore.online.propertiesBought || 0);
+        const totalHotelsBuilt = Number(statsStore.offline.hotelsBuilt || 0) + Number(statsStore.online.hotelsBuilt || 0);
+        const totalTrades = Number(statsStore.offline.tradesCompleted || 0) + Number(statsStore.online.tradesCompleted || 0);
+        const totalAuctions = Number(statsStore.offline.auctionsWon || 0) + Number(statsStore.online.auctionsWon || 0);
+
         const newlyUnlocked = [];
         const tryUnlock = (id, cond, progressVal) => {
           updateAchievementProgress(id, progressVal);
@@ -2759,24 +2816,28 @@
 
         targetPlayers.forEach(p => {
           const fin = calculatePlayerFinancials(p.id, gameState);
-          if (p.cash < 100 && !p.bankrupt) p._wasLowCash = true;
+          if (p.cash < 75 && !p.bankrupt) p._wasLowCash = true;
           const completedGroups = Object.keys(COLOR_GROUPS).filter(g => {
             const grpSpaces = BOARD_SPACES.filter(s => s.group === g && s.type === 'property');
             return grpSpaces.length > 0 && grpSpaces.every(s => gameState.properties[s.index]?.ownerId === p.id);
           }).length;
 
-          tryUnlock('first_property', fin.propCount >= 1, fin.propCount);
-          tryUnlock('monopoly_owner', completedGroups >= 1, completedGroups);
-          tryUnlock('real_estate_empire', fin.propCount >= 8, fin.propCount);
-          tryUnlock('auction_champion', (p.stats?.auctionsWon || 0) >= 2, p.stats?.auctionsWon || 0);
-          tryUnlock('millionaire', fin.netWorth >= 3000, fin.netWorth);
-          tryUnlock('comeback_king', Boolean(p._wasLowCash && p.cash >= 1000 && !p.bankrupt), (p._wasLowCash && p.cash >= 1000) ? 1 : 0);
-          tryUnlock('hotel_tycoon', fin.hotelsCount >= 1, fin.hotelsCount);
-          tryUnlock('survivor', !p.bankrupt && (gameState.roundNumber || 1) >= 15, p.bankrupt ? 0 : (gameState.roundNumber || 1));
-          tryUnlock('trade_master', (p.stats?.tradesCompleted || 0) >= 2, p.stats?.tradesCompleted || 0);
-          if (gameState.phase === 'ended' && gameState.winnerId === p.id) {
-            tryUnlock('last_player_standing', true, 1);
-          }
+          const curPropsBought = Math.max(totalPropsBought, Number(p.stats?.propertiesBought || 0));
+          const curAuctions = Math.max(totalAuctions, Number(p.stats?.auctionsWon || 0));
+          const curHotels = Math.max(totalHotelsBuilt, Number(p.stats?.hotelsBuilt || 0), fin.hotelsCount || 0);
+          const curTrades = Math.max(totalTrades, Number(p.stats?.tradesCompleted || 0));
+          const curWins = totalWins + ((gameState.phase === 'ended' && gameState.winnerId === p.id && !statsStore.recordedKeys.includes(gameState.gameId || '')) ? 1 : 0);
+
+          tryUnlock('first_property', curPropsBought >= 25, curPropsBought);
+          tryUnlock('monopoly_owner', completedGroups >= 3, completedGroups);
+          tryUnlock('real_estate_empire', fin.propCount >= 14, fin.propCount);
+          tryUnlock('auction_champion', curAuctions >= 10, curAuctions);
+          tryUnlock('millionaire', fin.netWorth >= 6000, fin.netWorth);
+          tryUnlock('comeback_king', Boolean(p._wasLowCash && p.cash >= 2000 && !p.bankrupt), (p._wasLowCash && p.cash >= 2000) ? 1 : 0);
+          tryUnlock('hotel_tycoon', curHotels >= 12, curHotels);
+          tryUnlock('survivor', !p.bankrupt && (gameState.roundNumber || 1) >= 35, p.bankrupt ? 0 : (gameState.roundNumber || 1));
+          tryUnlock('trade_master', curTrades >= 12, curTrades);
+          tryUnlock('last_player_standing', curWins >= 5, curWins);
         });
         return newlyUnlocked;
       }
@@ -2882,20 +2943,25 @@
 
         if (ev.kind === 'gain' || ev.kind === 'actor_gain') {
           p.cash += ev.amount;
+          if (ev.amount > 0) playCoinRewardSound(`spec_${state.turnNumber}_${p.id}_${ev.id || ev.title}`, p.id);
         } else if (ev.kind === 'pay' || ev.kind === 'actor_pay') {
           p.cash = Math.max(0, p.cash - ev.amount);
         } else if (ev.kind === 'all_gain') {
           state.players.filter(pl => !pl.bankrupt).forEach(pl => { pl.cash += ev.amount; });
+          if (ev.amount > 0) playCoinRewardSound(`spec_all_${state.turnNumber}_${p.id}_${ev.id || ev.title}`, p.id);
         } else if (ev.kind === 'all_pay') {
           state.players.filter(pl => !pl.bankrupt).forEach(pl => { pl.cash = Math.max(0, pl.cash - ev.amount); });
         } else if (ev.kind === 'wealth_tax') {
           state.players.filter(pl => !pl.bankrupt && pl.cash > ev.threshold).forEach(pl => { pl.cash = Math.max(0, pl.cash - ev.amount); });
         } else if (ev.kind === 'collect_each') {
+          let collectedTotal = 0;
           state.players.filter(pl => !pl.bankrupt && pl.id !== p.id).forEach(pl => {
             const paid = Math.min(pl.cash, ev.amount);
             pl.cash -= paid;
             p.cash += paid;
+            collectedTotal += paid;
           });
+          if (collectedTotal > 0) playCoinRewardSound(`spec_collect_${state.turnNumber}_${p.id}_${ev.id || ev.title}`, p.id);
         } else if (ev.kind === 'per_building') {
           let houses = 0, hotels = 0;
           Object.values(state.properties).forEach(pr => {
@@ -2963,6 +3029,8 @@
       let uiState = {
         activeTab: 'board', // 'board' | 'properties' | 'trade' | 'history'
         boardZoomed: false,
+        autoZoomedMatchKey: null,
+        victoryCelebratedKey: null,
         inspectSpace: null,
         showSettings: false,
         showRules: false,
@@ -3784,6 +3852,8 @@
         if (loaded.pendingTrade === undefined) loaded.pendingTrade = null;
         state = loaded;
         uiState.activeTab = 'board';
+        uiState.boardZoomed = true;
+        uiState.autoZoomedMatchKey = loaded.gameId || entry.saveId || 'resumed';
         uiState.showSettings = false;
         uiState.inspectSpace = null;
         uiState.saveStatus = 'saved';
@@ -3793,6 +3863,8 @@
 
       function exitActiveGameToHome() {
         uiState.boardZoomed = false;
+        uiState.autoZoomedMatchKey = null;
+        uiState.victoryCelebratedKey = null;
         if (aiTimerId) { clearTimeout(aiTimerId); aiTimerId = null; }
         if (autoTurnTimerId) { clearTimeout(autoTurnTimerId); autoTurnTimerId = null; }
         if (isOnlineMode()) {
@@ -4563,7 +4635,7 @@
           });
           showToast(`${p.name} liquidated Hotel on ${sp.name} for ${fmtMoney(check.refund)}.`, 'warning');
         }
-        SoundFX.coin();
+        playCoinRewardSound(`sell_${state.turnNumber}_${playerId}_${spaceIdx}_${state.history.length}`, playerId);
         saveGameToStorage(true);
         render();
       }
@@ -4610,7 +4682,7 @@
           otherPlayerId: 'bank',
           details: `Mortgaged ${sp.name} for ${fmtMoney(sp.mortgage)}. Rent disabled while mortgaged.`
         });
-        SoundFX.coin();
+        playCoinRewardSound(`mort_${state.turnNumber}_${playerId}_${spaceIdx}_${state.history.length}`, playerId);
         showToast(`${p.name} mortgaged ${sp.name} for ${fmtMoney(sp.mortgage)}.`, 'warning');
         saveGameToStorage(true);
         render();
@@ -4681,6 +4753,9 @@
           if (creditorId === 'all_others') {
             const others = state.players.filter(o => !o.bankrupt && o.id !== debtorId);
             const each = others.length > 0 ? Math.floor(amount / others.length) : 0;
+            if (each > 0 && others.length > 0) {
+              playCoinRewardSound(`charge_all_${state.turnNumber}_${debtorId}_${each}_${state.history.length}`, others[0].id);
+            }
             others.forEach(o => {
               const prevO = o.cash;
               o.cash += each;
@@ -4711,6 +4786,9 @@
             const creditor = state.players[creditorId];
             const prevCreditor = creditor.cash;
             creditor.cash += amount;
+            if (amount > 0) {
+              playCoinRewardSound(`charge_${state.turnNumber}_${debtorId}_${creditor.id}_${amount}_${state.history.length}`, creditor.id);
+            }
             if (category === 'rent') {
               debtor.stats.rentPaid += amount;
               creditor.stats.rentEarned += amount;
@@ -5252,7 +5330,7 @@
           otherPlayerId: 'bank',
           details: `${p.name} passed/landed on GO and collected ${fmtMoney(200)}.`
         });
-        SoundFX.coin();
+        playCoinRewardSound(`go_${state.turnNumber}_${playerId}_${state.history.length}`, playerId);
         showToast(`${p.name} collected ${fmtMoney(200)} GO salary!`, 'success');
       }
 
@@ -5340,7 +5418,7 @@
           details: `${p.name} used a Get Out of Jail Free card and left Jail.`
         });
         state.statusMessage = `${p.name} used a Get Out of Jail Free card! Roll the dice!`;
-        SoundFX.coin();
+        SoundFX.turn();
         showToast(`${p.name} used a Get Out of Jail Free card!`, 'success');
         saveGameToStorage(true);
         render();
@@ -5618,7 +5696,7 @@
           details: `${bidder.name} bid ${fmtMoney(amount)} for ${sp.name}.`
         });
 
-        SoundFX.coin();
+        SoundFX.turn();
 
         // If only 1 bidder remains active, they immediately win!
         if (m.activeBidders.length === 1) {
@@ -5781,7 +5859,7 @@
           card,
           playerId
         };
-        SoundFX.coin();
+        SoundFX.turn();
         saveGameToStorage(true);
         render();
       }
@@ -5810,7 +5888,7 @@
             otherPlayerId: 'bank',
             details: `${p.name} received ${fmtMoney(card.amount)} from "${card.title}".`
           });
-          SoundFX.coin();
+          playCoinRewardSound(`card_${state.turnNumber}_${playerId}_${card.amount}_${state.history.length}`, playerId);
           showToast(`${p.name} received ${fmtMoney(card.amount)}!`, 'success');
         } else if (card.action === 'pay') {
           chargePlayer(playerId, 'bank', card.amount, `Card Fee: ${card.title}`, 'card', card.title);
@@ -6167,6 +6245,10 @@
         // Cash transfer
         fromP.cash = fromP.cash - check.offerCash + check.requestCash;
         toP.cash = toP.cash - check.requestCash + check.offerCash;
+        if (check.requestCash > 0 || check.offerCash > 0) {
+          const rxId = check.requestCash > 0 ? fromP.id : toP.id;
+          playCoinRewardSound(`trade_${state.turnNumber}_${pt.id || state.history.length}_${check.offerCash}_${check.requestCash}`, rxId);
+        }
 
         // GOOJF transfer
         for (let i = 0; i < pt.offerGoojf; i++) {
@@ -6463,7 +6545,7 @@
             entry.total = total;
           }
 
-          SoundFX.coin();
+          SoundFX.dice();
           ts.queuePos++;
 
           if (ts.queuePos < ts.activeQueue.length) {
@@ -6539,6 +6621,9 @@
           customEventCards: Boolean(uiState.setupCustomEventCards)
         });
         uiState.activeTab = 'board';
+        uiState.boardZoomed = true;
+        uiState.autoZoomedMatchKey = state.gameId || 'offline_new';
+        uiState.victoryCelebratedKey = null;
         saveGameToStorage(true);
         SoundFX.buy();
         render();
@@ -8251,41 +8336,58 @@
       }
 
       function renderAchievementsModal() {
-        const store = loadAchievementsStore();
+        const deviceId = getOrCreateDeviceId();
+        const store = loadAchievementsStore(deviceId);
         const unlockedCount = Object.keys(store.unlocked).length;
+        const diffBadgeCls = {
+          'Medium': 'bg-sky-100 text-sky-800 border-sky-200',
+          'Hard': 'bg-amber-100 text-amber-800 border-amber-200',
+          'Very Hard': 'bg-orange-100 text-orange-800 border-orange-200',
+          'Legendary': 'bg-purple-100 text-purple-800 border-purple-200'
+        };
         return `
           <div class="modal-backdrop" data-close-backdrop="achievements">
             <div class="modal-card max-w-2xl p-5 sm:p-6 space-y-4 max-h-[88vh] overflow-y-auto">
               <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                   <h3 class="text-lg font-black text-slate-900">🏆 Achievements &amp; Milestones</h3>
-                  <p class="text-xs text-slate-500">${unlockedCount} of ${ACHIEVEMENTS_CATALOG.length} unlocked • Saved persistently on this device</p>
+                  <p class="text-xs text-slate-500">${unlockedCount} of ${ACHIEVEMENTS_CATALOG.length} unlocked • Independent on this device (<span class="font-mono">${escapeHtml(deviceId.slice(0, 12))}</span>)</p>
                 </div>
                 <button data-action="close-achievements" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 ${ACHIEVEMENTS_CATALOG.map(a => {
-                  const unlocked = Boolean(store.unlocked[a.id]);
+                  const unlockedObj = store.unlocked[a.id];
+                  const unlocked = Boolean(unlockedObj);
                   const prog = Math.min(a.target, Number(store.progress[a.id] || 0));
                   const pct = Math.min(100, Math.round((prog / a.target) * 100));
+                  const unlockDate = unlocked && unlockedObj.unlockedAt
+                    ? new Date(unlockedObj.unlockedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+                    : null;
+                  const dCls = diffBadgeCls[a.difficulty] || 'bg-slate-100 text-slate-700 border-slate-200';
                   return `
-                    <div class="p-3 rounded-xl border ${unlocked ? 'border-amber-300 bg-amber-50/70' : 'border-slate-200 bg-slate-50/70 opacity-85'}">
+                    <div class="p-3 rounded-xl border ${unlocked ? 'border-amber-300 bg-amber-50/70' : 'border-slate-200 bg-slate-50/70 opacity-90'}">
                       <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                          <span class="text-xl">${a.icon}</span>
-                          <div>
-                            <div class="text-xs font-black text-slate-900">${escapeHtml(a.name)}</div>
-                            <div class="text-[10px] text-slate-600">${escapeHtml(a.desc)}</div>
+                        <div class="flex items-start gap-2 min-w-0">
+                          <span class="text-xl shrink-0">${a.icon}</span>
+                          <div class="min-w-0">
+                            <div class="text-xs font-black text-slate-900 truncate">${escapeHtml(a.name)}</div>
+                            <div class="text-[10px] text-slate-600 leading-snug mt-0.5">${escapeHtml(a.desc)}</div>
                           </div>
                         </div>
-                        <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
-                          ${unlocked ? 'Unlocked' : 'Locked'}
-                        </span>
+                        <div class="flex flex-col items-end gap-1 shrink-0">
+                          <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                            ${unlocked ? 'Unlocked' : 'Locked'}
+                          </span>
+                          <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded border ${dCls}">
+                            ${escapeHtml(a.difficulty || 'Hard')}
+                          </span>
+                        </div>
                       </div>
-                      <div class="mt-2">
+                      <div class="mt-2.5">
                         <div class="flex justify-between text-[10px] font-bold text-slate-500 mb-0.5">
-                          <span>Progress</span>
-                          <span>${prog} / ${a.target}</span>
+                          <span>${unlockDate ? `Unlocked ${escapeHtml(unlockDate)}` : 'Progress'}</span>
+                          <span>${prog.toLocaleString()} / ${a.target.toLocaleString()}</span>
                         </div>
                         <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
                           <div class="h-full rounded-full ${unlocked ? 'bg-amber-500' : 'bg-indigo-500'}" style="width:${pct}%;"></div>
@@ -8433,15 +8535,6 @@
         const saved = loadGameFromStorage();
         return `
           <div class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 setup-screen-bg">
-            <div id="home-birthday-banner" class="birthday-banner-shell" role="region" aria-label="Birthday Greeting">
-              <div class="birthday-banner-card">
-                <span class="birthday-sparkle left" aria-hidden="true">✨</span>
-                <span class="birthday-sparkle right" aria-hidden="true">✨</span>
-                <div class="birthday-marquee-viewport">
-                  <span class="birthday-marquee-track">Happiest Birthday AYAN, Allah Bless you with lots of happiness and prosperity 💗</span>
-                </div>
-              </div>
-            </div>
             <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-2xl w-full p-5 sm:p-8">
               <div id="home-top-bar" class="flex items-center justify-between gap-2 mb-2.5">
                 <img id="home-top-logo" src="${getGameLogoSrc()}" alt="Reven Monopoly" class="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-xl shadow-sm border border-slate-200 bg-white shrink-0" />
@@ -10240,12 +10333,17 @@
       }
 
       function renderWinnerModal() {
-        const w = state.players[state.winnerId];
+        const w = state.players[state.winnerId] || state.players.find(pl => !pl.bankrupt) || state.players[0];
         const fin = calculatePlayerFinancials(w.id);
         const standings = [...state.players].map(pl => ({
           player: pl,
           fin: calculatePlayerFinancials(pl.id)
-        })).sort((a, b) => b.fin.netWorth - a.fin.netWorth);
+        })).sort((a, b) => {
+          if (a.player.id === w.id) return -1;
+          if (b.player.id === w.id) return 1;
+          if (a.player.bankrupt !== b.player.bankrupt) return a.player.bankrupt ? 1 : -1;
+          return b.fin.netWorth - a.fin.netWorth;
+        });
         const durationSec = state.startedAt ? Math.max(1, Math.round(((state.endedAt || Date.now()) - state.startedAt) / 1000)) : 0;
         const mins = Math.floor(durationSec / 60);
         const secs = durationSec % 60;
@@ -10258,46 +10356,95 @@
         const amReady = mySeatId !== null && readySeats.includes(mySeatId);
         const totalReadyWithHost = new Set([...readySeats, ...(room ? [room.hostSeatId] : [])]).size;
 
+        // Single-trigger Victory Celebration effect (confetti + fanfare once per match)
+        const vicKey = `${state.gameId || (room && room.gameId) || 'match'}_w${w.id}_m${room ? (room.matchNumber || 1) : 1}`;
+        if (uiState.victoryCelebratedKey !== vicKey) {
+          uiState.victoryCelebratedKey = vicKey;
+          setTimeout(() => {
+            try { launchConfetti('win'); SoundFX.win(); } catch (e) {}
+          }, 80);
+        }
+
         return `
           <div class="modal-backdrop">
-            <div class="modal-card max-w-2xl overflow-y-auto max-h-[92vh]">
-              <div class="p-6 text-center text-white" style="background: linear-gradient(135deg, ${w.color.hex} 0%, #0f766e 100%);">
-                <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-2">
-                  ${renderTokenSVG(w.color.hex, 42)}
+            <div class="modal-card victory-modal-card max-w-3xl overflow-y-auto max-h-[92vh] border-2 border-amber-300/80 shadow-2xl">
+              <div class="relative overflow-hidden p-6 sm:p-7 text-center text-white" style="background: linear-gradient(135deg, ${w.color.hex} 0%, #0f172a 55%, #b45309 100%);">
+                <div class="victory-spotlight-sheen" aria-hidden="true"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                  <div class="victory-crown-badge inline-flex items-center justify-center w-16 h-16 rounded-full bg-amber-300/20 border-2 border-amber-300/70 shadow-lg mb-2">
+                    ${renderTokenSVG(w.color.hex, 44)}
+                  </div>
+                  <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-400/25 border border-amber-200/50 text-[10px] font-black uppercase tracking-widest text-amber-100">
+                    <span>🏆 WINNER</span>
+                    <span>•</span>
+                    <span>Round ${state.roundNumber || 1}</span>
+                    <span>•</span>
+                    <span>${durLabel}</span>
+                  </div>
+                  <h2 class="text-3xl sm:text-4xl font-black mt-2 tracking-tight drop-shadow-sm">${escapeHtml(w.name)} Wins!</h2>
+                  <div class="text-xs sm:text-sm font-bold text-amber-100 mt-1">
+                    Net Worth: <span class="text-white font-black">${fmtMoney(fin.netWorth)}</span> • Cash: <span class="text-white font-black">${fmtMoney(fin.cash)}</span> • Assets: <span class="text-white font-black">${fmtMoney(fin.propertyValue + fin.buildingValue)}</span>
+                  </div>
                 </div>
-                <div class="text-xs font-extrabold uppercase tracking-widest opacity-90">👑 Victory Celebration • Round ${state.roundNumber} • ${durLabel}</div>
-                <h2 class="text-3xl font-black mt-1">${escapeHtml(w.name)} Wins!</h2>
-                <div class="text-sm font-semibold opacity-95 mt-1">Final Net Worth: ${fmtMoney(fin.netWorth)} • Cash: ${fmtMoney(fin.cash)}</div>
               </div>
 
               <div class="p-5 sm:p-6 space-y-4">
-                <div class="border border-slate-200 rounded-xl p-3.5 space-y-2">
-                  <div class="text-xs font-black uppercase tracking-wider text-slate-700">Final Standings</div>
-                  ${standings.map((st, idx) => `
-                    <div class="flex items-center justify-between text-xs p-2 rounded-lg ${idx === 0 ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50'}">
-                      <div class="flex items-center gap-2">
-                        <span class="font-black text-slate-500">#${idx + 1}</span>
-                        ${renderTokenSVG(st.player.color.hex, 16)}
-                        <strong class="text-slate-900">${escapeHtml(st.player.name)}</strong>
-                        ${st.player.bankrupt ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-black">BANKRUPT</span>' : ''}
-                      </div>
-                      <div class="font-black text-slate-800">${fmtMoney(st.fin.netWorth)} <span class="text-[10px] font-semibold text-slate-500">(Cash ${fmtMoney(st.fin.cash)})</span></div>
-                    </div>
-                  `).join('')}
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-center">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                  <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+                    <div class="text-[10px] font-bold uppercase text-amber-700">Final Net Worth</div>
+                    <div class="text-base font-black text-amber-900">${fmtMoney(fin.netWorth)}</div>
+                  </div>
                   <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
                     <div class="text-[10px] font-bold uppercase text-emerald-700">Winner Cash</div>
                     <div class="text-base font-black text-emerald-900">${fmtMoney(fin.cash)}</div>
                   </div>
                   <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <div class="text-[10px] font-bold uppercase text-slate-500">Property Value</div>
-                    <div class="text-base font-black text-slate-900">${fmtMoney(fin.propertyValue)}</div>
+                    <div class="text-[10px] font-bold uppercase text-slate-500">Property + Buildings</div>
+                    <div class="text-base font-black text-slate-900">${fmtMoney(fin.propertyValue + fin.buildingValue)}</div>
                   </div>
                   <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <div class="text-[10px] font-bold uppercase text-slate-500">Building Value</div>
-                    <div class="text-base font-black text-slate-900">${fmtMoney(fin.buildingValue)}</div>
+                    <div class="text-[10px] font-bold uppercase text-slate-500">Match Duration</div>
+                    <div class="text-base font-black text-slate-900">${durLabel}</div>
+                  </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                  <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <span class="text-xs font-black uppercase tracking-wider text-slate-700">Final Match Results &amp; Standings</span>
+                    <span class="text-[10px] font-bold text-slate-500">${standings.length} Players</span>
+                  </div>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                      <thead class="bg-slate-50/60 text-[10px] uppercase text-slate-500 border-b border-slate-200">
+                        <tr>
+                          <th class="py-2 px-3">Rank &amp; Player</th>
+                          <th class="py-2 px-2 text-right">Cash</th>
+                          <th class="py-2 px-2 text-right">Props</th>
+                          <th class="py-2 px-2 text-right">Bldgs</th>
+                          <th class="py-2 px-2 text-right">Liab.</th>
+                          <th class="py-2 px-3 text-right">Net Worth</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        ${standings.map((st, idx) => `
+                          <tr class="${idx === 0 ? 'bg-amber-50/80 font-bold' : 'bg-white'}">
+                            <td class="py-2 px-3">
+                              <div class="flex items-center gap-1.5">
+                                <span class="font-black ${idx === 0 ? 'text-amber-600' : 'text-slate-400'}">#${idx + 1}</span>
+                                ${renderTokenSVG(st.player.color.hex, 15)}
+                                <span class="font-black text-slate-900">${escapeHtml(st.player.name)}</span>
+                                ${st.player.bankrupt ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-black">BANKRUPT</span>' : ''}
+                              </div>
+                            </td>
+                            <td class="py-2 px-2 text-right text-slate-700">${fmtMoney(st.fin.cash)}</td>
+                            <td class="py-2 px-2 text-right text-slate-700">${fmtMoney(st.fin.propertyValue)}</td>
+                            <td class="py-2 px-2 text-right text-slate-700">${fmtMoney(st.fin.buildingValue)}</td>
+                            <td class="py-2 px-2 text-right text-rose-600">${fmtMoney(st.fin.liabilities || 0)}</td>
+                            <td class="py-2 px-3 text-right font-black text-slate-900">${fmtMoney(st.fin.netWorth)}</td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
 
@@ -10320,12 +10467,12 @@
                   </div>
                 ` : ''}
 
-                <div class="flex flex-wrap items-center justify-center gap-2">
-                  ${!online ? `<button data-action="restart-same" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black cursor-pointer">🔁 Play Rematch</button>` : ''}
-                  <button data-action="open-stats" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold cursor-pointer">📈 Match History</button>
-                  <button data-action="open-achievements" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold cursor-pointer">🏆 Achievements</button>
-                  <button data-action="export-csv" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer">Export CSV</button>
-                  <button data-action="new-game" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">Return Home</button>
+                <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  ${!online ? `<button data-action="restart-same" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black cursor-pointer shadow-sm">🔁 Play Again / Rematch</button>` : ''}
+                  <button data-action="open-stats" class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold cursor-pointer">📈 View Match History</button>
+                  <button data-action="open-achievements" class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold cursor-pointer">🏆 Achievements</button>
+                  <button data-action="export-csv" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer">Export CSV</button>
+                  <button data-action="new-game" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">Return to Home</button>
                 </div>
               </div>
             </div>
@@ -10611,6 +10758,26 @@
           onlineState.screen = 'playing';
           uiState.turnSelection = null;
           const nextState = adaptServerGameState(room.gameState);
+          const matchZoomKey = `${room.gameId || 'room'}_m${room.matchNumber || 1}`;
+          if (room.status === 'playing' && uiState.autoZoomedMatchKey !== matchZoomKey) {
+            uiState.autoZoomedMatchKey = matchZoomKey;
+            uiState.activeTab = 'board';
+            uiState.boardZoomed = true;
+          }
+          // Online cash-received coin sound (recipient only, deduplicated by monotonic history event ID)
+          if (nextState && Array.isArray(nextState.history)) {
+            const prevMaxHistId = (prevState && Array.isArray(prevState.history) && prevState.history.length > 0)
+              ? Math.max(...prevState.history.map(h => Number(h.id || 0)))
+              : null;
+            if (prevMaxHistId !== null) {
+              const mySeat = getAuthoritativeOnlineSeatId();
+              nextState.history.forEach(h => {
+                if (Number(h.id || 0) > prevMaxHistId && Number(h.cashDelta || 0) > 0 && mySeat !== null && Number(h.playerId) === Number(mySeat)) {
+                  playCoinRewardSound(`srv_${room.gameId}_${room.matchNumber || 1}_${h.id}`, h.playerId);
+                }
+              });
+            }
+          }
           if (nextState && nextState.settings && nextState.settings.currency) {
             uiState.setupCurrency = nextState.settings.currency;
           }
@@ -11003,7 +11170,7 @@
             playerToken: onlineState.playerToken
           });
           if (status === 200 && data.ok) {
-            SoundFX.coin();
+            SoundFX.dice();
             applyServerRoomSnapshot(data.room);
           } else {
             SoundFX.error();
@@ -12294,11 +12461,18 @@
         if (uiState.boardZoomed && uiState.activeTab === 'board') {
           root.innerHTML = `
             <div id="board-zoom-overlay" class="board-zoom-overlay">
-              <button id="btn-exit-board-zoom" type="button" data-action="toggle-board-zoom" class="board-zoom-exit-btn px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-lg cursor-pointer inline-flex items-center gap-2 border border-slate-700/60">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-                <span>Exit Zoom</span>
-              </button>
-              <div class="flex justify-center w-full">${renderBoard()}</div>
+              <div class="board-zoom-topbar">
+                <div class="board-zoom-turn-pill border" style="background:${curP.color.light}; border-color:${curP.color.border}; color:${curP.color.text};">
+                  ${renderTokenSVG(curP.color.hex, 15)}
+                  <span class="truncate">${escapeHtml(curP.name)} • ${fmtMoney(curP.cash)}</span>
+                  <span class="opacity-70 text-[10px]">R${state.roundNumber || 1}</span>
+                </div>
+                <button id="btn-exit-board-zoom" type="button" data-action="toggle-board-zoom" class="board-zoom-exit-btn px-3.5 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-lg cursor-pointer inline-flex items-center gap-1.5 border border-slate-700/60">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                  <span>Unzoom</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-center w-full h-full">${renderBoard()}</div>
             </div>
             ${renderActiveModal()}
           `;
@@ -12796,6 +12970,9 @@
             state = createNewGameState(configs, state.settings.currency, state.settings.aiDifficulty || 'medium', 'Match Restarted', { ...state.advancedRules });
             uiState.showSettings = false;
             uiState.activeTab = 'board';
+            uiState.boardZoomed = true;
+            uiState.autoZoomedMatchKey = state.gameId || 'offline_restart';
+            uiState.victoryCelebratedKey = null;
             saveGameToStorage(true);
             showToast('Match restarted with the same 4 players.', 'info');
             render();
@@ -13084,6 +13261,21 @@
         } catch (e) {}
         render();
       });
+
+      let _resizeTimer = null;
+      const handleViewportChange = () => {
+        if (_resizeTimer) clearTimeout(_resizeTimer);
+        _resizeTimer = setTimeout(() => {
+          if (state && typeof validateBoardTextFit === 'function') {
+            validateBoardTextFit();
+          }
+        }, 120);
+      };
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('resize', handleViewportChange, { passive: true });
+        window.addEventListener('orientationchange', handleViewportChange, { passive: true });
+      }
+
     })();
   </script>
 </body>

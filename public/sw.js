@@ -1,4 +1,4 @@
-const CACHE_NAME = 'reven-monopoly-pwa-v2-23';
+const CACHE_NAME = 'reven-monopoly-pwa-v2-24';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
