@@ -147,3 +147,116 @@ export async function deleteGameRecord(gameId) {
     return { ok: true };
   });
 }
+
+const LOCAL_ADMIN_STORE_DIR = process.env.MONOPOLY_LOCAL_ADMIN_STORE_DIR || path.resolve(process.cwd(), '.monopoly-admin-store');
+
+async function getNetlifyAdminStore() {
+  if (!process.env.NETLIFY && !process.env.NETLIFY_BLOBS_CONTEXT) return null;
+  if (!blobsModPromise) {
+    blobsModPromise = import('@netlify/blobs').catch(() => null);
+  }
+  const mod = await blobsModPromise;
+  if (!mod || typeof mod.getStore !== 'function') return null;
+  return mod.getStore({ name: 'monopoly-admin-secure', consistency: 'strong' });
+}
+
+async function ensureLocalAdminDir() {
+  await fs.mkdir(LOCAL_ADMIN_STORE_DIR, { recursive: true });
+}
+
+function localAdminFilePath(docKey) {
+  return path.join(LOCAL_ADMIN_STORE_DIR, `${sanitizeKey(docKey)}.json`);
+}
+
+/**
+ * Lists all active online game IDs from Netlify Blobs or local store.
+ */
+export async function listGameKeys(limit = 100) {
+  const netlifyStore = await getNetlifyStore();
+  if (netlifyStore && typeof netlifyStore.list === 'function') {
+    const res = await netlifyStore.list();
+    const blobs = Array.isArray(res && res.blobs) ? res.blobs : [];
+    return blobs
+      .map(b => b && b.key)
+      .filter(k => typeof k === 'string' && k && !k.startsWith('_'))
+      .slice(0, limit);
+  }
+
+  try {
+    const entries = await fs.readdir(LOCAL_STORE_DIR);
+    return entries
+      .filter(f => f.endsWith('.json') && !f.startsWith('_'))
+      .map(f => f.slice(0, -5))
+      .slice(0, limit);
+  } catch (err) {
+    if (err && err.code === 'ENOENT') return [];
+    throw err;
+  }
+}
+
+/**
+ * Isolated read for Admin Console configuration, sessions, E2EE keys, and audit logs.
+ */
+export async function loadAdminRecord(docKey) {
+  const key = sanitizeKey(docKey);
+  if (!key) return null;
+
+  const adminStore = await getNetlifyAdminStore();
+  if (adminStore) {
+    const res = await adminStore.getWithMetadata(key, { type: 'json' });
+    return (res && res.data) ? res.data : null;
+  }
+
+  return withLocalKeyLock(`admin:${key}`, async () => {
+    try {
+      const raw = await fs.readFile(localAdminFilePath(key), 'utf8');
+      return JSON.parse(raw);
+    } catch (err) {
+      if (err && err.code === 'ENOENT') return null;
+      throw err;
+    }
+  });
+}
+
+/**
+ * Isolated write for Admin Console documents.
+ */
+export async function saveAdminRecord(docKey, data) {
+  const key = sanitizeKey(docKey);
+  if (!key) throw new Error('Invalid admin docKey');
+
+  const adminStore = await getNetlifyAdminStore();
+  if (adminStore) {
+    await adminStore.setJSON(key, data);
+    return { ok: true };
+  }
+
+  return withLocalKeyLock(`admin:${key}`, async () => {
+    await ensureLocalAdminDir();
+    const target = localAdminFilePath(key);
+    const tmpFile = `${target}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+    await fs.writeFile(tmpFile, JSON.stringify(data), 'utf8');
+    await fs.rename(tmpFile, target);
+    return { ok: true };
+  });
+}
+
+export async function deleteAdminRecord(docKey) {
+  const key = sanitizeKey(docKey);
+  if (!key) return { ok: true };
+
+  const adminStore = await getNetlifyAdminStore();
+  if (adminStore) {
+    await adminStore.delete(key);
+    return { ok: true };
+  }
+
+  return withLocalKeyLock(`admin:${key}`, async () => {
+    try {
+      await fs.rm(localAdminFilePath(key), { force: true });
+    } catch (err) {
+      if (!err || err.code !== 'ENOENT') throw err;
+    }
+    return { ok: true };
+  });
+}
