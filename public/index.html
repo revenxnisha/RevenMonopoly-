@@ -2601,6 +2601,7 @@
                 <button type="button" data-action="open-stats" class="px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-bold cursor-pointer text-left">📊 Match Stats</button>
                 <button type="button" data-action="open-settings" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer text-left">⚙️ ${t('settings')}</button>
                 <button type="button" data-action="restart-same" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer text-left">🔄 Restart Match</button>
+                <button type="button" data-action="open-admin-console" class="col-span-2 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer text-center">🛡️ Admin Console</button>
                 <button type="button" data-action="exit-home" class="col-span-2 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-extrabold cursor-pointer text-center">🏠 Save & Return Home</button>
               </div>
             </div>
@@ -8830,7 +8831,10 @@
             <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-2xl w-full p-5 sm:p-8">
               <div id="home-top-bar" class="flex items-center justify-between gap-2 mb-2.5">
                 <img id="home-top-logo" src="${getGameLogoSrc()}" alt="Reven Monopoly" class="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-xl shadow-sm border border-slate-200 bg-white shrink-0" />
-                <div class="flex items-center justify-end shrink-0">
+                <div class="flex items-center justify-end gap-1.5 shrink-0">
+                  <button id="btn-open-admin-console" type="button" data-action="open-admin-console" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer transition inline-flex items-center gap-1 shrink-0 whitespace-nowrap" title="Admin Console">
+                    <span aria-hidden="true">🛡️</span><span>Admin</span>
+                  </button>
                   ${!isPwaInstalled() ? `
                     <button id="btn-install-pwa" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm cursor-pointer transition inline-flex items-center gap-1 shrink-0 whitespace-nowrap" title="Install Reven Monopoly as a free app on your phone">
                       <span aria-hidden="true">📲</span><span>Install App (Free)</span>
@@ -8838,6 +8842,7 @@
                   ` : ''}
                 </div>
               </div>
+              ${renderPublicAdminBanners()}
               <div id="home-quick-toggles-row" class="flex flex-wrap items-center justify-end gap-1.5 mb-3">
                 ${renderQuickToggleButtons()}
               </div>
@@ -12458,6 +12463,810 @@
       /* =========================================================================
          GOOGLE ADSENSE MANAGER (NON-GAMEPLAY ONLY, ZERO BLANK SPACE, POLICY-SAFE)
       ========================================================================= */
+      /* =========================================================================
+         END-TO-END ENCRYPTED ADMIN CONSOLE (ECDH P-256 + HKDF-SHA256 + AES-256-GCM)
+         Zero credentials, hashes, or API keys are ever stored in client code.
+      ========================================================================= */
+      const ADMIN_API_URL = '/api/admin';
+
+      const adminState = {
+        modalOpen: false,
+        authenticated: false,
+        activeTab: 'overview', // 'overview' | 'rooms' | 'site' | 'economy' | 'security'
+        busy: false,
+        error: '',
+        sessionToken: null,
+        sessionExpiresAt: null,
+        cipher: 'ECDH-P256-HKDF-SHA256-AES-256-GCM',
+        activeSessionsCount: 0,
+        config: null,
+        rooms: [],
+        auditLogs: [],
+        publicConfig: null,
+        broadcastDrafts: {}
+      };
+
+      const AdminE2EEClient = (() => {
+        let keyId = null;
+        let clientPubJwk = null;
+        let aesKey = null;
+        let keyExpiresAt = 0;
+
+        function toB64(bytes) {
+          let bin = '';
+          const arr = new Uint8Array(bytes);
+          for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+          return btoa(bin);
+        }
+
+        function fromB64(str) {
+          const bin = atob(String(str || ''));
+          const out = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+          return out;
+        }
+
+        function clearKeys() {
+          keyId = null;
+          clientPubJwk = null;
+          aesKey = null;
+          keyExpiresAt = 0;
+        }
+
+        async function ensureHandshake(force = false) {
+          if (!force && keyId && aesKey && clientPubJwk && Date.now() < keyExpiresAt - 30000) {
+            return;
+          }
+          if (typeof crypto === 'undefined' || !crypto.subtle) {
+            throw new Error('Secure Web Crypto API is unavailable in this browser.');
+          }
+          const res = await fetch(ADMIN_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ op: 'handshake' })
+          });
+          const hs = await res.json();
+          if (!res.ok || !hs || !hs.ok || !hs.keyId || !hs.serverPublicKeyJwk) {
+            throw new Error((hs && hs.error) || 'Failed to establish encrypted handshake.');
+          }
+          const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+          const pubJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
+          const srvPub = await crypto.subtle.importKey('jwk', hs.serverPublicKeyJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+          const sharedBits = await crypto.subtle.deriveBits({ name: 'ECDH', public: srvPub }, kp.privateKey, 256);
+          const hkdfBase = await crypto.subtle.importKey('raw', sharedBits, 'HKDF', false, ['deriveKey']);
+          const derived = await crypto.subtle.deriveKey(
+            {
+              name: 'HKDF',
+              hash: 'SHA-256',
+              salt: new TextEncoder().encode(String(hs.keyId)),
+              info: new TextEncoder().encode('reven-monopoly-admin-e2ee-v1')
+            },
+            hkdfBase,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['encrypt', 'decrypt']
+          );
+          keyId = hs.keyId;
+          clientPubJwk = pubJwk;
+          aesKey = derived;
+          keyExpiresAt = hs.expiresAt || (Date.now() + 15 * 60 * 1000);
+          adminState.cipher = hs.cipher || 'ECDH-P256-HKDF-SHA256-AES-256-GCM';
+        }
+
+        async function sendEncrypted(payload, retryOnExpired = true) {
+          await ensureHandshake(false);
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const plain = new TextEncoder().encode(JSON.stringify({ ...payload, _ts: Date.now() }));
+          const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, plain);
+          const res = await fetch(ADMIN_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              op: 'e2ee',
+              keyId,
+              clientPublicKeyJwk: clientPubJwk,
+              iv: toB64(iv),
+              ciphertext: toB64(ct)
+            })
+          });
+          const data = await res.json();
+          if (data && data.code === 'HANDSHAKE_EXPIRED' && retryOnExpired) {
+            clearKeys();
+            await ensureHandshake(true);
+            return sendEncrypted(payload, false);
+          }
+          if (data && data.e2ee && data.iv && data.ciphertext) {
+            const decBuf = await crypto.subtle.decrypt(
+              { name: 'AES-GCM', iv: fromB64(data.iv) },
+              aesKey,
+              fromB64(data.ciphertext)
+            );
+            const dec = JSON.parse(new TextDecoder().decode(decBuf));
+            return { status: res.status, data: dec };
+          }
+          return { status: res.status, data };
+        }
+
+        return { ensureHandshake, sendEncrypted, clearKeys };
+      })();
+
+      function applyPublicAdminConfig(cfg) {
+        if (!cfg || typeof cfg !== 'object') return;
+        adminState.publicConfig = cfg;
+        if (typeof cfg.adsterraEnabled === 'boolean' && typeof ADSTERRA_CONFIG === 'object') {
+          ADSTERRA_CONFIG.enabled = cfg.adsterraEnabled;
+          if (!cfg.adsterraEnabled && typeof AdsterraHomeBanner !== 'undefined') {
+            AdsterraHomeBanner.unmount();
+          }
+        }
+        if (cfg.economy && Number.isInteger(Number(cfg.economy.defaultStartingCash)) && !state) {
+          uiState.setupStartingCash = Number(cfg.economy.defaultStartingCash);
+        }
+      }
+
+      async function syncPublicAdminConfig() {
+        if (typeof fetch !== 'function') return;
+        try {
+          const res = await fetch(`${ADMIN_API_URL}?op=public_config`, { method: 'GET' });
+          if (!res || !res.ok) return;
+          const data = await res.json();
+          if (data && data.ok && data.config) {
+            applyPublicAdminConfig(data.config);
+            if (!state && typeof render === 'function') render();
+          }
+        } catch (e) {}
+      }
+
+      function renderPublicAdminBanners() {
+        const cfg = adminState.publicConfig;
+        if (!cfg) return '';
+        let html = '';
+        if (cfg.maintenanceMode) {
+          html += `
+            <div id="admin-maintenance-banner" class="mb-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold flex items-center gap-2">
+              <span aria-hidden="true">🛠️</span>
+              <span>${escapeHtml(cfg.maintenanceMessage || 'Scheduled maintenance is currently active.')}</span>
+            </div>
+          `;
+        }
+        if (cfg.announcement && cfg.announcement.enabled && cfg.announcement.text) {
+          const tone = cfg.announcement.tone === 'warning'
+            ? 'bg-amber-50 border-amber-200 text-amber-900'
+            : cfg.announcement.tone === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+              : 'bg-indigo-50 border-indigo-200 text-indigo-900';
+          html += `
+            <div id="admin-announcement-banner" class="mb-3 p-3 rounded-xl border ${tone} text-xs font-bold flex items-center gap-2">
+              <span aria-hidden="true">📢</span>
+              <span>${escapeHtml(cfg.announcement.text)}</span>
+            </div>
+          `;
+        }
+        return html;
+      }
+
+      async function adminLoginSubmit(password) {
+        if (adminState.busy) return;
+        if (!password || !String(password).trim()) {
+          adminState.error = 'Please enter the admin password.';
+          render();
+          return;
+        }
+        adminState.busy = true;
+        adminState.error = '';
+        render();
+        try {
+          const { status, data } = await AdminE2EEClient.sendEncrypted({ op: 'login', password: String(password) });
+          if (!data || !data.ok || status >= 400) {
+            adminState.error = (data && data.error) || 'Authentication failed.';
+            adminState.authenticated = false;
+            adminState.sessionToken = null;
+          } else {
+            adminState.authenticated = true;
+            adminState.sessionToken = data.sessionToken;
+            adminState.sessionExpiresAt = data.expiresAt;
+            adminState.config = data.config || null;
+            if (data.config) applyPublicAdminConfig(data.config);
+            showToast('Admin Console unlocked (End-to-End Encrypted).', 'success');
+            adminState.busy = false;
+            await adminRefreshDashboard();
+            return;
+          }
+        } catch (err) {
+          adminState.error = (err && err.message) || 'Could not reach encrypted admin endpoint.';
+        } finally {
+          adminState.busy = false;
+          render();
+        }
+      }
+
+      async function adminLogoutNow() {
+        const tok = adminState.sessionToken;
+        adminState.busy = true;
+        render();
+        try {
+          if (tok) {
+            await AdminE2EEClient.sendEncrypted({ op: 'logout', sessionToken: tok }).catch(() => {});
+          }
+        } finally {
+          AdminE2EEClient.clearKeys();
+          adminState.authenticated = false;
+          adminState.sessionToken = null;
+          adminState.sessionExpiresAt = null;
+          adminState.config = null;
+          adminState.rooms = [];
+          adminState.auditLogs = [];
+          adminState.error = '';
+          adminState.busy = false;
+          adminState.modalOpen = false;
+          showToast('Logged out of Admin Console. Encryption keys cleared.', 'info');
+          render();
+        }
+      }
+
+      async function adminRefreshDashboard() {
+        if (!adminState.authenticated || !adminState.sessionToken) return;
+        adminState.busy = true;
+        adminState.error = '';
+        render();
+        try {
+          const { status, data } = await AdminE2EEClient.sendEncrypted({
+            op: 'get_dashboard',
+            sessionToken: adminState.sessionToken
+          });
+          if (status === 401 || !data || !data.ok) {
+            if (status === 401) {
+              AdminE2EEClient.clearKeys();
+              adminState.authenticated = false;
+              adminState.sessionToken = null;
+            }
+            adminState.error = (data && data.error) || 'Failed to load admin dashboard.';
+          } else {
+            adminState.config = data.config;
+            adminState.rooms = Array.isArray(data.rooms) ? data.rooms : [];
+            adminState.auditLogs = Array.isArray(data.auditLogs) ? data.auditLogs : [];
+            adminState.activeSessionsCount = data.activeSessionsCount || 1;
+            adminState.sessionExpiresAt = data.sessionExpiresAt || adminState.sessionExpiresAt;
+            if (data.config) applyPublicAdminConfig(data.config);
+          }
+        } catch (err) {
+          adminState.error = (err && err.message) || 'Failed to refresh dashboard.';
+        } finally {
+          adminState.busy = false;
+          render();
+        }
+      }
+
+      async function adminSaveConfig(patch) {
+        if (!adminState.authenticated || !adminState.sessionToken) return;
+        adminState.busy = true;
+        adminState.error = '';
+        render();
+        try {
+          const { status, data } = await AdminE2EEClient.sendEncrypted({
+            op: 'update_config',
+            sessionToken: adminState.sessionToken,
+            config: patch
+          });
+          if (status >= 400 || !data || !data.ok) {
+            adminState.error = (data && data.error) || 'Failed to save configuration.';
+          } else {
+            adminState.config = data.config;
+            applyPublicAdminConfig(data.config);
+            showToast('Admin configuration saved & encrypted.', 'success');
+          }
+        } catch (err) {
+          adminState.error = (err && err.message) || 'Save failed.';
+        } finally {
+          adminState.busy = false;
+          render();
+        }
+      }
+
+      async function adminRunRoomAction(gameId, roomOp, message = '') {
+        if (!adminState.authenticated || !adminState.sessionToken) return;
+        adminState.busy = true;
+        adminState.error = '';
+        render();
+        try {
+          const { status, data } = await AdminE2EEClient.sendEncrypted({
+            op: 'room_action',
+            sessionToken: adminState.sessionToken,
+            gameId,
+            roomOp,
+            message
+          });
+          if (status >= 400 || !data || !data.ok) {
+            adminState.error = (data && data.error) || 'Room action failed.';
+          } else {
+            adminState.rooms = Array.isArray(data.rooms) ? data.rooms : adminState.rooms;
+            showToast(`Room ${gameId}: ${roomOp} completed.`, 'success');
+          }
+        } catch (err) {
+          adminState.error = (err && err.message) || 'Room action failed.';
+        } finally {
+          adminState.busy = false;
+          render();
+        }
+      }
+
+      async function adminAddCustomEvent(title, text, kind, amount) {
+        if (!adminState.authenticated || !adminState.sessionToken) return;
+        adminState.busy = true;
+        adminState.error = '';
+        render();
+        try {
+          const { status, data } = await AdminE2EEClient.sendEncrypted({
+            op: 'add_custom_event',
+            sessionToken: adminState.sessionToken,
+            title,
+            text,
+            kind,
+            amount
+          });
+          if (status >= 400 || !data || !data.ok) {
+            adminState.error = (data && data.error) || 'Failed to add custom event.';
+          } else {
+            adminState.config = data.config;
+            applyPublicAdminConfig(data.config);
+            showToast('Custom event added.', 'success');
+          }
+        } catch (err) {
+          adminState.error = (err && err.message) || 'Failed to add custom event.';
+        } finally {
+          adminState.busy = false;
+          render();
+        }
+      }
+
+      async function adminDeleteCustomEvent(eventId) {
+        if (!adminState.authenticated || !adminState.sessionToken) return;
+        adminState.busy = true;
+        render();
+        try {
+          const { data } = await AdminE2EEClient.sendEncrypted({
+            op: 'delete_custom_event',
+            sessionToken: adminState.sessionToken,
+            eventId
+          });
+          if (data && data.ok) {
+            adminState.config = data.config;
+            applyPublicAdminConfig(data.config);
+            showToast('Custom event removed.', 'info');
+          }
+        } finally {
+          adminState.busy = false;
+          render();
+        }
+      }
+
+      async function adminRevokeAllSessions() {
+        if (!adminState.authenticated || !adminState.sessionToken) return;
+        adminState.busy = true;
+        render();
+        try {
+          await AdminE2EEClient.sendEncrypted({
+            op: 'revoke_all_sessions',
+            sessionToken: adminState.sessionToken
+          });
+        } finally {
+          AdminE2EEClient.clearKeys();
+          adminState.authenticated = false;
+          adminState.sessionToken = null;
+          adminState.busy = false;
+          showToast('All admin sessions revoked & E2EE keys rotated. Please log in again.', 'warning');
+          render();
+        }
+      }
+
+      async function adminClearLockouts() {
+        if (!adminState.authenticated || !adminState.sessionToken) return;
+        adminState.busy = true;
+        render();
+        try {
+          const { data } = await AdminE2EEClient.sendEncrypted({
+            op: 'clear_lockouts',
+            sessionToken: adminState.sessionToken
+          });
+          if (data && data.ok) showToast('Login rate-limit lockouts cleared.', 'success');
+        } finally {
+          adminState.busy = false;
+          render();
+        }
+      }
+
+      function renderAdminConsoleModal() {
+        if (!adminState.modalOpen) return '';
+        if (!adminState.authenticated) {
+          return `
+            <div id="admin-login-modal" class="modal-backdrop" data-close-backdrop="admin">
+              <div class="modal-card max-w-md w-full p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-slate-900 text-white inline-flex items-center justify-center text-sm font-black">🛡️</span>
+                    <div>
+                      <h3 class="text-base font-black text-slate-900">Admin Console Login</h3>
+                      <div class="text-[10px] font-bold text-emerald-700">🔒 End-to-End Encrypted (ECDH P-256 + AES-256-GCM)</div>
+                    </div>
+                  </div>
+                  <button type="button" id="btn-close-admin-modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
+                </div>
+
+                ${adminState.error ? `
+                  <div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">${escapeHtml(adminState.error)}</div>
+                ` : ''}
+
+                <form id="admin-login-form" class="space-y-3" autocomplete="off">
+                  <div>
+                    <label for="admin-password-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Administrator Password</label>
+                    <input id="admin-password-input" type="password" autocomplete="new-password" required placeholder="Enter admin password" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                  </div>
+                  <button type="submit" ${adminState.busy ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black tracking-wide uppercase cursor-pointer transition disabled:opacity-60">
+                    ${adminState.busy ? 'Encrypting & Verifying...' : '🔐 Sign In Securely'}
+                  </button>
+                </form>
+                <p class="text-[11px] text-slate-500 text-center">Restricted access. Unauthorized attempts are rate-limited and logged.</p>
+              </div>
+            </div>
+          `;
+        }
+
+        const cfg = adminState.config || {
+          maintenanceMode: false,
+          maintenanceMessage: '',
+          announcement: { enabled: false, text: '', tone: 'info' },
+          adsterraEnabled: true,
+          features: { onlineMultiplayer: true, allowNewRooms: true, spectatorMode: true, chatAndReactions: true, mysteryEvents: true, customEventCards: true },
+          economy: { defaultStartingCash: 1500, defaultGoSalary: 200, maxRoomPlayers: 4 },
+          customEvents: [],
+          blockedNames: []
+        };
+        const tabs = [
+          { id: 'overview', label: '📊 Overview' },
+          { id: 'rooms', label: `🌐 Rooms (${adminState.rooms.length})` },
+          { id: 'site', label: '⚙️ Site & Features' },
+          { id: 'economy', label: '🏦 Economy & Rules' },
+          { id: 'security', label: '🔐 Security & Audit' }
+        ];
+        const expMin = adminState.sessionExpiresAt ? Math.max(0, Math.round((adminState.sessionExpiresAt - Date.now()) / 60000)) : 0;
+
+        return `
+          <div id="admin-console-modal" class="modal-backdrop">
+            <div class="modal-card max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden p-0">
+              <!-- Admin Console Top Header & Navigation Bar -->
+              <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 inline-flex items-center justify-center text-sm font-black">🛡️</span>
+                  <div>
+                    <div class="text-sm sm:text-base font-black tracking-tight">Reven Monopoly Admin Console</div>
+                    <div class="text-[10px] font-bold text-emerald-300">🔒 E2EE Active (${escapeHtml(adminState.cipher)}) • Session: ~${expMin}m left</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="btn-admin-refresh" ${adminState.busy ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-100 cursor-pointer">🔄 Refresh</button>
+                  <button type="button" id="btn-admin-logout" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-xs font-black text-white cursor-pointer">🚪 Logout</button>
+                  <button type="button" id="btn-close-admin-modal" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">✕</button>
+                </div>
+              </div>
+
+              <!-- Admin Navigation Bar -->
+              <nav id="admin-console-navbar" class="bg-slate-100 border-b border-slate-200 px-3 sm:px-5 py-2 flex flex-wrap items-center gap-1.5">
+                ${tabs.map(tb => `
+                  <button type="button" data-admin-tab="${tb.id}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition ${adminState.activeTab === tb.id ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'}">
+                    ${tb.label}
+                  </button>
+                `).join('')}
+              </nav>
+
+              <!-- Admin Console Body -->
+              <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+                ${adminState.error ? `<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">${escapeHtml(adminState.error)}</div>` : ''}
+
+                ${adminState.activeTab === 'overview' ? `
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <div class="text-[10px] font-bold uppercase text-slate-500">Active Rooms</div>
+                      <div class="text-2xl font-black text-slate-900 mt-1">${adminState.rooms.length}</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <div class="text-[10px] font-bold uppercase text-slate-500">Maintenance</div>
+                      <div class="text-sm font-black mt-1.5 ${cfg.maintenanceMode ? 'text-amber-700' : 'text-emerald-700'}">${cfg.maintenanceMode ? '🛠️ ON' : '✅ OFF'}</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <div class="text-[10px] font-bold uppercase text-slate-500">Adsterra Banner</div>
+                      <div class="text-sm font-black mt-1.5 ${cfg.adsterraEnabled ? 'text-emerald-700' : 'text-slate-600'}">${cfg.adsterraEnabled ? '🟢 ENABLED' : '⏸️ PAUSED'}</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <div class="text-[10px] font-bold uppercase text-slate-500">Active Sessions</div>
+                      <div class="text-2xl font-black text-slate-900 mt-1">${adminState.activeSessionsCount || 1}</div>
+                    </div>
+                  </div>
+                  <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                    <div class="font-black">🔒 Security & Privacy Status</div>
+                    <div>• All Admin Console payloads are encrypted end-to-end with <strong>${escapeHtml(adminState.cipher)}</strong>.</div>
+                    <div>• Passwords, scrypt hashes, session secrets, and API keys are never embedded in client files or exposed in responses.</div>
+                  </div>
+                ` : ''}
+
+                ${adminState.activeTab === 'rooms' ? `
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <h4 class="text-sm font-black text-slate-900">Active Online Multiplayer Rooms (${adminState.rooms.length})</h4>
+                      <span class="text-[11px] font-semibold text-slate-500">Player tokens are never exposed.</span>
+                    </div>
+                    ${adminState.rooms.length === 0 ? `
+                      <div class="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs font-semibold text-slate-500">No active online rooms found.</div>
+                    ` : adminState.rooms.map(r => `
+                      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <div class="text-xs font-black text-slate-900">${escapeHtml(r.gameName)} <span class="px-1.5 py-0.5 rounded bg-slate-200 text-[10px] font-mono">${escapeHtml(r.gameId)}</span></div>
+                            <div class="text-[11px] text-slate-600 mt-0.5">Status: <strong>${escapeHtml(r.status)}</strong>${r.paused ? ' (Paused)' : ''} • Players: ${r.playersJoined}/${r.maxPlayers} (${escapeHtml((r.playerNames || []).join(', ') || 'None')}) • Turn #${r.turnNumber}</div>
+                          </div>
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            ${r.status === 'playing' ? `
+                              <button type="button" data-admin-room-op="${r.paused ? 'resume' : 'pause'}" data-admin-room-id="${escapeHtml(r.gameId)}" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold cursor-pointer">${r.paused ? '▶️ Resume' : '⏸️ Pause'}</button>
+                            ` : ''}
+                            <button type="button" data-admin-room-op="delete" data-admin-room-id="${escapeHtml(r.gameId)}" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-bold cursor-pointer">🗑️ Delete</button>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <input type="text" data-admin-broadcast-input="${escapeHtml(r.gameId)}" placeholder="Broadcast admin message to room chat..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+                          <button type="button" data-admin-room-op="broadcast" data-admin-room-id="${escapeHtml(r.gameId)}" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Send</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+
+                ${adminState.activeTab === 'site' ? `
+                  <form id="admin-site-config-form" class="space-y-4">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                      <div class="text-xs font-black uppercase tracking-wider text-slate-700">Site Controls</div>
+                      <label class="flex items-center justify-between gap-2 text-xs font-bold">
+                        <span>🛠️ Maintenance Mode</span>
+                        <input id="adm-cfg-maint" type="checkbox" ${cfg.maintenanceMode ? 'checked' : ''} class="w-4 h-4" />
+                      </label>
+                      <input id="adm-cfg-maint-msg" type="text" value="${escapeHtml(cfg.maintenanceMessage || '')}" placeholder="Maintenance notice message" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+                      <label class="flex items-center justify-between gap-2 text-xs font-bold pt-1">
+                        <span>📢 Adsterra Home Native Banner Enabled</span>
+                        <input id="adm-cfg-ads" type="checkbox" ${cfg.adsterraEnabled ? 'checked' : ''} class="w-4 h-4" />
+                      </label>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                      <div class="text-xs font-black uppercase tracking-wider text-slate-700">Global Home Announcement Banner</div>
+                      <label class="flex items-center justify-between gap-2 text-xs font-bold">
+                        <span>Show Announcement Banner</span>
+                        <input id="adm-cfg-ann-on" type="checkbox" ${cfg.announcement && cfg.announcement.enabled ? 'checked' : ''} class="w-4 h-4" />
+                      </label>
+                      <div class="grid grid-cols-1 sm:grid-cols-[1fr_130px] gap-2">
+                        <input id="adm-cfg-ann-text" type="text" value="${escapeHtml((cfg.announcement && cfg.announcement.text) || '')}" placeholder="Announcement text shown on home screen..." class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+                        <select id="adm-cfg-ann-tone" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                          <option value="info" ${(cfg.announcement && cfg.announcement.tone) === 'info' ? 'selected' : ''}>Info (Blue)</option>
+                          <option value="success" ${(cfg.announcement && cfg.announcement.tone) === 'success' ? 'selected' : ''}>Success (Green)</option>
+                          <option value="warning" ${(cfg.announcement && cfg.announcement.tone) === 'warning' ? 'selected' : ''}>Warning (Amber)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                      <div class="text-xs font-black uppercase tracking-wider text-slate-700 mb-1">Feature Flags</div>
+                      ${[
+                        ['onlineMultiplayer', 'Online Multiplayer'],
+                        ['allowNewRooms', 'Allow Creating New Rooms'],
+                        ['spectatorMode', 'Spectator Mode'],
+                        ['chatAndReactions', 'In-Game Chat & Quick Reactions'],
+                        ['mysteryEvents', 'Mystery Events'],
+                        ['customEventCards', 'Custom Event Cards']
+                      ].map(([k, lbl]) => `
+                        <label class="flex items-center justify-between text-xs font-bold py-1">
+                          <span>${lbl}</span>
+                          <input type="checkbox" data-adm-feat="${k}" ${cfg.features && cfg.features[k] ? 'checked' : ''} class="w-4 h-4" />
+                        </label>
+                      `).join('')}
+                    </div>
+
+                    <button type="submit" ${adminState.busy ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">
+                      💾 Save Site & Feature Settings (Encrypted)
+                    </button>
+                  </form>
+                ` : ''}
+
+                ${adminState.activeTab === 'economy' ? `
+                  <form id="admin-economy-form" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="text-xs font-black uppercase tracking-wider text-slate-700">Default Game Economy & Moderation</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Default Starting Cash</label>
+                        <input id="adm-eco-cash" type="number" min="200" max="10000" step="50" value="${(cfg.economy && cfg.economy.defaultStartingCash) || 1500}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Default GO Salary</label>
+                        <input id="adm-eco-go" type="number" min="50" max="2000" step="50" value="${(cfg.economy && cfg.economy.defaultGoSalary) || 200}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Max Room Players</label>
+                        <input id="adm-eco-maxp" type="number" min="2" max="4" value="${(cfg.economy && cfg.economy.maxRoomPlayers) || 4}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-600 mb-1">Blocked Nicknames (comma-separated)</label>
+                      <input id="adm-blocked-names" type="text" value="${escapeHtml((cfg.blockedNames || []).join(', '))}" placeholder="badword1, badword2" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+                    </div>
+                    <button type="submit" ${adminState.busy ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black cursor-pointer">💾 Save Economy & Filter Settings</button>
+                  </form>
+
+                  <form id="admin-add-event-form" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="text-xs font-black uppercase tracking-wider text-slate-700">Add Custom Event Card</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input id="adm-ev-title" type="text" required placeholder="Event Title (e.g. Festival Bonus)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+                      <div class="flex gap-2">
+                        <select id="adm-ev-kind" class="flex-1 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                          <option value="gain">Player Gains Cash</option>
+                          <option value="pay">Player Pays Cash</option>
+                          <option value="all_gain">All Players Gain</option>
+                          <option value="all_pay">All Players Pay</option>
+                        </select>
+                        <input id="adm-ev-amount" type="number" min="10" max="2000" value="150" class="w-24 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+                      </div>
+                    </div>
+                    <input id="adm-ev-text" type="text" required placeholder="Event description shown to players..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />
+                    <button type="submit" ${adminState.busy ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black cursor-pointer">➕ Add Custom Event</button>
+                  </form>
+
+                  <div class="space-y-1.5">
+                    <div class="text-xs font-black text-slate-700">Admin Custom Events (${(cfg.customEvents || []).length})</div>
+                    ${(cfg.customEvents || []).length === 0 ? `<div class="text-xs text-slate-500">No admin custom events yet.</div>` : (cfg.customEvents || []).map(ev => `
+                      <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                        <div>
+                          <div class="font-black text-slate-900">${escapeHtml(ev.title)} <span class="text-[10px] font-bold text-indigo-700">(${escapeHtml(ev.kind)} ${ev.amount})</span></div>
+                          <div class="text-slate-600">${escapeHtml(ev.text)}</div>
+                        </div>
+                        <button type="button" data-admin-del-ev="${escapeHtml(ev.id)}" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-bold cursor-pointer">Delete</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+
+                ${adminState.activeTab === 'security' ? `
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" id="btn-admin-revoke-all" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black cursor-pointer">🔑 Revoke All Sessions & Rotate E2EE Keys</button>
+                    <button type="button" id="btn-admin-clear-lockouts" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">🔓 Clear Login Lockouts</button>
+                  </div>
+                  <div class="space-y-2">
+                    <div class="text-xs font-black text-slate-700">Recent Security & Admin Audit Logs (${adminState.auditLogs.length})</div>
+                    <div class="max-h-72 overflow-y-auto space-y-1.5 pr-1">
+                      ${adminState.auditLogs.length === 0 ? `<div class="text-xs text-slate-500">No audit entries yet.</div>` : adminState.auditLogs.map(log => `
+                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-[11px]">
+                          <div>
+                            <span class="font-black ${log.status === 'denied' ? 'text-red-700' : 'text-slate-900'}">${escapeHtml(log.action)}</span>
+                            <span class="text-slate-600 ml-1.5">${escapeHtml(log.detail)}</span>
+                          </div>
+                          <span class="text-[10px] text-slate-400 shrink-0">${log.at ? new Date(log.at).toLocaleString() : ''}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindAdminConsoleListeners() {
+        const openBtn = document.getElementById('btn-open-admin-console');
+        if (openBtn) {
+          openBtn.onclick = () => {
+            adminState.modalOpen = true;
+            adminState.error = '';
+            render();
+            if (adminState.authenticated) adminRefreshDashboard();
+          };
+        }
+        const closeBtn = document.getElementById('btn-close-admin-modal');
+        if (closeBtn) {
+          closeBtn.onclick = () => { adminState.modalOpen = false; adminState.error = ''; render(); };
+        }
+        const loginForm = document.getElementById('admin-login-form');
+        if (loginForm) {
+          loginForm.onsubmit = (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('admin-password-input');
+            const val = inp ? inp.value : '';
+            if (inp) inp.value = '';
+            adminLoginSubmit(val);
+          };
+        }
+        const logoutBtn = document.getElementById('btn-admin-logout');
+        if (logoutBtn) logoutBtn.onclick = () => adminLogoutNow();
+
+        const refreshBtn = document.getElementById('btn-admin-refresh');
+        if (refreshBtn) refreshBtn.onclick = () => adminRefreshDashboard();
+
+        document.querySelectorAll('[data-admin-tab]').forEach(btn => {
+          btn.onclick = () => {
+            adminState.activeTab = btn.getAttribute('data-admin-tab');
+            render();
+          };
+        });
+
+        const siteForm = document.getElementById('admin-site-config-form');
+        if (siteForm) {
+          siteForm.onsubmit = (e) => {
+            e.preventDefault();
+            const features = {};
+            document.querySelectorAll('[data-adm-feat]').forEach(cb => {
+              features[cb.getAttribute('data-adm-feat')] = Boolean(cb.checked);
+            });
+            adminSaveConfig({
+              maintenanceMode: Boolean(document.getElementById('adm-cfg-maint')?.checked),
+              maintenanceMessage: document.getElementById('adm-cfg-maint-msg')?.value || '',
+              adsterraEnabled: Boolean(document.getElementById('adm-cfg-ads')?.checked),
+              announcement: {
+                enabled: Boolean(document.getElementById('adm-cfg-ann-on')?.checked),
+                text: document.getElementById('adm-cfg-ann-text')?.value || '',
+                tone: document.getElementById('adm-cfg-ann-tone')?.value || 'info'
+              },
+              features
+            });
+          };
+        }
+
+        const ecoForm = document.getElementById('admin-economy-form');
+        if (ecoForm) {
+          ecoForm.onsubmit = (e) => {
+            e.preventDefault();
+            const rawBlocked = document.getElementById('adm-blocked-names')?.value || '';
+            const blockedNames = rawBlocked.split(',').map(s => s.trim()).filter(Boolean);
+            adminSaveConfig({
+              economy: {
+                defaultStartingCash: Number(document.getElementById('adm-eco-cash')?.value || 1500),
+                defaultGoSalary: Number(document.getElementById('adm-eco-go')?.value || 200),
+                maxRoomPlayers: Number(document.getElementById('adm-eco-maxp')?.value || 4)
+              },
+              blockedNames
+            });
+          };
+        }
+
+        const addEvForm = document.getElementById('admin-add-event-form');
+        if (addEvForm) {
+          addEvForm.onsubmit = (e) => {
+            e.preventDefault();
+            adminAddCustomEvent(
+              document.getElementById('adm-ev-title')?.value || '',
+              document.getElementById('adm-ev-text')?.value || '',
+              document.getElementById('adm-ev-kind')?.value || 'gain',
+              Number(document.getElementById('adm-ev-amount')?.value || 100)
+            );
+          };
+        }
+
+        document.querySelectorAll('[data-admin-del-ev]').forEach(btn => {
+          btn.onclick = () => adminDeleteCustomEvent(btn.getAttribute('data-admin-del-ev'));
+        });
+
+        document.querySelectorAll('[data-admin-room-op]').forEach(btn => {
+          btn.onclick = () => {
+            const roomOp = btn.getAttribute('data-admin-room-op');
+            const gameId = btn.getAttribute('data-admin-room-id');
+            let msg = '';
+            if (roomOp === 'broadcast') {
+              const inp = document.querySelector(`[data-admin-broadcast-input="${gameId}"]`);
+              msg = inp ? inp.value : '';
+            }
+            adminRunRoomAction(gameId, roomOp, msg);
+          };
+        });
+
+        const revBtn = document.getElementById('btn-admin-revoke-all');
+        if (revBtn) revBtn.onclick = () => adminRevokeAllSessions();
+        const clrBtn = document.getElementById('btn-admin-clear-lockouts');
+        if (clrBtn) clrBtn.onclick = () => adminClearLockouts();
+      }
+
       // Active Adsterra Native Banner configuration (home screen only, advertiser filters applied by support).
       const ADSTERRA_CONFIG = {
         enabled: true,
@@ -12884,9 +13693,11 @@
           root.innerHTML = renderSetupScreen()
             + (uiState.showAchievements ? renderAchievementsModal() : '')
             + (uiState.showStatsModal ? renderStatsHistoryModal() : '')
+            + renderAdminConsoleModal()
             + renderAchievementToastStack();
           localizeDOM(root);
           bindSetupListeners();
+          bindAdminConsoleListeners();
           AdSenseManager.mountPlacement('home');
           AdsterraHomeBanner.mountHome();
           return;
@@ -13003,11 +13814,13 @@
           ${uiState.showAchievements ? renderAchievementsModal() : ''}
           ${uiState.showStatsModal ? renderStatsHistoryModal() : ''}
           ${renderOnlineSocialOverlay()}
+          ${renderAdminConsoleModal()}
           ${renderAchievementToastStack()}
         `;
 
         localizeDOM(root);
         bindGameListeners();
+        bindAdminConsoleListeners();
         const igCopy = document.getElementById('btn-ingame-copy-invite');
         if (igCopy) igCopy.onclick = () => copyOnlineInviteLink();
         const igLeave = document.getElementById('btn-ingame-leave-online');
@@ -13340,6 +14153,7 @@
             if (kind === 'inspect') uiState.inspectSpace = null;
             if (kind === 'settings') uiState.showSettings = false;
             if (kind === 'rules') uiState.showRules = false;
+            if (kind === 'admin' && !adminState.authenticated) { adminState.modalOpen = false; adminState.error = ''; }
             render();
           });
         });
@@ -13371,6 +14185,7 @@
             render();
             refreshOnlineSavedGamesMetadata();
           },
+          'open-admin-console': () => { uiState.utilityMenuOpen = false; adminState.modalOpen = true; adminState.error = ''; render(); if (adminState.authenticated) adminRefreshDashboard(); },
           'open-settings': () => { uiState.utilityMenuOpen = false; uiState.showSettings = true; render(); },
           'close-settings': () => { uiState.showSettings = false; render(); },
           'open-rules': () => { uiState.utilityMenuOpen = false; uiState.showRules = true; render(); },
@@ -13706,7 +14521,7 @@
         THEME_MODES, LANGUAGE_MODES, cycleTheme, setTheme, cycleCurrency, cycleLanguage, setLanguage, t, translateText, localizeDOM, FULL_PHRASE_MAP, toggleConfetti, toggleTutorialMode, launchConfetti, getCurrentTutorialTip, togglePauseGame, respondToAITradeOffer, onlineState, isOnlineMode, createOnlineGame, lookupOnlineRoomForJoin, joinOnlineGameNow, startOnlineGameNow, rollOnlineTurnSelection, confirmOnlineTurnSelection, sendOnlineAction, leaveOnlineRoom, readOfflineSavedGames, getAllUnifiedSavedGames, deleteOfflineSavedGame, resumeSavedGameRecord, exitActiveGameToHome, authorizePlayerControl, renderActiveModal, renderSetupScreen, renderSavedGamesScreen,
         getOrCreateDeviceId, getDeviceSavesStorageKey, deleteSavedGameRecord,
         pushActivityMessage, renderActivityPanel, showToast, normalizeThemeId,
-        calculatePlayerRankings, getCurrentLeader, renderLiveLeaderBanner, renderLiveRankingBar, renderCurrentTurnBanner, getContextualTurnStatus, renderMedalSVG, getNotificationQueueState, SoundFX, applyServerRoomSnapshot, animateOnlineMovement, attemptOnlineReconnect, scheduleAutoReconnect, renderTradeView, AdSenseManager, AdsterraHomeBanner, getAuthoritativeTurnInfo, getAuthoritativeOnlineSeatId, scheduleAIStep, pwaState, isPwaInstalled, installMonopolyApp, toggleBoardZoom, getGameLogoSrc, render,
+        calculatePlayerRankings, getCurrentLeader, renderLiveLeaderBanner, renderLiveRankingBar, renderCurrentTurnBanner, getContextualTurnStatus, renderMedalSVG, getNotificationQueueState, SoundFX, applyServerRoomSnapshot, animateOnlineMovement, attemptOnlineReconnect, scheduleAutoReconnect, renderTradeView, AdSenseManager, AdsterraHomeBanner, adminState, AdminE2EEClient, syncPublicAdminConfig, getAuthoritativeTurnInfo, getAuthoritativeOnlineSeatId, scheduleAIStep, pwaState, isPwaInstalled, installMonopolyApp, toggleBoardZoom, getGameLogoSrc, render,
         GAME_MODES_CATALOG, ACHIEVEMENTS_CATALOG, QUICK_REACTIONS_CATALOG,
         loadAchievementsStore, evaluateAchievements, unlockAchievement,
         loadStatsStore, recordMatchStatsAndHistory, clearLocalStatsAndHistory,
@@ -13716,8 +14531,9 @@
         renderEmpireDashboardView, renderAchievementsModal, renderStatsHistoryModal
       };
 
-      // Initialize persistent device ID & hydrate IndexedDB offline saves
+      // Initialize persistent device ID, hydrate IndexedDB offline saves & sync public admin config
       getOrCreateDeviceId();
+      syncPublicAdminConfig();
       idbHydrateDeviceStorage();
 
       // Apply saved theme & language immediately
