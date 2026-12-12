@@ -33,7 +33,7 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization'
 };
 
-const GAME_ID_PATTERN = /^[a-zA-Z0-9_-]{4,40}$/;
+const GAME_ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{3,39}$/;
 const RATE_LIMIT_BUCKETS = new Map();
 
 const OP_RATE_LIMITS = {
