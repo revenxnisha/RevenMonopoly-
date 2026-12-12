@@ -12458,15 +12458,13 @@
       /* =========================================================================
          GOOGLE ADSENSE MANAGER (NON-GAMEPLAY ONLY, ZERO BLANK SPACE, POLICY-SAFE)
       ========================================================================= */
-      // Inactive Adsterra configuration preserved for future restoration once support resolves ad-quality complaints.
-      // To re-enable later: set enabled = true.
+      // Active Adsterra Native Banner configuration (home screen only, advertiser filters applied by support).
       const ADSTERRA_CONFIG = {
-        enabled: false,
+        enabled: true,
         placementId: 'd6cb8f170a77ea7ce9ade79cfb03d5eb',
         scriptSrc: 'https://bauval.org/21/d6cb8f170a77ea7ce9ade79cfb03d5eb',
         containerId: 'container-d6cb8f170a77ea7ce9ade79cfb03d5eb',
-        placement: 'home',
-        suspensionReason: 'Temporarily suspended pending Adsterra human support resolution of inappropriate ad complaints'
+        placement: 'home'
       };
 
       const AdsterraHomeBanner = (() => {
